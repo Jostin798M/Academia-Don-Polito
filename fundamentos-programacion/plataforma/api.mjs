@@ -1,0 +1,728 @@
+// Servidor de cuentas y datos para probar con otras personas. Guarda todo en un archivo privado de esta computadora.
+// Es un paso intermedio antes de Supabase: los endpoints se corresponden con lo que hará la base de datos.
+import { createCipheriv, createDecipheriv, createHash, pbkdf2, randomBytes, timingSafeEqual } from "node:crypto";
+import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
+import { promisify } from "node:util";
+import { validarClave } from "../../bloques/src/ui/plataforma/reglasClave.ts";
+
+const derivarBits = promisify(pbkdf2);
+const ITERACIONES = 210_000;
+const COOKIE = "adp_sesion";
+const INACTIVIDAD_MS = 60 * 60_000;
+const DURACION_MS = 12 * 3600_000;
+const ESPERAS_MS = [30_000, 300_000, 1_800_000];
+const FALLOS_POR_ESPERA = 5;
+const FALLOS_POR_IP = 40;
+const REGISTROS_POR_IP = 30;
+const MAX_REGISTROS = 500;
+const MAX_HISTORIAL = 50; // Dispositivos recordados por cuenta.
+const VENTANA_IP_MS = 15 * 60_000;
+const LIMITE_CUERPO = 8 * 1024 * 1024;
+const CLAVE_DEMO = "demo1234";
+const parcialDeUnidad = (p, u) => p.parcialUnidades?.[u] ?? (u <= 3 ? "p1" : "p2");
+const unidadDeEjercicio = (id) => Number(/^[ut](\d+)-/.exec(id ?? "")?.[1] ?? 0);
+const VACIO = () => ({ paralelos: [], tareas: [], entregas: [], examenes: [], intentos: [] });
+
+const normalizar = (c) => String(c ?? "").trim().toLowerCase();
+const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const huellaToken = (t) => createHash("sha256").update(t).digest("hex");
+
+async function derivar(clave, salHex) {
+  return (await derivarBits(clave, Buffer.from(salHex, "hex"), ITERACIONES, 32, "sha256")).toString("hex");
+}
+async function nuevaHuella(clave) {
+  const sal = randomBytes(16).toString("hex");
+  return { sal, huella: await derivar(clave, sal) };
+}
+function iguales(a, b) {
+  const x = Buffer.from(a);
+  const y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
+}
+
+/** Sin caracteres que se confunden al dictarlos, y siempre con mayúscula, minúscula y número. */
+export function generarClave() {
+  const alfabeto = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const limite = 256 - (256 % alfabeto.length);
+  for (;;) {
+    let t = "";
+    while (t.length < 12) for (const n of randomBytes(24)) if (n < limite && t.length < 12) t += alfabeto[n % alfabeto.length];
+    if (/[a-z]/.test(t) && /[A-Z]/.test(t) && /\d/.test(t)) return `${t.slice(0, 4)}-${t.slice(4, 8)}-${t.slice(8)}`;
+  }
+}
+
+/** «Chrome en Android»: lo justo para reconocer un dispositivo, sin guardar la dirección IP. */
+export function etiquetaDispositivo(ua = "") {
+  const so = /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "Mac" : /CrOS/.test(ua) ? "Chromebook" : /Linux/.test(ua) ? "Linux" : "otro sistema";
+  const nav = /Edg\//.test(ua) ? "Edge" : /OPR\//.test(ua) ? "Opera" : /Firefox\//.test(ua) ? "Firefox" : /SamsungBrowser\//.test(ua) ? "Samsung Internet" : /Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "Navegador";
+  return `${nav} en ${so}`;
+}
+
+class ErrorApi extends Error {
+  constructor(estado, mensaje) {
+    super(mensaje);
+    this.estado = estado;
+  }
+}
+
+export function crearApi({ archivo, llaveArchivo, cuentaInicial, pruebas = false, material }) {
+  const inicial = () => ({ cuentas: {}, sesiones: {}, datos: VACIO(), temporales: {}, fallos: {}, apuntes: {}, formularios: [], historial: {} });
+  let estado = inicial();
+  if (!pruebas && existsSync(archivo)) estado = { ...inicial(), ...JSON.parse(readFileSync(archivo, "utf8")) };
+  const fallosIp = new Map();
+  const registrosIp = new Map();
+
+  // Las contraseñas temporales se guardan cifradas, con la llave en otro archivo.
+  let llave;
+  if (pruebas) llave = randomBytes(32);
+  else if (existsSync(llaveArchivo)) llave = Buffer.from(readFileSync(llaveArchivo, "utf8").trim(), "hex");
+  else {
+    llave = randomBytes(32);
+    mkdirSync(dirname(llaveArchivo), { recursive: true });
+    writeFileSync(llaveArchivo, llave.toString("hex"), { mode: 0o600 });
+  }
+  const cifrar = (texto) => {
+    const iv = randomBytes(12);
+    const c = createCipheriv("aes-256-gcm", llave, iv);
+    const datos = Buffer.concat([c.update(texto, "utf8"), c.final()]);
+    return { iv: iv.toString("hex"), datos: datos.toString("hex"), tag: c.getAuthTag().toString("hex") };
+  };
+  const descifrar = (x) => {
+    const d = createDecipheriv("aes-256-gcm", llave, Buffer.from(x.iv, "hex"));
+    d.setAuthTag(Buffer.from(x.tag, "hex"));
+    return Buffer.concat([d.update(Buffer.from(x.datos, "hex")), d.final()]).toString("utf8");
+  };
+
+  let pendiente = null;
+  const escribirYa = () => {
+    if (pruebas) return;
+    clearTimeout(pendiente);
+    pendiente = null;
+    mkdirSync(dirname(archivo), { recursive: true });
+    const tmp = `${archivo}.tmp`;
+    writeFileSync(tmp, JSON.stringify(estado), { mode: 0o600 });
+    renameSync(tmp, archivo);
+    chmodSync(archivo, 0o600);
+  };
+  const guardar = () => {
+    if (!pruebas && !pendiente) pendiente = setTimeout(escribirYa, 400);
+  };
+  const sembrarProfesor = () => {
+    const c = cuentaInicial();
+    if (c && !estado.cuentas[c.correo]) {
+      estado.cuentas[c.correo] = c;
+      guardar();
+    }
+  };
+  sembrarProfesor();
+  if (!pruebas) {
+    for (const s of ["SIGINT", "SIGTERM"]) process.on(s, () => { escribirYa(); process.exit(0); });
+    process.on("exit", () => { if (pendiente) escribirYa(); });
+  }
+
+  // ---- Sesiones ----
+
+  const leerCookie = (req) => new RegExp(`(?:^|;\\s*)${COOKIE}=([a-f0-9]{64})`).exec(req.headers.cookie ?? "")?.[1];
+  const esHttps = (req) => req.headers["x-forwarded-proto"] === "https";
+  const ponerCookie = (req, res, token, maxAge) => {
+    res.setHeader("Set-Cookie", `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${esHttps(req) ? "; Secure" : ""}`);
+  };
+  /** El historial de dispositivos de cada cuenta: sobrevive al cierre de sesión y se borra con la cuenta. */
+  const anotarDispositivo = (correo, id, etiqueta, ahora, acceso = false) => {
+    const lista = (estado.historial[correo] ??= {});
+    const d = (lista[id] ??= { etiqueta, primero: ahora, ultimo: ahora, accesos: 0 });
+    d.etiqueta = etiqueta;
+    d.ultimo = Math.max(d.ultimo, ahora);
+    if (acceso) d.accesos++;
+    const sobran = Object.entries(lista).sort(([, a], [, b]) => b.ultimo - a.ultimo).slice(MAX_HISTORIAL);
+    for (const [k] of sobran) delete lista[k];
+  };
+  const historialDe = (correo) => Object.entries(estado.historial[correo] ?? {}).map(([id, d]) => ({ id, ...d })).sort((a, b) => b.ultimo - a.ultimo);
+  // Las sesiones que ya estaban abiertas entran al historial al arrancar.
+  for (const s of Object.values(estado.sesiones)) {
+    if (s.correo && !estado.historial[s.correo]?.[s.dispositivo]) {
+      anotarDispositivo(s.correo, s.dispositivo, s.etiqueta, s.inicio, true);
+      anotarDispositivo(s.correo, s.dispositivo, s.etiqueta, s.actividad);
+    }
+  }
+  const vigente = (s, ahora = Date.now()) => ahora - s.inicio <= DURACION_MS && ahora - s.actividad <= INACTIVIDAD_MS;
+  const limpiarSesiones = () => {
+    for (const [k, s] of Object.entries(estado.sesiones)) if (!vigente(s) || !estado.cuentas[s.correo]) delete estado.sesiones[k];
+  };
+  const sesionDe = (req, tocar = true) => {
+    const token = leerCookie(req);
+    if (!token) return null;
+    const clave = huellaToken(token);
+    const s = estado.sesiones[clave];
+    if (!s || !vigente(s) || !estado.cuentas[s.correo]) {
+      if (s) delete estado.sesiones[clave];
+      return null;
+    }
+    if (tocar) {
+      s.actividad = Date.now();
+      anotarDispositivo(s.correo, s.dispositivo, s.etiqueta, s.actividad);
+      guardar();
+    }
+    return { ...s, clave, cuenta: estado.cuentas[s.correo] };
+  };
+  const vistaSesion = (s) => ({ rol: s.cuenta.rol, correo: s.correo, nombre: s.cuenta.nombre, debeCambiar: !!s.cuenta.debeCambiar, inicio: s.inicio, actividad: s.actividad });
+  const exigir = (req, rol) => {
+    const s = sesionDe(req);
+    if (!s) throw new ErrorApi(401, "Tu sesión ya no es válida. Vuelve a entrar.");
+    if (s.cuenta.debeCambiar) throw new ErrorApi(403, "Primero crea tu contraseña.");
+    if (rol && s.cuenta.rol !== rol) throw new ErrorApi(403, "No tienes permiso para esto.");
+    return s;
+  };
+  const cerrarSesionesDe = (correo, dispositivo) => {
+    for (const [k, s] of Object.entries(estado.sesiones)) if (s.correo === correo && (!dispositivo || s.dispositivo === dispositivo)) delete estado.sesiones[k];
+  };
+
+  // ---- Intentos ----
+
+  const ipDe = (req) => String(req.headers["x-forwarded-for"] ?? req.socket.remoteAddress ?? "").split(",").at(-1).trim(); // La última la añade el túnel; las anteriores las puede inventar quien llama.
+  function comprobarIp(ip, ahora) {
+    const f = fallosIp.get(ip);
+    if (f && ahora - f.desde < VENTANA_IP_MS && f.veces >= FALLOS_POR_IP) throw new ErrorApi(429, "Demasiados intentos desde esta conexión. Espera unos minutos.");
+    if (f && ahora - f.desde >= VENTANA_IP_MS) fallosIp.delete(ip);
+  }
+  function registrarFallo(correo, ip, ahora) {
+    const f = estado.fallos[correo] ?? { veces: 0, hasta: 0 };
+    f.veces++;
+    if (f.veces % FALLOS_POR_ESPERA === 0) f.hasta = ahora + ESPERAS_MS[Math.min(ESPERAS_MS.length - 1, f.veces / FALLOS_POR_ESPERA - 1)];
+    estado.fallos[correo] = f;
+    const g = fallosIp.get(ip) ?? { veces: 0, desde: ahora };
+    g.veces++;
+    fallosIp.set(ip, g);
+    guardar();
+  }
+
+  // ---- Cuentas ----
+
+  function listarUsuarios(actual) {
+    limpiarSesiones();
+    return Object.values(estado.cuentas).map((c) => ({
+      correo: c.correo,
+      nombre: c.nombre,
+      rol: c.rol,
+      estado: c.debeCambiar ? "pendiente" : "activo",
+      dispositivos: Object.entries(estado.sesiones)
+        .filter(([, s]) => s.correo === c.correo)
+        .map(([k, s]) => ({ id: s.dispositivo, etiqueta: s.etiqueta, inicio: s.inicio, actividad: s.actividad, actual: k === actual }))
+        .sort((a, b) => b.actividad - a.actividad),
+      historial: historialDe(c.correo),
+    }));
+  }
+  async function crearCuenta(correo, nombre) {
+    const clave = generarClave();
+    estado.cuentas[correo] = { correo, nombre, rol: "estudiante", debeCambiar: true, ...(await nuevaHuella(clave)) };
+    estado.temporales[correo] = cifrar(clave);
+    cerrarSesionesDe(correo);
+    delete estado.fallos[correo];
+    return { correo, nombre, clave };
+  }
+
+  // ---- Datos: cada persona recibe solo lo suyo ----
+
+  const moduloVisible = (m, ahora = Date.now()) => m.publicado && (!m.desde || new Date(m.desde).getTime() <= ahora);
+  const parcialesDe = (p, correo) => new Set(p.estudiantes?.find((e) => e.correo === correo)?.parciales ?? []);
+  const tieneParcial = (acceso, parcial) => !parcial || acceso.has(parcial);
+
+  function datosPara(s) {
+    const d = { ...VACIO(), ...estado.datos };
+    if (s.cuenta.rol === "profesor") return d;
+    const propios = d.paralelos.filter((p) => p.estudiantes?.some((e) => e.correo === s.correo));
+    const porId = new Map(propios.map((p) => [p.id, p]));
+    const accesoEn = (id) => parcialesDe(porId.get(id), s.correo);
+    // Una tarea se ve si tiene todas las unidades de sus ejercicios.
+    const tareas = d.tareas.filter((t) => {
+      const p = porId.get(t.paraleloId);
+      if (!p || !t.publicada || t.oculta || p.seccionesOcultas?.includes("tareas")) return false;
+      const acceso = accesoEn(t.paraleloId);
+      return (t.ejercicios ?? []).every((id) => !unidadDeEjercicio(id) || acceso.has(parcialDeUnidad(p, unidadDeEjercicio(id))));
+    });
+    const idsTareas = new Set(tareas.map((t) => t.id));
+    const examenes = d.examenes.filter((e) => porId.has(e.paraleloId) && e.publicado && !e.oculto && !porId.get(e.paraleloId).seccionesOcultas?.includes("examenes") && tieneParcial(accesoEn(e.paraleloId), e.parcial));
+    const idsExamenes = new Set(examenes.map((e) => e.id));
+    return {
+      // Sin la lista de compañeros: un estudiante no necesita sus correos.
+      paralelos: propios.map((p) => {
+        const acceso = parcialesDe(p, s.correo);
+        return {
+          ...p,
+          estudiantes: p.estudiantes.filter((e) => e.correo === s.correo),
+          // De un módulo no comprado solo llega su nombre; de uno sin publicar, nada.
+          // Lo oculto no llega; un módulo tampoco enlaza a una tarea oculta.
+          recursos: p.seccionesOcultas?.includes("recursos") ? [] : (p.recursos ?? []).filter((r) => !r.oculto),
+          modulos: (p.modulos ?? []).filter((m) => moduloVisible(m)).map((m) => (tieneParcial(acceso, m.parcial) ? { ...m, items: m.items.filter((i) => (i.tipo !== "tarea" || !i.ref || idsTareas.has(i.ref)) && (i.tipo !== "examen" || !i.ref || idsExamenes.has(i.ref))) } : { ...m, items: [], bloqueado: true })),
+          unidades: Object.fromEntries(Object.entries(p.unidades ?? {}).filter(([u]) => acceso.has(parcialDeUnidad(p, Number(u))))),
+        };
+      }),
+      tareas,
+      entregas: d.entregas.filter((e) => e.correo === s.correo && idsTareas.has(e.tareaId)),
+      examenes,
+      intentos: d.intentos.filter((i) => i.correo === s.correo && idsExamenes.has(i.examenId)),
+      // Si cambia, la app vuelve a pedir el material.
+      permitidas: propios.map((p) => `${p.id}:${[...parcialesDe(p, s.correo)].sort()}:${JSON.stringify(p.parcialUnidades ?? {})}:${p.seccionesOcultas ?? ""}:${p.pdfsOcultos ?? ""}`).join("|") + `|${tareas.flatMap((t) => t.ejercicios ?? []).sort()}`,
+    };
+  }
+
+  /** Lo que una sesión puede ver del material: todo, nada o sus unidades. */
+  function accesoMaterial(req) {
+    const s = sesionDe(req, false);
+    if (!s || s.cuenta.debeCambiar) return { unidades: new Set(), bloqueadas: new Map() };
+    if (s.cuenta.rol === "profesor") return { todo: true };
+    const unidades = new Set();
+    const bloqueadas = new Map();
+    const cursos = (estado.datos.paralelos ?? []).filter((p) => !p.archivado && p.estudiantes?.some((e) => e.correo === s.correo));
+    for (const u of [1, 2, 3, 4, 5, 6, 7, 8, 9]) {
+      for (const p of cursos) {
+        const parcial = parcialDeUnidad(p, u);
+        if (parcialesDe(p, s.correo).has(parcial)) unidades.add(u);
+        else bloqueadas.set(u, parcial);
+      }
+    }
+    for (const u of unidades) bloqueadas.delete(u);
+    // De las tareas, solo los enunciados que el profesor ya le asignó.
+    // Un PDF sale de la lista solo si en todos sus cursos está oculto, o lo está su sección de Recursos.
+    const pdfOculto = (archivo) => cursos.length > 0 && cursos.every((p) => p.seccionesOcultas?.includes("recursos") || p.pdfsOcultos?.includes(archivo));
+    return { unidades, bloqueadas, pdfOculto, tareas: new Set(datosPara(s).tareas.flatMap((t) => t.ejercicios ?? [])) };
+  }
+
+  // Guardar algo nunca le cambia su lugar en la lista.
+  const reemplazar = (lista, item, igual = (x) => x.id === item.id) => (lista.some(igual) ? lista.map((x) => (igual(x) ? item : x)) : [...lista, item]);
+  const conId = (x) => {
+    if (!x || typeof x !== "object" || !x.id) throw new ErrorApi(400, "Datos inválidos.");
+    return x;
+  };
+  const vencido = (i, ahora) => !!i.vence && ahora > new Date(i.vence);
+  /** Igual que fusionarAvance en examenes.ts: el estudiante solo cambia sus respuestas, nunca notas ni vencimiento. */
+  function fusionarAvance(guardado, avance, ahora = new Date()) {
+    if (guardado.enviado) return guardado;
+    const conocidos = new Set((guardado.eventos ?? []).map((e) => `${e.tipo}|${e.t}|${e.pregunta ?? ""}`));
+    const nuevos = (avance.eventos ?? []).filter((e) => !conocidos.has(`${e.tipo}|${e.t}|${e.pregunta ?? ""}`));
+    const fusion = { ...guardado, respuestas: vencido(guardado, ahora) ? guardado.respuestas : avance.respuestas, marcadas: avance.marcadas, posicion: avance.posicion, eventos: [...(guardado.eventos ?? []), ...nuevos] };
+    if (!avance.enviado) return fusion;
+    const momento = guardado.vence && new Date(avance.enviado) > new Date(guardado.vence) ? guardado.vence : avance.enviado;
+    return { ...fusion, enviado: momento, autoenviado: avance.autoenviado };
+  }
+
+  const operaciones = {
+    guardarParalelo: { rol: "profesor", f: (d, p) => void (d.paralelos = reemplazar(d.paralelos, conId(p))) },
+    guardarTarea: { rol: "profesor", f: (d, t) => void (d.tareas = reemplazar(d.tareas, conId(t))) },
+    borrarTarea: { rol: "profesor", f: (d, { id }) => { d.tareas = d.tareas.filter((x) => x.id !== id); d.entregas = d.entregas.filter((x) => x.tareaId !== id); } },
+    guardarExamen: { rol: "profesor", f: (d, e) => void (d.examenes = reemplazar(d.examenes, conId(e))) },
+    borrarExamen: { rol: "profesor", f: (d, { id }) => { d.examenes = d.examenes.filter((x) => x.id !== id); d.intentos = d.intentos.filter((x) => x.examenId !== id); } },
+    // Solo cambia la referencia de cada apunte: nunca reescribe el curso con una copia vieja.
+    referenciasApuntes: {
+      rol: "profesor",
+      f: (d, { paraleloId, cambios }) => {
+        d.paralelos = d.paralelos.map((p) => (p.id !== paraleloId ? p : {
+          ...p,
+          modulos: (p.modulos ?? []).map((m) => ({ ...m, items: m.items.map((i) => (cambios?.[i.id] ? { ...i, paginaId: cambios[i.id].paginaId, paginaTitulo: cambios[i.id].paginaTitulo } : i)) })),
+        }));
+      },
+    },
+    guardarEntrega: {
+      f: (d, e, s) => {
+        const misma = (x) => x.tareaId === e.tareaId && x.ejercicioId === e.ejercicioId && x.correo === e.correo;
+        if (s.cuenta.rol !== "profesor") {
+          if (e.correo !== s.correo) throw new ErrorApi(403, "No puedes entregar por otra persona.");
+          if (!datosPara(s).tareas.some((t) => t.id === e.tareaId)) throw new ErrorApi(403, "Esa tarea no es de tus cursos.");
+          // La nota y el comentario son del profesor.
+          const previa = d.entregas.find(misma);
+          e = { ...e, nota: previa?.nota, comentario: previa?.comentario };
+        }
+        d.entregas = reemplazar(d.entregas, e, misma);
+      },
+    },
+    guardarIntento: {
+      f: (d, i, s) => {
+        conId(i);
+        if (s.cuenta.rol !== "profesor") {
+          // Un estudiante solo abre intentos nuevos, a su nombre y en exámenes publicados de sus cursos.
+          if (i.correo !== s.correo || d.intentos.some((x) => x.id === i.id)) throw new ErrorApi(403, "No puedes cambiar este intento.");
+          if (!datosPara(s).examenes.some((e) => e.id === i.examenId)) throw new ErrorApi(403, "Ese examen no es de tus cursos.");
+        }
+        d.intentos = reemplazar(d.intentos, i);
+      },
+    },
+    guardarAvance: {
+      f: (d, i, s) => {
+        conId(i);
+        const guardado = d.intentos.find((x) => x.id === i.id);
+        if (!guardado || (s.cuenta.rol !== "profesor" && guardado.correo !== s.correo)) throw new ErrorApi(403, "No puedes cambiar este intento.");
+        const fusion = fusionarAvance(guardado, i);
+        d.intentos = reemplazar(d.intentos, fusion);
+        return fusion;
+      },
+    },
+  };
+
+  // ---- Rutas ----
+
+  const soloParciales = (v) => (Array.isArray(v) ? v.filter((x) => x === "p1" || x === "p2") : []);
+  function formularioAbierto(token) {
+    const f = estado.formularios.find((x) => x.id === token);
+    const paralelo = f && estado.datos.paralelos.find((p) => p.id === f.paraleloId && !p.archivado);
+    if (!f || !f.activo || !paralelo) throw new ErrorApi(404, "Este formulario no está disponible.");
+    return { f, paralelo };
+  }
+
+  const rutas = {
+    "GET /sesion": async (req) => {
+      const s = sesionDe(req, new URL(req.url, "http://x").searchParams.has("activo"));
+      return { sesion: s ? vistaSesion(s) : null, configurado: Object.values(estado.cuentas).some((c) => c.rol === "profesor") };
+    },
+    "POST /entrar": async (req, res, b) => {
+      const ahora = Date.now();
+      const ip = ipDe(req);
+      comprobarIp(ip, ahora);
+      const correo = normalizar(b.correo);
+      const espera = (estado.fallos[correo]?.hasta ?? 0) - ahora;
+      if (espera > 0) {
+        const seg = Math.ceil(espera / 1000);
+        throw new ErrorApi(429, `Demasiados intentos. Espera ${seg < 120 ? `${seg} segundos` : `${Math.ceil(seg / 60)} minutos`}.`);
+      }
+      const cuenta = estado.cuentas[correo];
+      // Se deriva aunque el correo no exista, para no revelar por el tiempo de respuesta si tiene cuenta.
+      const huella = await derivar(String(b.clave ?? ""), cuenta?.sal ?? "00".repeat(16));
+      if (!cuenta || !iguales(huella, cuenta.huella)) {
+        registrarFallo(correo, ip, ahora);
+        throw new ErrorApi(400, "Correo o contraseña incorrectos.");
+      }
+      delete estado.fallos[correo];
+      const dispositivo = /^[\w-]{8,64}$/.test(b.dispositivo ?? "") ? b.dispositivo : randomBytes(8).toString("hex");
+      cerrarSesionesDe(correo, dispositivo);
+      const token = randomBytes(32).toString("hex");
+      const etiqueta = etiquetaDispositivo(req.headers["user-agent"]);
+      estado.sesiones[huellaToken(token)] = { correo, dispositivo, etiqueta, inicio: ahora, actividad: ahora };
+      anotarDispositivo(correo, dispositivo, etiqueta, ahora, true);
+      guardar();
+      ponerCookie(req, res, token, DURACION_MS / 1000);
+      return { sesion: vistaSesion({ correo, cuenta, inicio: ahora, actividad: ahora }) };
+    },
+    "POST /salir": async (req, res) => {
+      const token = leerCookie(req);
+      if (token) delete estado.sesiones[huellaToken(token)];
+      guardar();
+      ponerCookie(req, res, "", 0);
+      return {};
+    },
+    "POST /clave": async (req, _res, b) => {
+      const s = sesionDe(req);
+      if (!s) throw new ErrorApi(401, "Tu sesión ya no es válida. Vuelve a entrar.");
+      if (!iguales(await derivar(String(b.actual ?? ""), s.cuenta.sal), s.cuenta.huella)) throw new ErrorApi(400, "La contraseña actual no es correcta.");
+      const nueva = String(b.nueva ?? "");
+      const problema = validarClave(nueva, s.correo);
+      if (problema) throw new ErrorApi(400, problema);
+      if (b.actual === nueva) throw new ErrorApi(400, "La contraseña nueva debe ser distinta de la actual.");
+      estado.cuentas[s.correo] = { ...s.cuenta, ...(await nuevaHuella(nueva)), debeCambiar: false };
+      delete estado.temporales[s.correo];
+      // Por seguridad, los demás dispositivos tienen que volver a entrar.
+      for (const [k, x] of Object.entries(estado.sesiones)) if (x.correo === s.correo && k !== s.clave) delete estado.sesiones[k];
+      guardar();
+      return { sesion: vistaSesion({ ...s, cuenta: estado.cuentas[s.correo] }) };
+    },
+    "POST /nombre": async (req, _res, b) => {
+      const s = exigir(req);
+      const nombre = String(b.nombre ?? "").trim().slice(0, 120);
+      if (!nombre) throw new ErrorApi(400, "Escribe un nombre.");
+      estado.cuentas[s.correo] = { ...s.cuenta, nombre };
+      guardar();
+      return { sesion: vistaSesion({ ...s, cuenta: estado.cuentas[s.correo] }) };
+    },
+    "GET /mis-dispositivos": async (req) => {
+      const s = exigir(req);
+      return { dispositivos: historialDe(s.correo).map(({ etiqueta, primero, ultimo, accesos }) => ({ etiqueta, primero, ultimo, accesos })) };
+    },
+    "POST /dispositivos/cerrar-propio": async (req) => {
+      const s = exigir(req);
+      cerrarSesionesDe(s.correo);
+      guardar();
+      return {};
+    },
+
+    // ---- Formularios de registro ----
+    "GET /formularios": async (req) => {
+      exigir(req, "profesor");
+      return { formularios: estado.formularios };
+    },
+    "POST /formularios": async (req, _res, b) => {
+      exigir(req, "profesor");
+      if (!estado.datos.paralelos.some((p) => p.id === b.paraleloId && !p.archivado)) throw new ErrorApi(400, "Elige un curso activo.");
+      const titulo = String(b.titulo ?? "").trim().slice(0, 120);
+      if (!titulo) throw new ErrorApi(400, "Escribe un título.");
+      const f = { id: randomBytes(16).toString("hex"), titulo, paraleloId: b.paraleloId, parciales: soloParciales(b.parciales), activo: true, creado: Date.now(), registros: [] };
+      estado.formularios.push(f);
+      guardar();
+      return { formulario: f };
+    },
+    "POST /formularios/actualizar": async (req, _res, b) => {
+      exigir(req, "profesor");
+      const f = estado.formularios.find((x) => x.id === b.id);
+      if (!f) throw new ErrorApi(404, "No encontrado.");
+      if (b.paraleloId !== undefined) {
+        if (!estado.datos.paralelos.some((p) => p.id === b.paraleloId && !p.archivado)) throw new ErrorApi(400, "Elige un curso activo.");
+        f.paraleloId = b.paraleloId;
+      }
+      if (typeof b.activo === "boolean") f.activo = b.activo;
+      if (Array.isArray(b.parciales)) f.parciales = soloParciales(b.parciales);
+      guardar();
+      return {};
+    },
+    "POST /formularios/eliminar": async (req, _res, b) => {
+      exigir(req, "profesor");
+      estado.formularios = estado.formularios.filter((x) => x.id !== b.id);
+      guardar();
+      return {};
+    },
+    // Público: solo dice qué formulario es, y únicamente si sigue abierto.
+    "GET /registro": async (req) => {
+      const { paralelo, f } = formularioAbierto(new URL(req.url, "http://x").searchParams.get("token"));
+      return { titulo: f.titulo, curso: `${paralelo.materia ?? "Curso"} · ${paralelo.nombre} · ${paralelo.periodo}` };
+    },
+    "POST /registro": async (req, _res, b) => {
+      const ahora = Date.now();
+      const ip = ipDe(req);
+      const cuenta = registrosIp.get(ip);
+      if (cuenta && ahora - cuenta.desde < VENTANA_IP_MS && cuenta.veces >= REGISTROS_POR_IP) throw new ErrorApi(429, "Demasiados registros desde esta conexión. Espera unos minutos.");
+      if (!cuenta || ahora - cuenta.desde >= VENTANA_IP_MS) registrosIp.set(ip, { veces: 1, desde: ahora });
+      else cuenta.veces++;
+      const { paralelo, f } = formularioAbierto(b.token);
+      if (f.registros.length >= MAX_REGISTROS) throw new ErrorApi(409, "Este formulario ya alcanzó su límite. Pídele ayuda a tu profesor.");
+      const nombre = String(b.nombre ?? "").trim().slice(0, 120);
+      const correo = normalizar(b.correo);
+      if (!nombre) throw new ErrorApi(400, "Escribe tu nombre.");
+      if (!CORREO.test(correo)) throw new ErrorApi(400, "Escribe un correo válido.");
+      if (estado.cuentas[correo]) throw new ErrorApi(409, "Este correo ya está registrado. Inicia sesión o pídele ayuda a tu profesor.");
+      // Se reserva antes de calcular la contraseña: dos envíos a la vez no crean dos cuentas.
+      estado.cuentas[correo] = { correo, nombre, rol: "estudiante", debeCambiar: true, sal: "00", huella: "" };
+      let credencial;
+      try {
+        credencial = await crearCuenta(correo, nombre);
+      } catch (e) {
+        delete estado.cuentas[correo];
+        throw e;
+      }
+      if (!paralelo.estudiantes.some((e) => e.correo === correo)) paralelo.estudiantes.push({ correo, nombre, parciales: [...f.parciales] });
+      f.registros.push({ correo, nombre, fecha: new Date(ahora).toISOString() });
+      guardar();
+      return credencial;
+    },
+
+    "GET /usuarios": async (req) => {
+      const s = exigir(req, "profesor");
+      return { usuarios: listarUsuarios(s.clave) };
+    },
+    "POST /usuarios": async (req, _res, b) => {
+      const s = exigir(req, "profesor");
+      const creadas = [];
+      let existentes = 0;
+      let omitidos = 0;
+      for (const e of Array.isArray(b.lista) ? b.lista.slice(0, 500) : []) {
+        const correo = normalizar(e.correo);
+        if (!CORREO.test(correo)) continue;
+        const actual = estado.cuentas[correo];
+        if (actual?.rol === "profesor") omitidos++;
+        else if (actual) existentes++;
+        else creadas.push(await crearCuenta(correo, String(e.nombre ?? correo).trim().slice(0, 120)));
+      }
+      guardar();
+      return { creadas, existentes, omitidos, usuarios: listarUsuarios(s.clave) };
+    },
+    "POST /usuarios/credenciales": async (req, _res, b) => {
+      exigir(req, "profesor");
+      const salida = [];
+      for (const c of Array.isArray(b.correos) ? b.correos : []) {
+        const correo = normalizar(c);
+        const cuenta = estado.cuentas[correo];
+        const t = estado.temporales[correo];
+        if (cuenta?.debeCambiar && t) salida.push({ correo, nombre: cuenta.nombre, clave: descifrar(t) });
+      }
+      return { credenciales: salida };
+    },
+    "POST /usuarios/restablecer": async (req, _res, b) => {
+      const s = exigir(req, "profesor");
+      const correo = normalizar(b.correo);
+      if (estado.cuentas[correo]?.rol === "profesor") throw new ErrorApi(400, "La cuenta del profesor se cambia desde Mi cuenta.");
+      if (!CORREO.test(correo)) throw new ErrorApi(400, "Correo inválido.");
+      const credencial = await crearCuenta(correo, String(estado.cuentas[correo]?.nombre ?? b.nombre ?? correo).slice(0, 120));
+      guardar();
+      return { credencial, usuarios: listarUsuarios(s.clave) };
+    },
+    "POST /usuarios/eliminar": async (req, _res, b) => {
+      const s = exigir(req, "profesor");
+      const correo = normalizar(b.correo);
+      if (estado.cuentas[correo]?.rol !== "estudiante") throw new ErrorApi(400, "Esa cuenta no se puede eliminar.");
+      delete estado.cuentas[correo];
+      delete estado.temporales[correo];
+      delete estado.fallos[correo];
+      delete estado.historial[correo];
+      cerrarSesionesDe(correo);
+      estado.datos.paralelos = estado.datos.paralelos.map((p) => ({ ...p, estudiantes: p.estudiantes.filter((e) => e.correo !== correo) }));
+      estado.formularios = estado.formularios.map((f) => ({ ...f, registros: f.registros.filter((r) => r.correo !== correo) }));
+      guardar();
+      return { usuarios: listarUsuarios(s.clave) };
+    },
+    "POST /usuarios/desconectar": async (req, _res, b) => {
+      const s = exigir(req, "profesor");
+      for (const [k, x] of Object.entries(estado.sesiones)) if (x.correo === normalizar(b.correo) && (!b.dispositivo || x.dispositivo === b.dispositivo) && k !== s.clave) delete estado.sesiones[k];
+      guardar();
+      return { usuarios: listarUsuarios(s.clave) };
+    },
+    "POST /usuarios/dispositivo/olvidar": async (req, _res, b) => {
+      const s = exigir(req, "profesor");
+      const correo = normalizar(b.correo);
+      if (Object.values(estado.sesiones).some((x) => x.correo === correo && x.dispositivo === b.dispositivo)) throw new ErrorApi(400, "Primero cierra la sesión de ese dispositivo.");
+      if (estado.historial[correo]) delete estado.historial[correo][b.dispositivo];
+      guardar();
+      return { usuarios: listarUsuarios(s.clave) };
+    },
+    "GET /enlace": async (req) => {
+      exigir(req, "profesor");
+      // La dirección pública, para que las credenciales copiadas sirvan aunque el profesor entre por localhost.
+      try {
+        const r = await fetch("http://127.0.0.1:4040/api/tunnels", { signal: AbortSignal.timeout(600) });
+        const { tunnels } = await r.json();
+        return { enlace: tunnels.find((t) => t.proto === "https")?.public_url ?? null };
+      } catch {
+        return { enlace: null };
+      }
+    },
+
+    "GET /material": async (req) => {
+      exigir(req, "profesor");
+      return material();
+    },
+    "POST /apuntes": async (req, _res, b) => {
+      exigir(req, "profesor");
+      if (typeof b.paginaId !== "string" || !Array.isArray(b.registros)) throw new ErrorApi(400, "Datos inválidos.");
+      estado.apuntes[b.paginaId] = b.registros;
+      estado.marcasApuntes = { ...estado.marcasApuntes, [b.paginaId]: Number(b.marca) || Date.now() };
+      guardar();
+      return {};
+    },
+    "GET /apuntes": async (req) => {
+      exigir(req, "profesor");
+      return { apuntes: Object.fromEntries(Object.keys(estado.apuntes).map((id) => [id, estado.marcasApuntes?.[id] ?? 0])) };
+    },
+    // El apunte solo sale si el módulo está publicado y la persona tiene su parcial.
+    "GET /apunte": async (req) => {
+      const s = exigir(req);
+      const q = new URL(req.url, "http://x").searchParams;
+      const p = (estado.datos.paralelos ?? []).find((x) => x.id === q.get("curso"));
+      const profesor = s.cuenta.rol === "profesor";
+      if (!p || (!profesor && !p.estudiantes?.some((e) => e.correo === s.correo))) throw new ErrorApi(404, "No encontrado.");
+      const m = (p.modulos ?? []).find((x) => x.items?.some((i) => i.id === q.get("item")));
+      const item = m?.items.find((i) => i.id === q.get("item"));
+      if (!item || item.tipo !== "apunte") throw new ErrorApi(404, "No encontrado.");
+      if (!profesor && (!moduloVisible(m) || !tieneParcial(parcialesDe(p, s.correo), m.parcial))) throw new ErrorApi(403, "Este apunte no está incluido en tus parciales.");
+      const registros = estado.apuntes[item.paginaId];
+      if (!registros) throw new ErrorApi(409, "Este apunte aún no está disponible.");
+      return { registros };
+    },
+    "GET /datos": async (req) => datosPara(exigir(req)),
+    "GET /intento": async (req) => {
+      const s = exigir(req);
+      const id = new URL(req.url, "http://x").searchParams.get("id");
+      const i = estado.datos.intentos.find((x) => x.id === id);
+      return { intento: i && (s.cuenta.rol === "profesor" || i.correo === s.correo) ? i : null };
+    },
+    "POST /demo": async (req, _res, b) => {
+      const s = exigir(req, "profesor");
+      if (pruebas && b.accion === "cargar") {
+        estado.datos = { ...VACIO(), ...b.datos };
+        for (const e of estado.datos.paralelos.flatMap((p) => p.estudiantes)) {
+          if (!estado.cuentas[e.correo]) estado.cuentas[e.correo] = { correo: e.correo, nombre: e.nombre, rol: "estudiante", ...(await nuevaHuella(CLAVE_DEMO)) };
+        }
+      } else if (b.accion === "importar") {
+        // Primer uso: lo que el profesor ya tenía en su navegador pasa al servidor, solo si este está vacío.
+        if (estado.datos.paralelos.length === 0) estado.datos = { ...VACIO(), ...b.datos };
+      } else throw new ErrorApi(400, "Acción desconocida.");
+      guardar();
+      return { usuarios: listarUsuarios(s.clave) };
+    },
+  };
+
+  if (pruebas) {
+    Object.assign(rutas, {
+      "POST /_pruebas/reiniciar": async () => {
+        estado = inicial();
+        fallosIp.clear();
+        sembrarProfesor();
+        return {};
+      },
+      "POST /_pruebas/clave": async (_req, _res, b) => {
+        const correo = normalizar(b.correo);
+        estado.cuentas[correo] = { correo, nombre: estado.cuentas[correo]?.nombre ?? b.nombre ?? correo, rol: "estudiante", ...(await nuevaHuella(b.clave)) };
+        delete estado.temporales[correo];
+        return {};
+      },
+      "POST /_pruebas/caducar": async (_req, _res, b) => {
+        for (const s of Object.values(estado.sesiones)) if (s.correo === normalizar(b.correo)) s.actividad = Date.now() - 2 * INACTIVIDAD_MS;
+        return {};
+      },
+      "POST /_pruebas/limpiar-fallos": async () => {
+        estado.fallos = {};
+        return {};
+      },
+      "GET /_pruebas/estado": async () => estado,
+      "POST /_pruebas/datos": async (_req, _res, b) => {
+        estado.datos = b;
+        return {};
+      },
+    });
+  }
+
+  async function leerCuerpo(req) {
+    const trozos = [];
+    let total = 0;
+    for await (const t of req) {
+      total += t.length;
+      if (total > LIMITE_CUERPO) throw new ErrorApi(413, "Demasiados datos.");
+      trozos.push(t);
+    }
+    try {
+      return trozos.length ? JSON.parse(Buffer.concat(trozos).toString("utf8")) : {};
+    } catch {
+      throw new ErrorApi(400, "Datos inválidos.");
+    }
+  }
+
+  async function manejar(req, res) {
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.setHeader("Cache-Control", "no-store");
+    try {
+      const ruta = new URL(req.url, "http://x").pathname.replace(/^\/api/, "");
+      // Otra página no puede enviar pedidos con la sesión de quien la visita.
+      if (req.method !== "GET") {
+        const origen = req.headers.origin;
+        const anfitrion = req.headers["x-forwarded-host"] ?? req.headers.host;
+        if (origen && new URL(origen).host !== anfitrion) throw new ErrorApi(403, "Origen no permitido.");
+        if (!String(req.headers["content-type"] ?? "").startsWith("application/json")) throw new ErrorApi(415, "Se esperaba JSON.");
+      }
+      const op = /^\/datos\/(\w+)$/.exec(ruta)?.[1];
+      let salida;
+      if (req.method === "POST" && op && Object.hasOwn(operaciones, op)) {
+        const s = exigir(req, operaciones[op].rol);
+        const cuerpo = await leerCuerpo(req);
+        estado.datos = { ...VACIO(), ...estado.datos };
+        salida = (await operaciones[op].f(estado.datos, cuerpo, s)) ?? {};
+        guardar();
+      } else {
+        const manejador = rutas[`${req.method} ${ruta}`];
+        if (!manejador) throw new ErrorApi(404, "No encontrado.");
+        salida = await manejador(req, res, req.method === "POST" ? await leerCuerpo(req) : {});
+      }
+      res.end(JSON.stringify(salida));
+    } catch (e) {
+      const estadoHttp = e instanceof ErrorApi ? e.estado : 500;
+      if (estadoHttp === 500) console.error(e);
+      res.statusCode = estadoHttp;
+      res.end(JSON.stringify({ error: e instanceof ErrorApi ? e.message : "Error del servidor." }));
+    }
+  }
+
+  return { manejar, accesoMaterial, esProfesor: (req) => { const s = sesionDe(req, false); return !!s && s.cuenta.rol === "profesor" && !s.cuenta.debeCambiar; } };
+}

@@ -1,0 +1,8 @@
+/* Emojis: los de Apple siempre que la fuente esté en el sistema (Mac, iPhone, iPad, o instalada
+   en Linux/Windows por el usuario); si no, los del sistema. La regla va delante de las fuentes
+   de texto para que ningún símbolo en blanco y negro de esas fuentes ocupe el lugar del emoji. */
+@font-face {
+  font-family: "Bloques Emoji";
+  src: local("Apple Color Emoji"), local("AppleColorEmoji");
+  unicode-range: U+200D, U+20E3, U+FE0F, U+231A-231B, U+23E9-23F3, U+23F8-23FA, U+24C2, U+25FD-25FE, U+2600-2713, U+2715, U+2717-2732, U+2735-2746, U+2748-27A0, U+27A2-27BF, U+2B1B-2B1C, U+2B50, U+2B55, U+1F000-1FAFF, U+E0020-E007F;
+}

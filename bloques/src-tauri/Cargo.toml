@@ -1,0 +1,29 @@
+[package]
+name = "bloques"
+version = "0.1.0"
+description = "Bloques: espacio de trabajo de bloques local-first"
+edition = "2021"
+rust-version = "1.77"
+
+[lib]
+name = "bloques_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.7", features = [] }
+
+[dependencies]
+tauri = { version = "2.12", features = [] }
+tauri-plugin-dialog = "2.8"
+tauri-plugin-opener = "2.7"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# SQLite enlazado estáticamente: el binario no depende de la versión del sistema.
+rusqlite = { version = "0.37", features = ["bundled"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

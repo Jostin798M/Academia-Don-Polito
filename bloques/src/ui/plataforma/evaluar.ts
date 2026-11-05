@@ -1,0 +1,40 @@
+// Corrección automática de un ejercicio. La usan el estudiante al comprobar y el profesor al recalcular.
+import { ejecutarPython, type EstadoCallback } from "../../python/client";
+import type { PythonResult } from "../../python/protocol";
+import { MENSAJE_REGLA, normalizar, type Ejercicio } from "../practica/modelo";
+
+export interface Revision {
+  aprobado: boolean;
+  avisos: string[];
+  casos: { entradas: string[]; esperada: string; obtenida: string; error: string | null; bien: boolean }[];
+}
+
+/** Lo que hay que cambiar por las reglas del ejercicio, además de la salida. */
+export function avisosDeReglas(r: PythonResult): string[] {
+  return [
+    ...r.prohibidas.map((x) => MENSAJE_REGLA[x] ?? `No se permite: ${x}.`),
+    ...r.usadas.map((x) => `Este ejercicio pide resolverlo sin ${x}.`),
+    ...r.faltan.map((x) => (x === "comprehension" ? "Este ejercicio pide usar una list comprehension." : `Este ejercicio pide usar ${x}.`)),
+  ];
+}
+
+export async function revisarEjercicio(e: Ejercicio, codigo: string, alCambiar?: EstadoCallback): Promise<Revision> {
+  if (e.tipo === "traza") {
+    const esperada = e.casos[0].esperada;
+    const bien = normalizar(codigo) === normalizar(esperada);
+    return { aprobado: bien, avisos: [], casos: [{ entradas: [], esperada, obtenida: codigo, error: null, bien }] };
+  }
+  const casos: Revision["casos"] = [];
+  let avisos: string[] = [];
+  for (const c of e.casos) {
+    const r = await ejecutarPython({ codigo, llamadas: e.llamadas, entradas: c.entradas, archivos: e.archivos, prohibir: e.prohibir, sinUsar: e.sinUsar, exige: e.exige }, alCambiar);
+    avisos = avisosDeReglas(r);
+    casos.push({ ...c, obtenida: r.salida, error: r.error, bien: !r.error && normalizar(r.salida) === normalizar(c.esperada) });
+  }
+  return { aprobado: casos.every((c) => c.bien) && avisos.length === 0, avisos, casos };
+}
+
+export function resumenRevision(r: Revision): string {
+  const bien = r.casos.filter((c) => c.bien).length;
+  return [`${bien} de ${r.casos.length} casos correctos`, ...r.avisos].join(". ");
+}
