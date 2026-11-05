@@ -1291,10 +1291,22 @@ function VistaApunte({ curso, itemId, profesor }: { curso: Paralelo; itemId: str
         e.preventDefault();
         toast("Este apunte está protegido.");
       }
-      if (e.key === "PrintScreen") {
-        setOculto(true);
-        void navigator.clipboard?.writeText("").catch(() => {});
-        setTimeout(() => setOculto(false), 2000);
+      // Win+Shift+S y Cmd+Shift+4 empiezan con esta tecla: se oculta antes de que el recorte congele la pantalla.
+      if (e.key === "Meta" || e.key === "OS") setOculto(true);
+      if (e.key === "PrintScreen") capturaImprPant();
+    };
+    const capturaImprPant = () => {
+      setOculto(true);
+      void navigator.clipboard?.writeText("").catch(() => {});
+      setTimeout(() => setOculto(false), 2000);
+    };
+    const soltar = (e: KeyboardEvent) => {
+      // En Windows, Impr Pant a menudo solo avisa al soltarse.
+      if (e.key === "PrintScreen") capturaImprPant();
+      if (e.key === "Meta" || e.key === "OS") {
+        setTimeout(() => {
+          if (document.hasFocus() && !document.hidden) setOculto(false);
+        }, 700);
       }
     };
     const ocultar = () => setOculto(true);
@@ -1302,6 +1314,7 @@ function VistaApunte({ curso, itemId, profesor }: { curso: Paralelo; itemId: str
     const visibilidad = () => setOculto(document.hidden);
     for (const ev of ["copy", "cut", "contextmenu", "dragstart", "selectstart"]) document.addEventListener(ev, impedir);
     document.addEventListener("keydown", teclas);
+    document.addEventListener("keyup", soltar);
     document.addEventListener("visibilitychange", visibilidad);
     window.addEventListener("blur", ocultar);
     window.addEventListener("focus", mostrar);
@@ -1309,6 +1322,7 @@ function VistaApunte({ curso, itemId, profesor }: { curso: Paralelo; itemId: str
       soloLecturaAtom.set(false);
       for (const ev of ["copy", "cut", "contextmenu", "dragstart", "selectstart"]) document.removeEventListener(ev, impedir);
       document.removeEventListener("keydown", teclas);
+      document.removeEventListener("keyup", soltar);
       document.removeEventListener("visibilitychange", visibilidad);
       window.removeEventListener("blur", ocultar);
       window.removeEventListener("focus", mostrar);

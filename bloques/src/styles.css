@@ -1500,7 +1500,7 @@ a { color: inherit; }
 .ap-pagina { position: relative; }
 .ap-barra { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 6px 16px; border-bottom: 1px solid var(--border); font-size: 12.5px; }
 .protegido { position: relative; user-select: none; -webkit-user-select: none; }
-.protegido.oculto > *:not(.ap-agua) { filter: blur(14px); }
+.protegido.oculto > *:not(.ap-agua) { visibility: hidden; }
 .protegido .b-code-bar, .protegido .page-header-actions, .protegido .block-gutter { display: none !important; }
 .protegido .b-pagelink { pointer-events: none; opacity: .6; }
 .protegido img { pointer-events: none; -webkit-user-drag: none; }

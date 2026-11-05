@@ -31,4 +31,6 @@ export function scriptsDeLaPagina() {
 export const conMarca = (html) => html
   .replace("<title>Bloques</title>", "<title>Academia Don Polito</title>")
   .replace('content="#191919"', 'content="#092B60"')
-  .replace(/<link rel="icon" type="image\/svg\+xml" href="[^"]*" \/>/, '<link rel="icon" type="image/png" href="/materia/marca/favicon.png" />');
+  .replace(/<link rel="icon" type="image\/svg\+xml" href="[^"]*" \/>/, '<link rel="icon" type="image/png" href="/materia/marca/favicon.png" />')
+  // Al instalarla en el teléfono se llama como la academia y lleva su logo.
+  .replace(/<link rel="manifest" href="[^"]*" \/>/, '<link rel="manifest" href="/materia/marca/app.webmanifest" /><link rel="apple-touch-icon" href="/materia/marca/app-180.png" /><meta name="apple-mobile-web-app-capable" content="yes" /><meta name="apple-mobile-web-app-title" content="Don Polito" />');

@@ -1,0 +1,17 @@
+{
+  "name": "Academia Don Polito",
+  "short_name": "Don Polito",
+  "description": "Plataforma del curso de Fundamentos de Programación de Academia Don Polito.",
+  "lang": "es",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#092B60",
+  "icons": [
+    { "src": "/materia/marca/app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/materia/marca/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/materia/marca/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
