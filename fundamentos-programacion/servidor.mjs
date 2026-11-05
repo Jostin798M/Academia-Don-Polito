@@ -3,9 +3,10 @@
 //   PRUEBAS=1 PUERTO=5181 node ...      Modo desarrollo con una cuenta ficticia y datos en memoria, para las pruebas E2E.
 //   PRUEBAS=1 EN_LINEA=1 PUERTO=5181    Lo mismo, pero con la versión compilada.
 // Primero: python construir.py si cambiaste la carpeta fuente.
-import { ESTILO } from "./estilo.mjs";
 import { createHash, pbkdf2Sync, randomBytes } from "node:crypto";
 import { crearApi } from "./plataforma/api.mjs";
+import { conMarca, materialDelProfesor, scriptsDeLaPagina } from "./plataforma/pagina.mjs";
+import { crearRutas, TIPOS } from "./plataforma/rutas.mjs";
 import { cabeceras, esWorkerPdf } from "./plataforma/seguridad.mjs";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { createServer as crearHttp } from "node:http";
@@ -33,129 +34,9 @@ function cuentaInicial() {
 const API = crearApi({ archivo: join(PRIVADO, "servidor.json"), llaveArchivo: join(PRIVADO, "servidor.key"), cuentaInicial, pruebas: PRUEBAS, material: materialDelProfesor });
 const { createServer, build } = await import(pathToFileURL(join(BLOQUES, "node_modules/vite/dist/node/index.js")).href);
 
-const maquetar = () => readFileSync(join(AQUI, "maquetar.js"), "utf8");
-const paginas = () => readdirSync(join(AQUI, "paginas")).filter((f) => f.endsWith(".md")).sort().map((f) => [f, readFileSync(join(AQUI, "paginas", f), "utf8")]);
 
 const PUBLICO = join(AQUI, "plataforma", "publico");
-const TIPOS = { ".pdf": "application/pdf", ".png": "image/png", ".json": "application/json", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".html": "text/html; charset=utf-8", ".svg": "image/svg+xml", ".wasm": "application/wasm", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".otf": "font/otf", ".ico": "image/x-icon", ".map": "application/json", ".txt": "text/plain; charset=utf-8", ".typ": "text/plain; charset=utf-8", ".webmanifest": "application/manifest+json" };
-
-/** Devuelve el archivo si está dentro de la carpeta; nunca sale de ella. */
-function archivoDentro(base, url) {
-  let ruta;
-  try {
-    ruta = decodeURIComponent(url.split("?")[0]);
-  } catch {
-    return null;
-  }
-  const archivo = normalize(join(base, ruta));
-  return archivo.startsWith(base + sep) && existsSync(archivo) && statSync(archivo).isFile() ? archivo : null;
-}
-
-/** Rutas comunes: API, material público y material del profesor, este último solo con su sesión. */
-function rutasPlataforma(req, res) {
-  const url = req.url;
-  if (url === "/api" || url.startsWith("/api/")) {
-    void API.manejar(req, res);
-    return true;
-  }
-  if (url.startsWith("/materia/")) {
-    const ruta = new URL(url, "http://x").pathname.slice("/materia".length);
-    // El material se vende por parcial: lista y PDF dependen de quién los pide.
-    if (ruta === "/ejercicios.json") {
-      const todo = JSON.parse(readFileSync(join(PUBLICO, "ejercicios.json"), "utf8"));
-      const acceso = API.accesoMaterial(req);
-      res.setHeader("Content-Type", "application/json");
-      res.setHeader("Cache-Control", "no-store");
-      const responder = (o) => {
-        const cuerpo = Buffer.from(JSON.stringify(o));
-        if (!/\bgzip\b/.test(req.headers["accept-encoding"] ?? "")) return res.end(cuerpo);
-        res.setHeader("Content-Encoding", "gzip");
-        res.setHeader("Vary", "Accept-Encoding");
-        res.end(gzipSync(cuerpo));
-      };
-      // La ruta del curso solo existe en esta copia.
-      const rutaArchivo = join(PUBLICO, "ruta.json");
-      if (existsSync(rutaArchivo) && (acceso.todo || acceso.unidades.size || acceso.bloqueadas.size)) todo.ruta = JSON.parse(readFileSync(rutaArchivo, "utf8"));
-      if (acceso.todo) return responder(todo), true;
-      const unidadDe = (p) => Number(/Unidad (\d+)/.exec(p.titulo)?.[1] ?? 0);
-      responder({
-        version: todo.version,
-        unidades: todo.unidades.filter((u) => acceso.unidades.has(u.unidad)),
-        ruta: todo.ruta,
-        bancoTareas: (todo.bancoTareas ?? []).map((u) => ({ ...u, ejercicios: u.ejercicios.filter((e) => acceso.tareas?.has(e.id)) })).filter((u) => u.ejercicios.length),
-        pdfs: todo.pdfs.filter((p) => acceso.unidades.has(unidadDe(p)) && !acceso.pdfOculto?.(p.archivo)),
-        bloqueadas: todo.unidades.filter((u) => acceso.bloqueadas.has(u.unidad)).map((u) => ({ unidad: u.unidad, titulo: u.titulo, parcial: acceso.bloqueadas.get(u.unidad) })),
-      });
-      return true;
-    }
-    const archivo = archivoDentro(PUBLICO, ruta);
-    if (!archivo) return false;
-    if (ruta.startsWith("/pdfs/")) {
-      const acceso = API.accesoMaterial(req);
-      const unidad = Number(/Unidad (\d+)/.exec(decodeURIComponent(ruta))?.[1] ?? 0);
-      if (!acceso.todo && !acceso.unidades.has(unidad)) {
-        res.statusCode = 403;
-        res.setHeader("Content-Type", "text/plain; charset=utf-8");
-        res.end("Este material no está incluido en tus parciales.");
-        return true;
-      }
-      res.setHeader("Cache-Control", "private, no-store");
-    }
-    res.setHeader("Content-Type", TIPOS[extname(archivo)] ?? "application/octet-stream");
-    if (ruta.startsWith("/marca/")) {
-      // Las imágenes quedan en caché: una semana sin preguntar y después solo se confirma si cambiaron.
-      const info = statSync(archivo);
-      const etiqueta = `"${info.size}-${Math.round(info.mtimeMs)}"`;
-      res.setHeader("Cache-Control", "public, max-age=604800, stale-while-revalidate=2592000");
-      res.setHeader("ETag", etiqueta);
-      if (req.headers["if-none-match"] === etiqueta) {
-        res.statusCode = 304;
-        res.end();
-        return true;
-      }
-    }
-    res.end(readFileSync(archivo));
-    return true;
-  }
-  const profesor = /^\/materia-profesor\/(soluciones|banco)\.json(?:\?|$)/.exec(url)?.[1];
-  if (profesor) {
-    res.setHeader("Content-Type", "application/json");
-    res.setHeader("Cache-Control", "no-store");
-    if (!API.esProfesor(req)) {
-      res.statusCode = 403;
-      res.end(JSON.stringify({ error: "Solo el profesor." }));
-      return true;
-    }
-    res.end(readFileSync(join(PRIVADO, `${profesor}.json`)));
-    return true;
-  }
-  return false;
-}
-
-/** Lo entrega la API solo al profesor. Nada del material viaja dentro de la página. */
-function materialDelProfesor() {
-  const lista = paginas();
-  return { version: createHash("sha256").update(JSON.stringify([lista, ESTILO, maquetar()])).digest("hex").slice(0, 16), paginas: lista, estilo: ESTILO };
-}
-
-function scriptsDeLaPagina() {
-  const cabeza = `(() => {
-  const r = document.documentElement;
-  r.setAttribute("data-marca", "");
-  try {
-    const t = JSON.parse(localStorage.getItem("bloques:theme") ?? "null");
-    if (t === "light" || t === "dark") r.dataset.theme = t;
-  } catch {}
-})();`;
-  const material = `${maquetar()}\nwindow.__maquetarInicio = maquetarInicio;`;
-  return { cabeza, material };
-}
-
-const conMarca = (html) => html
-  .replace("<title>Bloques</title>", "<title>Academia Don Polito</title>")
-  .replace('content="#191919"', 'content="#092B60"')
-  .replace(/<link rel="icon" type="image\/svg\+xml" href="[^"]*" \/>/, '<link rel="icon" type="image/png" href="/materia/marca/favicon.png" />');
-
+const { rutasPlataforma, archivoDentro } = crearRutas({ API, PUBLICO, PRIVADO });
 // ---- Modo desarrollo ----
 
 async function iniciarDesarrollo() {

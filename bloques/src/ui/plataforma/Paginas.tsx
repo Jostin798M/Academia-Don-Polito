@@ -83,7 +83,7 @@ function Privacidad() {
       <h2>4. Quién los ve</h2>
       <p>Tu profesor ve tus datos de registro, tus dispositivos y lo académico de sus cursos. Los demás estudiantes no ven nada de esto. Solo compartimos datos con proveedores técnicos necesarios para operar la plataforma, o cuando lo exija la ley.</p>
       <h2>5. Almacenamiento</h2>
-      <p>Por ahora, las cuentas, cursos y entregas se guardan en la computadora del profesor y se accede a ellos por un túnel cifrado de ngrok. Tus apuntes y tu avance en la práctica se quedan en tu navegador. Esta política se actualizará antes de pasar a un servicio en la nube, indicando el proveedor y dónde se alojan los datos.</p>
+      <p>Las cuentas, cursos y entregas se guardan en Supabase y la plataforma se sirve desde Vercel, proveedores con servidores en Estados Unidos, por lo que tus datos se transfieren fuera de Ecuador. Las conexiones van cifradas. Tus apuntes y tu avance en la práctica se quedan en tu navegador.</p>
       <h2>6. Conservación</h2>
       <p>Conservamos los datos mientras dure el curso y el tiempo necesario para atender revisiones de notas, y luego los eliminamos o anonimizamos.</p>
       <h2>7. Seguridad</h2>

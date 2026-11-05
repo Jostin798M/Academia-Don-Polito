@@ -66,16 +66,21 @@ class ErrorApi extends Error {
   }
 }
 
-export function crearApi({ archivo, llaveArchivo, cuentaInicial, pruebas = false, material }) {
+/**
+ * Sin `almacen`, los datos viven en memoria y en un archivo. Con `almacen` (la nube), cada pedido los lee de la base
+ * dentro de una transacción y guarda solo lo que cambió: varias copias de la función nunca se pisan.
+ */
+export function crearApi({ archivo, llaveArchivo, llaveHex, cuentaInicial, pruebas = false, material, almacen }) {
   const inicial = () => ({ cuentas: {}, sesiones: {}, datos: VACIO(), temporales: {}, fallos: {}, apuntes: {}, formularios: [], historial: {} });
   let estado = inicial();
-  if (!pruebas && existsSync(archivo)) estado = { ...inicial(), ...JSON.parse(readFileSync(archivo, "utf8")) };
+  if (!almacen && !pruebas && existsSync(archivo)) estado = { ...inicial(), ...JSON.parse(readFileSync(archivo, "utf8")) };
   const fallosIp = new Map();
   const registrosIp = new Map();
 
   // Las contraseñas temporales se guardan cifradas, con la llave en otro archivo.
   let llave;
-  if (pruebas) llave = randomBytes(32);
+  if (llaveHex) llave = Buffer.from(llaveHex, "hex");
+  else if (pruebas) llave = randomBytes(32);
   else if (existsSync(llaveArchivo)) llave = Buffer.from(readFileSync(llaveArchivo, "utf8").trim(), "hex");
   else {
     llave = randomBytes(32);
@@ -105,8 +110,10 @@ export function crearApi({ archivo, llaveArchivo, cuentaInicial, pruebas = false
     renameSync(tmp, archivo);
     chmodSync(archivo, 0o600);
   };
+  let sucio = false;
   const guardar = () => {
-    if (!pruebas && !pendiente) pendiente = setTimeout(escribirYa, 400);
+    if (almacen) sucio = true;
+    else if (!pruebas && !pendiente) pendiente = setTimeout(escribirYa, 400);
   };
   const sembrarProfesor = () => {
     const c = cuentaInicial();
@@ -115,8 +122,8 @@ export function crearApi({ archivo, llaveArchivo, cuentaInicial, pruebas = false
       guardar();
     }
   };
-  sembrarProfesor();
-  if (!pruebas) {
+  if (!almacen) sembrarProfesor();
+  if (!pruebas && !almacen) {
     for (const s of ["SIGINT", "SIGTERM"]) process.on(s, () => { escribirYa(); process.exit(0); });
     process.on("exit", () => { if (pendiente) escribirYa(); });
   }
@@ -159,7 +166,8 @@ export function crearApi({ archivo, llaveArchivo, cuentaInicial, pruebas = false
       if (s) delete estado.sesiones[clave];
       return null;
     }
-    if (tocar) {
+    // En la nube, escribir en cada pedido sería caro: basta con una vez por minuto.
+    if (tocar && (!almacen || Date.now() - s.actividad > 60_000)) {
       s.actividad = Date.now();
       anotarDispositivo(s.correo, s.dispositivo, s.etiqueta, s.actividad);
       guardar();
@@ -675,7 +683,8 @@ export function crearApi({ archivo, llaveArchivo, cuentaInicial, pruebas = false
     });
   }
 
-  async function leerCuerpo(req) {
+  async function cuerpoCrudo(req) {
+    if (req.cuerpoListo) return req.cuerpoListo;
     const trozos = [];
     let total = 0;
     for await (const t of req) {
@@ -683,8 +692,12 @@ export function crearApi({ archivo, llaveArchivo, cuentaInicial, pruebas = false
       if (total > LIMITE_CUERPO) throw new ErrorApi(413, "Demasiados datos.");
       trozos.push(t);
     }
+    return Buffer.concat(trozos);
+  }
+  async function leerCuerpo(req) {
+    const crudo = await cuerpoCrudo(req);
     try {
-      return trozos.length ? JSON.parse(Buffer.concat(trozos).toString("utf8")) : {};
+      return crudo.length ? JSON.parse(crudo.toString("utf8")) : {};
     } catch {
       throw new ErrorApi(400, "Datos inválidos.");
     }
@@ -724,5 +737,63 @@ export function crearApi({ archivo, llaveArchivo, cuentaInicial, pruebas = false
     }
   }
 
-  return { manejar, accesoMaterial, esProfesor: (req) => { const s = sesionDe(req, false); return !!s && s.cuenta.rol === "profesor" && !s.cuenta.debeCambiar; } };
+  // ---- Nube: cada pedido, en su turno y con los datos al día ----
+
+  let cola = Promise.resolve();
+  async function ejecutar(req, res, fn) {
+    // El cuerpo se lee antes del turno: una conexión lenta no debe detener a los demás.
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      try {
+        req.cuerpoListo = await cuerpoCrudo(req);
+      } catch (e) {
+        res.statusCode = e.estado ?? 400;
+        res.setHeader("Content-Type", "application/json; charset=utf-8");
+        return res.end(JSON.stringify({ error: e.message }));
+      }
+    }
+    // Se responde después de guardar: si guardar falla, nadie recibe un «listo» falso.
+    const terminarDeVerdad = res.end.bind(res);
+    let salida = [];
+    let avisar;
+    const respondido = new Promise((ok) => (avisar = ok));
+    res.end = (...a) => {
+      salida = a;
+      avisar();
+      return res;
+    };
+    const conApuntes = /^\/api\/apuntes?$/.test(new URL(req.url, "http://x").pathname);
+    try {
+      await almacen.transaccion({ conApuntes }, async (filas) => {
+        estado = { ...inicial(), ...filas };
+        const antes = Object.fromEntries(Object.entries(estado).map(([k, v]) => [k, JSON.stringify(v)]));
+        sucio = false;
+        await fn();
+        await respondido;
+        if (!sucio) return {};
+        const cambios = {};
+        for (const [k, v] of Object.entries(estado)) {
+          if (k === "apuntes" && !conApuntes) continue;
+          const texto = JSON.stringify(v);
+          if (texto !== antes[k]) cambios[k] = texto;
+        }
+        return cambios;
+      });
+    } catch (e) {
+      console.error(e);
+      res.statusCode = 500;
+      for (const h of ["Set-Cookie", "Content-Encoding", "Vary"]) res.removeHeader(h);
+      res.setHeader("Content-Type", "application/json; charset=utf-8");
+      salida = [JSON.stringify({ error: "Error del servidor." })];
+    }
+    res.end = terminarDeVerdad;
+    terminarDeVerdad(...salida);
+  }
+  const conEstado = (req, res, fn) => {
+    if (!almacen) return fn();
+    const turno = cola.then(() => ejecutar(req, res, fn));
+    cola = turno.catch(() => {});
+    return turno;
+  };
+
+  return { manejar, conEstado, accesoMaterial, esProfesor: (req) => { const s = sesionDe(req, false); return !!s && s.cuenta.rol === "profesor" && !s.cuenta.debeCambiar; } };
 }

@@ -1,1 +1,3 @@
 plataforma/profesor/
+.vercel
+.env*

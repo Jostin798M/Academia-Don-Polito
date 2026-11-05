@@ -13,6 +13,7 @@ fundamentos-programacion/plataforma/profesor/
 .env.*
 !.env.example
 .vercel/
+plataforma/nube/package-lock.json
 supabase/.temp/
 
 # Generado
