@@ -369,6 +369,19 @@ export function crearApi({ archivo, llaveArchivo, llaveHex, cuentaInicial, prueb
 
   // ---- Rutas ----
 
+  /** Enlace y horario de la clase de un formulario. El enlace se muestra en una página pública: solo https. */
+  function claseDeFormulario(c) {
+    const texto = String(c?.url ?? "").trim();
+    if (!texto) return null;
+    let url;
+    try {
+      url = new URL(texto);
+    } catch {
+      throw new ErrorApi(400, "Escribe un enlace completo que empiece con https://");
+    }
+    if (url.protocol !== "https:") throw new ErrorApi(400, "Escribe un enlace completo que empiece con https://");
+    return { url: url.href, horario: String(c.horario ?? "").trim().slice(0, 120) };
+  }
   const soloParciales = (v) => (Array.isArray(v) ? v.filter((x) => x === "p1" || x === "p2") : []);
   function formularioAbierto(token) {
     const f = estado.formularios.find((x) => x.id === token);
@@ -461,7 +474,7 @@ export function crearApi({ archivo, llaveArchivo, llaveHex, cuentaInicial, prueb
       if (!estado.datos.paralelos.some((p) => p.id === b.paraleloId && !p.archivado)) throw new ErrorApi(400, "Elige un curso activo.");
       const titulo = String(b.titulo ?? "").trim().slice(0, 120);
       if (!titulo) throw new ErrorApi(400, "Escribe un título.");
-      const f = { id: randomBytes(16).toString("hex"), titulo, paraleloId: b.paraleloId, parciales: soloParciales(b.parciales), activo: true, creado: Date.now(), registros: [] };
+      const f = { id: randomBytes(16).toString("hex"), titulo, paraleloId: b.paraleloId, parciales: soloParciales(b.parciales), clase: claseDeFormulario(b.clase), activo: true, creado: Date.now(), registros: [] };
       estado.formularios.push(f);
       guardar();
       return { formulario: f };
@@ -474,6 +487,7 @@ export function crearApi({ archivo, llaveArchivo, llaveHex, cuentaInicial, prueb
         if (!estado.datos.paralelos.some((p) => p.id === b.paraleloId && !p.archivado)) throw new ErrorApi(400, "Elige un curso activo.");
         f.paraleloId = b.paraleloId;
       }
+      if (b.clase !== undefined) f.clase = claseDeFormulario(b.clase);
       if (typeof b.activo === "boolean") f.activo = b.activo;
       if (Array.isArray(b.parciales)) f.parciales = soloParciales(b.parciales);
       guardar();
@@ -488,7 +502,8 @@ export function crearApi({ archivo, llaveArchivo, llaveHex, cuentaInicial, prueb
     // Público: solo dice qué formulario es, y únicamente si sigue abierto.
     "GET /registro": async (req) => {
       const { paralelo, f } = formularioAbierto(new URL(req.url, "http://x").searchParams.get("token"));
-      return { titulo: f.titulo, curso: `${paralelo.materia ?? "Curso"} · ${paralelo.nombre} · ${paralelo.periodo}` };
+      // El enlace de la clase solo se entrega a quien se registra.
+      return { titulo: f.titulo, curso: `${paralelo.materia ?? "Curso"} · ${paralelo.nombre} · ${paralelo.periodo}`, clase: f.clase ? { horario: f.clase.horario } : null };
     },
     "POST /registro": async (req, _res, b) => {
       const ahora = Date.now();
@@ -516,7 +531,7 @@ export function crearApi({ archivo, llaveArchivo, llaveHex, cuentaInicial, prueb
       if (!paralelo.estudiantes.some((e) => e.correo === correo)) paralelo.estudiantes.push({ correo, nombre, parciales: [...f.parciales] });
       f.registros.push({ correo, nombre, fecha: new Date(ahora).toISOString() });
       guardar();
-      return credencial;
+      return { ...credencial, clase: f.clase ?? null };
     },
 
     "GET /usuarios": async (req) => {

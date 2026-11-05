@@ -17,13 +17,85 @@ interface Registrado {
   nombre: string;
   fecha: string;
 }
+interface ClaseForm {
+  url: string;
+  horario: string;
+}
 interface Formulario {
+  clase?: ClaseForm | null;
   id: string;
   titulo: string;
   paraleloId: string;
   parciales: IdParcial[];
   activo: boolean;
   registros: Registrado[];
+}
+
+/** Enlace y horario de la clase, a mano o tomados de una clase ya programada en el curso. */
+function CamposClase({ valor, cambiar, curso }: { valor: ClaseForm; cambiar: (c: ClaseForm) => void; curso?: Paralelo }) {
+  const programadas = curso?.clases ?? [];
+  return (
+    <div className="fm-clase">
+      {programadas.length > 0 && (
+        <Selector
+          aria-label="Usar una clase del curso"
+          value=""
+          onChange={(e) => {
+            const c = programadas.find((x) => x.id === e.target.value);
+            if (c) cambiar({ url: c.url, horario: c.horario ?? "" });
+          }}
+        >
+          <option value="">Usar una clase del curso…</option>
+          {programadas.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.titulo}
+            </option>
+          ))}
+        </Selector>
+      )}
+      <input aria-label="Enlace de la reunión" type="url" inputMode="url" placeholder="https://… enlace de la reunión" autoCapitalize="off" spellCheck={false} value={valor.url} onChange={(e) => cambiar({ ...valor, url: e.target.value })} />
+      <input aria-label="Fecha y hora" placeholder="Fecha y hora, por ejemplo: sábado 7 de noviembre, 15:00" maxLength={120} value={valor.horario} onChange={(e) => cambiar({ ...valor, horario: e.target.value })} />
+    </div>
+  );
+}
+
+function ClaseDelFormulario({ f, curso, guardar }: { f: Formulario; curso?: Paralelo; guardar: (c: ClaseForm) => Promise<void> }) {
+  const [valor, setValor] = useState<ClaseForm>({ url: f.clase?.url ?? "", horario: f.clase?.horario ?? "" });
+  const [error, setError] = useState("");
+  const distinto = valor.url.trim() !== (f.clase?.url ?? "") || valor.horario.trim() !== (f.clase?.horario ?? "");
+  const enviar = async (c: ClaseForm) => {
+    setError("");
+    try {
+      await guardar(c);
+      setValor(c);
+      toast(c.url ? "Clase virtual guardada" : "Clase virtual quitada");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "No se pudo guardar.");
+    }
+  };
+  return (
+    <div className="fm-fila fm-fila-clase">
+      <span>Clase virtual programada</span>
+      <div>
+        <CamposClase valor={valor} cambiar={setValor} curso={curso} />
+        {error && (
+          <p className="ac-error" role="alert">
+            {error}
+          </p>
+        )}
+        <div className="fm-acciones">
+          <button className="btn sm primary" disabled={!distinto} onClick={() => void enviar({ url: valor.url.trim(), horario: valor.horario.trim() })}>
+            Guardar clase
+          </button>
+          {f.clase && (
+            <button className="btn ghost sm" onClick={() => void enviar({ url: "", horario: "" })}>
+              Quitar clase
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export function Formularios({ cursos }: { cursos: Paralelo[] }) {
@@ -34,6 +106,8 @@ export function Formularios({ cursos }: { cursos: Paralelo[] }) {
   const activos = cursos.filter((p) => !p.archivado);
   const [curso, setCurso] = useState("");
   const [parciales, setParciales] = useState<IdParcial[]>([]);
+  const [clase, setClase] = useState<ClaseForm>({ url: "", horario: "" });
+  const [errorCrear, setErrorCrear] = useState("");
   const cargar = () => api<{ formularios: Formulario[] }>("/api/formularios").then((r) => setLista(r.formularios));
   useEffect(() => {
     void cargar().catch(() => {});
@@ -43,10 +117,17 @@ export function Formularios({ cursos }: { cursos: Paralelo[] }) {
   const destino = curso || activos[0]?.id || "";
 
   const crear = async () => {
-    await api("/api/formularios", { titulo: titulo.trim(), paraleloId: destino, parciales });
+    setErrorCrear("");
+    try {
+      await api("/api/formularios", { titulo: titulo.trim(), paraleloId: destino, parciales, clase });
+    } catch (e) {
+      setErrorCrear(e instanceof Error ? e.message : "No se pudo crear.");
+      return;
+    }
     setCreando(false);
     setTitulo("Registro al curso");
     setParciales([]);
+    setClase({ url: "", horario: "" });
     await cargar();
     toast("Formulario creado");
   };
@@ -127,6 +208,7 @@ export function Formularios({ cursos }: { cursos: Paralelo[] }) {
                 <span>Parciales que reciben</span>
                 <SeleccionParciales valor={f.parciales} etiqueta={`Parciales de ${f.titulo}`} cambiar={(v) => void actualizar(f, { parciales: v })} />
               </div>
+              <ClaseDelFormulario key={`${f.id}-${f.clase?.url ?? ""}-${f.clase?.horario ?? ""}`} f={f} curso={cursos.find((p) => p.id === f.paraleloId)} guardar={(c) => actualizar(f, { clase: c })} />
               {f.registros.length > 0 && <small className="fm-aviso">Los cambios valen para los próximos registros. Quienes ya se registraron siguen en su curso.</small>}
             </div>
             {abierto === f.id && (
@@ -183,6 +265,16 @@ export function Formularios({ cursos }: { cursos: Paralelo[] }) {
             <p className="hoja-seccion fm-etiqueta">Parciales que recibirán</p>
             <SeleccionParciales valor={parciales} cambiar={setParciales} etiqueta="Parciales del formulario" />
             <small className="hoja-ayuda fm-ayuda">Sin ninguno, ven el curso pero no su contenido hasta que les des acceso.</small>
+          </div>
+          <div>
+            <p className="hoja-seccion fm-etiqueta">Clase virtual programada (opcional)</p>
+            <CamposClase valor={clase} cambiar={setClase} curso={cursos.find((p) => p.id === destino)} />
+            <small className="hoja-ayuda fm-ayuda">Quien se registre verá el enlace junto a sus credenciales.</small>
+            {errorCrear && (
+              <p className="ac-error" role="alert">
+                {errorCrear}
+              </p>
+            )}
           </div>
         </Hoja>
       )}

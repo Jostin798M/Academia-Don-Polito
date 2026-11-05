@@ -9,11 +9,13 @@ import { copiar } from "./Usuarios";
 interface Info {
   titulo: string;
   curso: string;
+  clase: { horario: string } | null;
 }
 interface Resultado {
   nombre: string;
   correo: string;
   clave: string;
+  clase: { url: string; horario: string } | null;
 }
 
 export function Registro() {
@@ -46,7 +48,7 @@ export function Registro() {
     }
   };
 
-  const texto = listo ? `Academia Don Polito\nEntrada: ${location.origin}/\nCorreo: ${listo.correo}\nContraseña: ${listo.clave}` : "";
+  const texto = listo ? `Academia Don Polito\nEntrada: ${location.origin}/\nCorreo: ${listo.correo}\nContraseña: ${listo.clave}${listo.clase ? `\nClase virtual: ${listo.clase.url}${listo.clase.horario ? ` (${listo.clase.horario})` : ""}` : ""}` : "";
 
   return (
     <main className="ac-pagina">
@@ -71,9 +73,18 @@ export function Registro() {
                   </dd>
                 </div>
               </dl>
+              {listo.clase && (
+                <div className="rg-clase">
+                  <strong>Tu clase virtual</strong>
+                  {listo.clase.horario && <span>{listo.clase.horario}</span>}
+                  <a className="btn primary ac-enviar" href={listo.clase.url} target="_blank" rel="noopener noreferrer">
+                    Entrar a la clase virtual
+                  </a>
+                </div>
+              )}
               <button
                 type="button"
-                className="btn primary ac-enviar"
+                className={`btn ${listo.clase ? "" : "primary "}ac-enviar`}
                 onClick={() =>
                   void copiar(texto).then(() => {
                     setCopiado(true);
@@ -100,6 +111,7 @@ export function Registro() {
             <>
               <h1>{info.titulo}</h1>
               <p className="muted">Te registrarás en {info.curso}.</p>
+              {info.clase && <p className="rg-nota rg-aviso-clase">Incluye una clase virtual{info.clase.horario ? `: ${info.clase.horario}` : ""}. Recibirás el enlace al registrarte.</p>}
               <form onSubmit={(e) => void enviar(e)}>
                 <label className="ac-campo">
                   <span>Nombre completo</span>
