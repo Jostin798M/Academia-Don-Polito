@@ -1222,8 +1222,10 @@ function AgregarItem({ curso, datos, agregar }: { curso: Paralelo; datos: Datos;
 
 function marcaDeAgua(texto: string) {
   const seguro = texto.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="200"><text x="20" y="110" transform="rotate(-24 180 100)" font-family="sans-serif" font-size="14" fill="rgba(120,120,120,.28)">${seguro}</text></svg>`;
-  return `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="260"><text x="200" y="130" text-anchor="middle" transform="rotate(-24 200 130)" font-family="sans-serif" font-size="14" font-weight="600" fill="rgba(120,125,135,.4)">${seguro}</text></svg>`;
+  const imagen = `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`;
+  // Dos capas intercaladas: la marca se repite a menos distancia y siempre se ve entera, también en un teléfono.
+  return `${imagen}, ${imagen}`;
 }
 
 /**
