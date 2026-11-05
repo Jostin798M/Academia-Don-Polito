@@ -1,0 +1,27 @@
+# Solo se suben estos dos proyectos.
+/*
+!/.gitignore
+!/README.md
+!/bloques/
+!/fundamentos-programacion/
+
+# Datos reales, llaves y soluciones generadas: nunca al repositorio.
+fundamentos-programacion/plataforma/profesor/
+*.key
+*.pem
+.env
+.env.*
+!.env.example
+.vercel/
+supabase/.temp/
+
+# Generado
+node_modules/
+dist/
+e2e-shots/
+*.tsbuildinfo
+*.log
+src-tauri/target/
+src-tauri/gen/
+__pycache__/
+fundamentos-programacion/*.zip
