@@ -45,6 +45,8 @@ export function crearRutas({ API, PUBLICO, PRIVADO }) {
         const acceso = API.accesoMaterial(req);
         res.setHeader("Content-Type", "application/json");
         res.setHeader("Cache-Control", "no-store");
+        // Al estudiante solo le llega la salida de ejemplo: el resto se compara en el servidor.
+        const sinRespuestas = (u) => ({ ...u, ejercicios: u.ejercicios.map((e) => ({ ...e, casos: (e.casos ?? []).map((c, i) => (i === 0 && e.tipo === "codigo" ? c : { entradas: c.entradas })) })) });
         const responder = (o) => {
           const cuerpo = Buffer.from(JSON.stringify(o));
           if (!/\bgzip\b/.test(req.headers["accept-encoding"] ?? "")) return res.end(cuerpo);
@@ -70,10 +72,11 @@ export function crearRutas({ API, PUBLICO, PRIVADO }) {
         responder({
           version: todo.version,
           unidades: todo.unidades
+            .map(sinRespuestas)
             .map((u) => (acceso.unidades.has(u.unidad) ? u : { ...u, ejercicios: u.ejercicios.filter((e) => acceso.ejerciciosModulo?.has(e.id)) }))
             .filter((u) => acceso.unidades.has(u.unidad) || u.ejercicios.length),
           ruta: todo.ruta,
-          bancoTareas: (todo.bancoTareas ?? []).map((u) => ({ ...u, ejercicios: u.ejercicios.filter((e) => acceso.tareas?.has(e.id)) })).filter((u) => u.ejercicios.length),
+          bancoTareas: (todo.bancoTareas ?? []).map(sinRespuestas).map((u) => ({ ...u, ejercicios: u.ejercicios.filter((e) => acceso.tareas?.has(e.id)) })).filter((u) => u.ejercicios.length),
           pdfs: todo.pdfs.filter((p) => acceso.unidadesPdf?.has(unidadDe(p)) && !acceso.pdfOculto?.(p.archivo)),
           bloqueadas: todo.unidades.filter((u) => acceso.bloqueadas.has(u.unidad)).map((u) => ({ unidad: u.unidad, titulo: u.titulo, parcial: acceso.bloqueadas.get(u.unidad) })),
         });

@@ -6,12 +6,12 @@ import { ejecutarPython, leerEntradas, TEXTO_ESTADO, usaInput } from "../../pyth
 import type { PythonResult } from "../../python/protocol";
 import { SalidaPython } from "../practica/PythonCell";
 import { navegarCurso, navegarExamen, routeAtom, useAtom } from "../state";
-import { backend, datosAtom, nuevoId, recargarDatos, sesionAtom } from "./almacen";
+import { backend, datosAtom, recargarDatos, sesionAtom } from "./almacen";
+import { api } from "./api";
 import {
   buscarPregunta,
   enviarIntento,
   estadoExamen,
-  iniciarIntento,
   intentosDe,
   intentosPermitidos,
   notaExamen,
@@ -111,11 +111,13 @@ function Portada({ examen: ex, correo, propios, iniciar }: { examen: Examen; cor
   const verNota = puedeVerResultados(ex, correo, datos.intentos);
 
   const empezar = async () => {
-    if (ex.codigoAcceso && codigo.trim() !== ex.codigoAcceso) {
-      setError("El código de acceso no es correcto.");
+    try {
+      await api("/api/examen/iniciar", { examenId: ex.id, codigo: codigo.trim() });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "No se pudo empezar el examen.");
+      await recargarDatos();
       return;
     }
-    await backend.guardarIntento(iniciarIntento(ex, correo, datos.intentos, nuevoId()));
     await recargarDatos();
     iniciar();
   };
@@ -165,7 +167,7 @@ function Portada({ examen: ex, correo, propios, iniciar }: { examen: Examen; cor
               <span>{ex.compromiso}</span>
             </label>
           )}
-          {ex.codigoAcceso && (
+          {ex.requiereCodigo && (
             <label className="py-entradas">
               <span>Código de acceso</span>
               <input

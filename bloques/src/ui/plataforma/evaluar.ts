@@ -1,5 +1,6 @@
 // Corrección automática de un ejercicio. La usan el estudiante al comprobar y el profesor al recalcular.
 import { ejecutarPython, type EstadoCallback } from "../../python/client";
+import { api } from "./api";
 import type { PythonResult } from "../../python/protocol";
 import { MENSAJE_REGLA, normalizar, type Ejercicio } from "../practica/modelo";
 
@@ -18,18 +19,30 @@ export function avisosDeReglas(r: PythonResult): string[] {
   ];
 }
 
+async function comprobarEnServidor(id: string, salidas: string[]) {
+  const r = await api<{ casos: { bien: boolean }[] }>("/api/comprobar", { id, salidas });
+  return r.casos.map((c) => c.bien);
+}
+
 export async function revisarEjercicio(e: Ejercicio, codigo: string, alCambiar?: EstadoCallback): Promise<Revision> {
   if (e.tipo === "traza") {
     const esperada = e.casos[0].esperada;
-    const bien = normalizar(codigo) === normalizar(esperada);
-    return { aprobado: bien, avisos: [], casos: [{ entradas: [], esperada, obtenida: codigo, error: null, bien }] };
+    const bien = esperada === undefined ? (await comprobarEnServidor(e.id, [codigo]))[0] : normalizar(codigo) === normalizar(esperada);
+    return { aprobado: bien, avisos: [], casos: [{ entradas: [], esperada: esperada ?? "", obtenida: codigo, error: null, bien }] };
   }
   const casos: Revision["casos"] = [];
   let avisos: string[] = [];
   for (const c of e.casos) {
     const r = await ejecutarPython({ codigo, llamadas: e.llamadas, entradas: c.entradas, archivos: e.archivos, prohibir: e.prohibir, sinUsar: e.sinUsar, exige: e.exige }, alCambiar);
     avisos = avisosDeReglas(r);
-    casos.push({ ...c, obtenida: r.salida, error: r.error, bien: !r.error && normalizar(r.salida) === normalizar(c.esperada) });
+    casos.push({ ...c, esperada: c.esperada ?? "", obtenida: r.salida, error: r.error, bien: !r.error && c.esperada !== undefined && normalizar(r.salida) === normalizar(c.esperada) });
+  }
+  // Un estudiante no recibe las salidas esperadas: las compara el servidor.
+  if (e.casos.some((c) => c.esperada === undefined)) {
+    const veredicto = await comprobarEnServidor(e.id, casos.map((c) => c.obtenida));
+    casos.forEach((c, i) => {
+      c.bien = !c.error && !!veredicto[i];
+    });
   }
   return { aprobado: casos.every((c) => c.bien) && avisos.length === 0, avisos, casos };
 }

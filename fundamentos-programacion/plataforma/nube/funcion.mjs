@@ -16,6 +16,7 @@ const API = crearApi({
   cuentaInicial: () => null,
   llaveHex: process.env.LLAVE_SERVIDOR,
   material: () => material,
+  leerEjercicios: () => JSON.parse(readFileSync(join(AQUI, "publico", "ejercicios.json"), "utf8")),
   almacen: crearAlmacen(process.env.DATABASE_URL, readFileSync(join(AQUI, "ca.pem"), "utf8")),
 });
 const { rutasPlataforma } = crearRutas({ API, PUBLICO: join(AQUI, "publico"), PRIVADO: join(AQUI, "profesor") });

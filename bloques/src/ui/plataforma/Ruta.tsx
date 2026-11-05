@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Icon } from "../icons";
 import { materiaAtom, progresoAtom, type ApartadoRuta } from "../practica/modelo";
-import { navegarCurso, navegarPractica, useAtom } from "../state";
+import { apartadoDestinoAtom, navegarCurso, navegarPractica, useAtom } from "../state";
 import { datosAtom } from "./almacen";
 import { Hoja } from "./Hoja";
 import { nombreParcial, parcialDeUnidad, unidadVisible, type Paralelo } from "./modelo";
@@ -59,6 +59,12 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
     };
   };
   const refuerzo = repaso === null ? null : refuerzoDe(repaso);
+  // El apunte de la unidad en sus módulos: el estudiante solo recibe los módulos que puede abrir.
+  const apunteDe = (unidad: number) => {
+    const patron = new RegExp(`Unidad ${unidad}\\b`);
+    return (curso.modulos ?? []).filter((m) => profesor || m.publicado).flatMap((m) => m.items).find((i) => i.tipo === "apunte" && patron.test(i.paginaTitulo ?? i.titulo));
+  };
+  const guiaDe = (unidad: number) => materia.pdfs.find((p) => p.grupo === "Guías" && new RegExp(`Unidad ${unidad}\\b`).test(p.archivo) && (profesor || !curso.pdfsOcultos?.includes(p.archivo)));
 
   return (
     <div className="rt">
@@ -213,6 +219,35 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
                   <span key={c}>{c}</span>
                 ))}
               </p>
+            </div>
+          )}
+          {abierto.estado !== "bloqueado" && (apunteDe(abierto.unidad) || (abierto.estado !== "oculto" && guiaDe(abierto.unidad))) && (
+            <div>
+              <h3 className="hoja-seccion">Estudia este apartado</h3>
+              <ul className="rt-ejercicios">
+                {apunteDe(abierto.unidad) && (
+                  <li>
+                    <button
+                      onClick={() => {
+                        const item = apunteDe(abierto.unidad)!;
+                        apartadoDestinoAtom.set(abierto.a.id);
+                        setAbierto(null);
+                        navegarCurso(curso.id, "modulos", item.id);
+                      }}
+                    >
+                      <span>Leer el apartado {abierto.a.id} en el apunte</span>
+                    </button>
+                  </li>
+                )}
+                {abierto.estado !== "oculto" && guiaDe(abierto.unidad) && (
+                  <li>
+                    <a href={`/materia/pdfs/${encodeURIComponent(guiaDe(abierto.unidad)!.archivo)}`} target="_blank" rel="noreferrer">
+                      <span>Guía de la unidad</span>
+                      <small className="muted">PDF</small>
+                    </a>
+                  </li>
+                )}
+              </ul>
             </div>
           )}
           {abierto.estado !== "bloqueado" && abierto.estado !== "oculto" && (

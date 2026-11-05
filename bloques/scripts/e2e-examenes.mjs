@@ -301,6 +301,28 @@ try {
   check("ejecución sin excepciones", false, e.message.split("\n")[0]);
   await page.screenshot({ path: `${OUT}/examen-error.png`, fullPage: true });
 }
+// Lo que un estudiante puede leer desde las herramientas de desarrollador.
+try {
+  await verComo(ANA);
+  const crudo = await page.evaluate(async () => (await fetch("/api/datos")).text());
+  check("nunca recibe el código de acceso ni las pruebas ocultas", !crudo.includes('"codigoAcceso"') && !crudo.includes('"esperada"'));
+  const vista = JSON.parse(crudo);
+  for (const e of vista.examenes) {
+    const propios = vista.intentos.filter((i) => i.examenId === e.id);
+    const texto = JSON.stringify(e);
+    if (!propios.length) check(`sin empezar no recibe preguntas: ${e.titulo}`, e.grupos.every((g) => g.preguntas.length === 0));
+    if (!e.verCorrectas || propios.some((i) => !i.enviado) || !propios.length) check(`sin permiso no recibe respuestas: ${e.titulo}`, !['"correcta"', '"aceptadas"', '"numerica"', '"distractores"', '"comentarioCorrecto"'].some((c) => texto.includes(c)));
+  }
+  const forzado = await page.evaluate(async () => (await fetch("/api/datos/guardarIntento", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: "x", examenId: "demo-e1", correo: "ana.demo@example.com", version: [], respuestas: {} }) })).status);
+  check("un estudiante no puede fabricar un intento", forzado === 403);
+  const noEmpieza = await page.evaluate(async () => (await fetch("/api/examen/iniciar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ examenId: "no-existe" }) })).status);
+  check("no puede empezar un examen ajeno", noEmpieza === 404);
+  const m = await page.evaluate(async () => (await fetch("/materia/ejercicios.json")).json());
+  const casos = m.unidades.flatMap((u) => u.ejercicios);
+  check("una traza no trae su respuesta", casos.filter((e) => e.tipo === "traza").every((e) => e.casos.every((c) => c.esperada === undefined)));
+  check("solo llega la salida de ejemplo", casos.every((e) => e.casos.slice(1).every((c) => c.esperada === undefined)));
+  check("los archivos privados siguen cerrados", (await page.evaluate(async () => (await fetch("/materia-profesor/soluciones.json")).status)) === 403 && (await page.evaluate(async () => (await fetch("/materia/ruta.json")).status)) === 404);
+} catch (e) { check("comprobaciones de seguridad sin excepciones", false, e.message.split("\n")[0]); }
 check("sin errores en consola", errors.length === 0, errors.slice(0, 3).join(" | "));
 await browser.close();
 const ok = results.filter(Boolean).length;

@@ -39,7 +39,10 @@ for (const f of ["rutas.mjs", "seguridad.mjs"]) copyFileSync(join(RAIZ, "platafo
 const IMPORTE = "../../bloques/src/ui/plataforma/reglasClave.ts";
 const api = readFileSync(join(RAIZ, "plataforma", "api.mjs"), "utf8");
 if (!api.includes(IMPORTE)) throw new Error("Cambió el importe de las reglas de contraseña");
-writeFileSync(join(FUNCION, "api.mjs"), api.replace(IMPORTE, "./reglasClave.mjs"));
+const IMPORTE_EXAMENES = "../../bloques/src/ui/plataforma/examenes.ts";
+if (!api.includes(IMPORTE_EXAMENES)) throw new Error("Cambió el importe de las reglas de exámenes");
+writeFileSync(join(FUNCION, "api.mjs"), api.replace(IMPORTE, "./reglasClave.mjs").replace(IMPORTE_EXAMENES, "./examenes.mjs"));
+writeFileSync(join(FUNCION, "examenes.mjs"), stripTypeScriptTypes(readFileSync(join(BLOQUES, "src/ui/plataforma/examenes.ts"), "utf8")));
 writeFileSync(join(FUNCION, "reglasClave.mjs"), stripTypeScriptTypes(readFileSync(join(BLOQUES, "src/ui/plataforma/reglasClave.ts"), "utf8")));
 for (const f of ["almacen.mjs", "funcion.mjs"]) copyFileSync(join(AQUI, f), join(FUNCION, f));
 copyFileSync(join(PRIVADO, "nube-ca.pem"), join(FUNCION, "ca.pem"));

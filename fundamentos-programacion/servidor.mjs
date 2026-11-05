@@ -31,7 +31,7 @@ function cuentaInicial() {
   const ruta = join(PRIVADO, "admin.json");
   return existsSync(ruta) ? JSON.parse(readFileSync(ruta, "utf8")) : null;
 }
-const API = crearApi({ archivo: join(PRIVADO, "servidor.json"), llaveArchivo: join(PRIVADO, "servidor.key"), cuentaInicial, pruebas: PRUEBAS, material: materialDelProfesor });
+const API = crearApi({ archivo: join(PRIVADO, "servidor.json"), llaveArchivo: join(PRIVADO, "servidor.key"), cuentaInicial, pruebas: PRUEBAS, leerEjercicios: () => JSON.parse(readFileSync(join(AQUI, "plataforma", "publico", "ejercicios.json"), "utf8")), material: materialDelProfesor });
 const { createServer, build } = await import(pathToFileURL(join(BLOQUES, "node_modules/vite/dist/node/index.js")).href);
 
 

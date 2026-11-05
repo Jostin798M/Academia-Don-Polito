@@ -227,7 +227,7 @@ function VistaEjercicio({ unidad, ejercicio: e, volverATareas }: { unidad: Unida
         {esCodigo && e.casos[0] && !e.inicial && (
           <>
             <h3>Ejemplo de ejecución</h3>
-            <pre className="pr-codigo">{e.casos[0].esperada.trimEnd()}</pre>
+            <pre className="pr-codigo">{e.casos[0].esperada?.trimEnd()}</pre>
           </>
         )}
         <details className="pr-referencia">
@@ -341,10 +341,12 @@ function Resultado({ revision, traza }: { revision: Revision; traza: boolean }) 
                     <span>Tu salida</span>
                     <pre>{recortar(c.obtenida) || " "}</pre>
                   </div>
-                  <div>
-                    <span>Salida esperada</span>
-                    <pre>{c.esperada}</pre>
-                  </div>
+                  {c.esperada && (
+                    <div>
+                      <span>Salida esperada</span>
+                      <pre>{c.esperada}</pre>
+                    </div>
+                  )}
                 </div>
               )}
             </div>

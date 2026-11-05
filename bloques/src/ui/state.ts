@@ -221,6 +221,8 @@ export const soloLecturaAtom = createAtom<boolean>(false);
 
 /** Fila de BD abierta en vista lateral. */
 export const peekAtom = createAtom<ID | null>(null);
+/** Apartado del apunte al que hay que llevar al abrirlo, por ejemplo «1.5». */
+export const apartadoDestinoAtom = createAtom<string | null>(null);
 
 // ---- Selección de bloques ----
 

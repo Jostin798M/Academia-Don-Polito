@@ -8,7 +8,7 @@ import { Selector } from "../Selector";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ListaUnidades } from "../practica/Practica";
 import { materiaAtom } from "../practica/modelo";
-import { isNarrow, navegacionProtegida, navegarCurso, navegarExamen, navegarPractica, navegarUsuarios, routeAtom, soloLecturaAtom, toast, useAtom } from "../state";
+import { apartadoDestinoAtom, isNarrow, navegacionProtegida, navegarCurso, navegarExamen, navegarPractica, navegarUsuarios, routeAtom, soloLecturaAtom, toast, useAtom } from "../state";
 import { conDatos, datosAtom, nuevoId, recargarDatos, sesionAtom } from "./almacen";
 import { COLORES_CURSO, copiarCurso, esColorPropio, luminancia, moduloVisible, nombreCurso, proximasFechas, subtituloCurso, urlSegura, type Anuncio, type ClaseVirtual, type ItemModulo, type Modulo, type Recurso, type TipoItem } from "./cursos";
 import { apuntesDelProfesor } from "./duenos";
@@ -1278,6 +1278,25 @@ function VistaApunte({ curso, itemId, profesor }: { curso: Paralelo; itemId: str
       quitar?.();
     };
   }, [paginaId, profesor, curso.id, itemId]);
+
+  // Viene de la ruta: lleva al apartado en cuanto el apunte termina de pintarse.
+  const apartado = useAtom(apartadoDestinoAtom);
+  useEffect(() => {
+    if (!apartado) return;
+    let vueltas = 0;
+    const reloj = setInterval(() => {
+      const titulo = [...(contenedor.current?.querySelectorAll<HTMLElement>(".b-h1, .b-h2, .b-h3") ?? [])].find((h) => h.textContent?.trim().startsWith(`${apartado} `));
+      if (!titulo && ++vueltas < 50) return;
+      clearInterval(reloj);
+      apartadoDestinoAtom.set(null);
+      if (titulo) {
+        titulo.scrollIntoView({ block: "start" });
+        titulo.classList.add("ap-destino");
+        setTimeout(() => titulo.classList.remove("ap-destino"), 2600);
+      }
+    }, 150);
+    return () => clearInterval(reloj);
+  }, [apartado]);
 
   useEffect(() => {
     soloLecturaAtom.set(true);

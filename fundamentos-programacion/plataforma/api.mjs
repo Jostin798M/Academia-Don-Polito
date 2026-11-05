@@ -5,6 +5,7 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSy
 import { dirname } from "node:path";
 import { promisify } from "node:util";
 import { validarClave } from "../../bloques/src/ui/plataforma/reglasClave.ts";
+import { estadoExamen, iniciarIntento, intentosDe, puedeVerCorrectas, puedeVerResultados, puntajePregunta, puntosExamen, resultadoIntento } from "../../bloques/src/ui/plataforma/examenes.ts";
 
 const derivarBits = promisify(pbkdf2);
 const ITERACIONES = 210_000;
@@ -70,7 +71,7 @@ class ErrorApi extends Error {
  * Sin `almacen`, los datos viven en memoria y en un archivo. Con `almacen` (la nube), cada pedido los lee de la base
  * dentro de una transacción y guarda solo lo que cambió: varias copias de la función nunca se pisan.
  */
-export function crearApi({ archivo, llaveArchivo, llaveHex, cuentaInicial, pruebas = false, material, almacen }) {
+export function crearApi({ archivo, llaveArchivo, llaveHex, cuentaInicial, pruebas = false, material, almacen, leerEjercicios }) {
   const inicial = () => ({ cuentas: {}, sesiones: {}, datos: VACIO(), temporales: {}, fallos: {}, apuntes: {}, formularios: [], historial: {} });
   let estado = inicial();
   if (!almacen && !pruebas && existsSync(archivo)) estado = { ...inicial(), ...JSON.parse(readFileSync(archivo, "utf8")) };
@@ -236,6 +237,43 @@ export function crearApi({ archivo, llaveArchivo, llaveHex, cuentaInicial, prueb
   const parcialesDe = (p, correo) => new Set(p.estudiantes?.find((e) => e.correo === correo)?.parciales ?? []);
   const tieneParcial = (acceso, parcial) => !parcial || acceso.has(parcial);
 
+  // ---- Lo que un estudiante recibe de un examen: nunca respuestas, pruebas ocultas ni el código de acceso ----
+
+  const preguntaSinRespuestas = (p) => ({
+    id: p.id,
+    tipo: p.tipo,
+    enunciado: p.enunciado,
+    codigoDado: p.codigoDado,
+    opciones: p.opciones?.map((o) => ({ id: o.id, texto: o.texto })),
+    pares: p.pares?.map((x) => ({ izq: x.izq, der: "" })),
+    codigo: p.codigo ? { inicial: p.codigo.inicial, casos: [] } : undefined,
+  });
+  /** Solo llegan las preguntas de sus propios intentos; con las respuestas, solo si ya puede verlas y no tiene uno abierto. */
+  function examenParaEstudiante(e, correo, intentos) {
+    const propios = intentosDe(intentos, e.id, correo);
+    const correctas = !propios.some((i) => !i.enviado) && puedeVerCorrectas(e, correo, intentos);
+    const suyas = new Set(propios.flatMap((i) => i.version.map((v) => v.preguntaId)));
+    const { codigoAcceso, prorrogas, ...resto } = e;
+    return {
+      ...resto,
+      requiereCodigo: !!codigoAcceso,
+      puntosPublicos: puntosExamen(e),
+      prorrogas: prorrogas?.[correo] ? { [correo]: prorrogas[correo] } : {},
+      grupos: e.grupos.map((g) => ({
+        ...g,
+        preguntas: g.preguntas.filter((p) => suyas.has(p.id)).map((p) => (correctas ? { ...p, codigo: p.codigo ? { inicial: p.codigo.inicial, casos: [] } : undefined } : preguntaSinRespuestas(p))),
+      })),
+    };
+  }
+  /** La nota la calcula el servidor. Si aún no puede verla, tampoco llegan puntos ni comentarios. */
+  function intentoParaEstudiante(e, i, correo, intentos) {
+    if (!e || !i.enviado || !puedeVerResultados(e, correo, intentos)) {
+      const { comentario, ...resto } = i;
+      return { ...resto, manual: {}, codigo: {}, ajuste: 0 };
+    }
+    return { ...i, resultado: resultadoIntento(e, i), puntajes: Object.fromEntries(i.version.map((v) => [v.preguntaId, puntajePregunta(e, i, v)])) };
+  }
+
   function datosPara(s) {
     const d = { ...VACIO(), ...estado.datos };
     if (s.cuenta.rol === "profesor") return d;
@@ -268,8 +306,8 @@ export function crearApi({ archivo, llaveArchivo, llaveHex, cuentaInicial, prueb
       }),
       tareas,
       entregas: d.entregas.filter((e) => e.correo === s.correo && idsTareas.has(e.tareaId)),
-      examenes,
-      intentos: d.intentos.filter((i) => i.correo === s.correo && idsExamenes.has(i.examenId)),
+      examenes: examenes.map((e) => examenParaEstudiante(e, s.correo, d.intentos)),
+      intentos: d.intentos.filter((i) => i.correo === s.correo && idsExamenes.has(i.examenId)).map((i) => intentoParaEstudiante(examenes.find((e) => e.id === i.examenId), i, s.correo, d.intentos)),
       // Si cambia, la app vuelve a pedir el material.
       permitidas: propios.map((p) => `${p.id}:${[...parcialesDe(p, s.correo)].sort()}:${JSON.stringify(p.parcialUnidades ?? {})}:${p.seccionesOcultas ?? ""}:${p.pdfsOcultos ?? ""}`).join("|") + `|${tareas.flatMap((t) => t.ejercicios ?? []).sort()}`,
     };
@@ -370,9 +408,8 @@ export function crearApi({ archivo, llaveArchivo, llaveHex, cuentaInicial, prueb
       f: (d, i, s) => {
         conId(i);
         if (s.cuenta.rol !== "profesor") {
-          // Un estudiante solo abre intentos nuevos, a su nombre y en exámenes publicados de sus cursos.
-          if (i.correo !== s.correo || d.intentos.some((x) => x.id === i.id)) throw new ErrorApi(403, "No puedes cambiar este intento.");
-          if (!datosPara(s).examenes.some((e) => e.id === i.examenId)) throw new ErrorApi(403, "Ese examen no es de tus cursos.");
+          // Un intento de estudiante solo lo crea el servidor, en /examen/iniciar.
+          throw new ErrorApi(403, "No puedes cambiar este intento.");
         }
         d.intentos = reemplazar(d.intentos, i);
       },
@@ -384,7 +421,8 @@ export function crearApi({ archivo, llaveArchivo, llaveHex, cuentaInicial, prueb
         if (!guardado || (s.cuenta.rol !== "profesor" && guardado.correo !== s.correo)) throw new ErrorApi(403, "No puedes cambiar este intento.");
         const fusion = fusionarAvance(guardado, i);
         d.intentos = reemplazar(d.intentos, fusion);
-        return fusion;
+        if (s.cuenta.rol === "profesor") return fusion;
+        return intentoParaEstudiante(d.examenes.find((e) => e.id === fusion.examenId), fusion, s.correo, d.intentos);
       },
     },
   };
@@ -404,6 +442,7 @@ export function crearApi({ archivo, llaveArchivo, llaveHex, cuentaInicial, prueb
     if (url.protocol !== "https:") throw new ErrorApi(400, "Escribe un enlace completo que empiece con https://");
     return { url: url.href, horario: String(c.horario ?? "").trim().slice(0, 120) };
   }
+  const normalizarSalida = (t) => String(t ?? "").split("\n").map((l) => l.trimEnd()).join("\n").trimEnd();
   const soloParciales = (v) => (Array.isArray(v) ? v.filter((x) => x === "p1" || x === "p2") : []);
   function formularioAbierto(token) {
     const f = estado.formularios.find((x) => x.id === token);
@@ -672,7 +711,46 @@ export function crearApi({ archivo, llaveArchivo, llaveHex, cuentaInicial, prueb
       const s = exigir(req);
       const id = new URL(req.url, "http://x").searchParams.get("id");
       const i = estado.datos.intentos.find((x) => x.id === id);
-      return { intento: i && (s.cuenta.rol === "profesor" || i.correo === s.correo) ? i : null };
+      if (!i || (s.cuenta.rol !== "profesor" && i.correo !== s.correo)) return { intento: null };
+      if (s.cuenta.rol === "profesor") return { intento: i };
+      return { intento: intentoParaEstudiante(estado.datos.examenes.find((e) => e.id === i.examenId), i, s.correo, estado.datos.intentos) };
+    },
+    // El servidor decide si se puede empezar: fechas, intentos y código de acceso no dependen del navegador.
+    "POST /examen/iniciar": async (req, _res, b) => {
+      const s = exigir(req, "estudiante");
+      if (!datosPara(s).examenes.some((e) => e.id === b.examenId)) throw new ErrorApi(404, "No encontrado.");
+      const e = estado.datos.examenes.find((x) => x.id === b.examenId);
+      const intentos = estado.datos.intentos;
+      const situacion = estadoExamen(e, s.correo, intentos);
+      if (situacion === "en_curso") return {};
+      if (situacion !== "disponible") throw new ErrorApi(409, "Este examen no está disponible ahora.");
+      if (e.codigoAcceso) {
+        const clave = `examen:${e.id}:${s.correo}`;
+        const f = estado.fallos[clave] ?? { veces: 0 };
+        if (f.veces >= 10) throw new ErrorApi(429, "Demasiados intentos con el código. Pídele ayuda a tu profesor.");
+        if (String(b.codigo ?? "").trim() !== e.codigoAcceso) {
+          estado.fallos[clave] = { veces: f.veces + 1 };
+          guardar();
+          throw new ErrorApi(400, "El código de acceso no es correcto.");
+        }
+        delete estado.fallos[clave];
+      }
+      intentos.push(iniciarIntento(e, s.correo, intentos, randomBytes(12).toString("hex")));
+      guardar();
+      return {};
+    },
+    // La salida esperada no viaja al navegador del estudiante: aquí solo se dice si coincide.
+    "POST /comprobar": async (req, _res, b) => {
+      exigir(req);
+      const acceso = accesoMaterial(req);
+      const todo = leerEjercicios();
+      const unidad = [...todo.unidades, ...(todo.bancoTareas ?? [])].find((u) => u.ejercicios.some((e) => e.id === b.id));
+      const ejercicio = unidad?.ejercicios.find((e) => e.id === b.id);
+      if (!ejercicio) throw new ErrorApi(404, "No encontrado.");
+      const permitido = acceso.todo || acceso.ejerciciosModulo?.has(b.id) || acceso.tareas?.has(b.id) || (b.id[0] === "u" && acceso.unidades?.has(unidad.unidad));
+      if (!permitido) throw new ErrorApi(403, "Este ejercicio no está disponible para ti.");
+      const salidas = Array.isArray(b.salidas) ? b.salidas : [];
+      return { casos: ejercicio.casos.map((c, i) => ({ bien: normalizarSalida(salidas[i]) === normalizarSalida(c.esperada) })) };
     },
     "POST /demo": async (req, _res, b) => {
       const s = exigir(req, "profesor");

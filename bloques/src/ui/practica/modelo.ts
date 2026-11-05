@@ -8,7 +8,7 @@ export type TipoEjercicio = "codigo" | "traza" | "pregunta";
 
 export interface Caso {
   entradas: string[];
-  esperada: string;
+  esperada?: string;
 }
 
 export interface Ejercicio {

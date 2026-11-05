@@ -48,6 +48,9 @@ export interface Prorroga {
 }
 
 export interface Examen {
+  /** Solo en la copia del estudiante: el código y las preguntas no salen del servidor. */
+  requiereCodigo?: boolean;
+  puntosPublicos?: number;
   id: string;
   paraleloId: string;
   /** Parcial al que pertenece. Sin parcial, lo ve todo el curso. */
@@ -119,6 +122,9 @@ export interface Intento {
   /** Puntos que el profesor suma o resta al total. */
   ajuste: number;
   comentario?: string;
+  /** Calculados por el servidor para el estudiante, que no recibe las respuestas. */
+  resultado?: ResultadoIntento;
+  puntajes?: Record<string, PuntajePregunta>;
 }
 
 // ---- Azar reproducible: el mismo estudiante recibe la misma versión aunque recargue ----
@@ -167,7 +173,7 @@ export function construirVersion(ex: Examen, semilla: string): PreguntaVersion[]
 }
 
 export const puntosExamen = (ex: Examen) =>
-  ex.grupos.reduce((a, g) => a + g.puntos * Math.min(g.elegir, g.preguntas.filter((p) => p.tipo !== "texto").length), 0);
+  ex.puntosPublicos ?? ex.grupos.reduce((a, g) => a + g.puntos * Math.min(g.elegir, g.preguntas.filter((p) => p.tipo !== "texto").length), 0);
 
 export function buscarPregunta(ex: Examen, id: string): Pregunta | undefined {
   for (const g of ex.grupos) {
@@ -255,6 +261,8 @@ export interface PuntajePregunta {
 }
 
 export function puntajePregunta(ex: Examen, it: Intento, v: PreguntaVersion): PuntajePregunta {
+  const calculado = it.puntajes?.[v.preguntaId];
+  if (calculado) return calculado;
   const maximo = v.puntos;
   const manual = it.manual[v.preguntaId]?.puntos;
   if (manual != null) return { puntos: manual, maximo };
@@ -282,6 +290,7 @@ export interface ResultadoIntento {
 const redondear = (n: number) => Math.round(n * 100) / 100;
 
 export function resultadoIntento(ex: Examen, it: Intento): ResultadoIntento {
+  if (it.resultado) return it.resultado;
   let nota = it.ajuste;
   let maximo = 0;
   let porRevisar = 0;

@@ -2446,3 +2446,6 @@ a { color: inherit; }
   .settings .setting-row > :first-child { flex: 1 1 100%; min-width: 0; }
   .settings .setting-row input:not([type="checkbox"]), .settings .setting-row .sel { flex: 1 1 100%; width: 100%; box-sizing: border-box; }
 }
+
+/* Apartado al que lleva la ruta */
+.ap-destino { border-radius: 8px; background: var(--accent-bg); box-shadow: 0 0 0 6px var(--accent-bg); transition: background .4s ease, box-shadow .4s ease; }
