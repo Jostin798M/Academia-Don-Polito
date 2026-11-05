@@ -281,20 +281,42 @@ export function crearApi({ archivo, llaveArchivo, llaveHex, cuentaInicial, prueb
     if (!s || s.cuenta.debeCambiar) return { unidades: new Set(), bloqueadas: new Map() };
     if (s.cuenta.rol === "profesor") return { todo: true };
     const unidades = new Set();
+    const unidadesPdf = new Set();
     const bloqueadas = new Map();
     const cursos = (estado.datos.paralelos ?? []).filter((p) => !p.archivado && p.estudiantes?.some((e) => e.correo === s.correo));
     for (const u of [1, 2, 3, 4, 5, 6, 7, 8, 9]) {
       for (const p of cursos) {
         const parcial = parcialDeUnidad(p, u);
-        if (parcialesDe(p, s.correo).has(parcial)) unidades.add(u);
-        else bloqueadas.set(u, parcial);
+        if (!parcialesDe(p, s.correo).has(parcial)) {
+          bloqueadas.set(u, parcial);
+          continue;
+        }
+        // Comprada no basta: la unidad debe estar publicada y su sección, visible.
+        const desde = p.unidades?.[u];
+        if (desde && new Date(desde).getTime() <= Date.now()) {
+          if (!p.seccionesOcultas?.includes("ejercicios")) unidades.add(u);
+          if (!p.seccionesOcultas?.includes("recursos")) unidadesPdf.add(u);
+        }
       }
     }
     for (const u of unidades) bloqueadas.delete(u);
+    // Lo que el profesor enlazó en un módulo visible y comprado se puede abrir aunque su unidad siga oculta.
+    const ejerciciosModulo = new Set();
+    const pdfsModulo = new Set();
+    for (const p of cursos) {
+      const acceso = parcialesDe(p, s.correo);
+      for (const m of p.modulos ?? []) {
+        if (!moduloVisible(m) || !tieneParcial(acceso, m.parcial)) continue;
+        for (const i of m.items ?? []) {
+          if (i.tipo === "ejercicio" && i.ref) ejerciciosModulo.add(i.ref);
+          if (i.tipo === "pdf" && i.archivo) pdfsModulo.add(i.archivo);
+        }
+      }
+    }
     // De las tareas, solo los enunciados que el profesor ya le asignó.
     // Un PDF sale de la lista solo si en todos sus cursos está oculto, o lo está su sección de Recursos.
     const pdfOculto = (archivo) => cursos.length > 0 && cursos.every((p) => p.seccionesOcultas?.includes("recursos") || p.pdfsOcultos?.includes(archivo));
-    return { unidades, bloqueadas, pdfOculto, tareas: new Set(datosPara(s).tareas.flatMap((t) => t.ejercicios ?? [])) };
+    return { unidades, unidadesPdf, ejerciciosModulo, pdfsModulo, bloqueadas, pdfOculto, tareas: new Set(datosPara(s).tareas.flatMap((t) => t.ejercicios ?? [])) };
   }
 
   // Guardar algo nunca le cambia su lugar en la lista.
