@@ -1,3 +1,4 @@
+import { TAREAS_NUEVAS } from "../nuevos/tareas.mjs";
 // Tareas de la Unidad 4. Diccionarios de un nivel.
 export const TAREAS = [
   {
@@ -55,4 +56,5 @@ print(frecuencia(""))`,
     llamadas: `print(mejor_vendedor({"Ana": [10, 20], "Luis": [50], "Sofía": [5, 5, 5]}))`,
     revisar: "Dos niveles de cálculo: primero el total de cada persona y luego comparar los totales.",
   },
+  ...TAREAS_NUEVAS[4],
 ];

@@ -30,6 +30,7 @@ export interface Pregunta {
   comentarioCorrecto?: string;
   comentarioIncorrecto?: string;
   unidad?: number;
+  tema?: number;
 }
 
 /** Grupo: cada estudiante recibe `elegir` preguntas al azar, cada una con los mismos puntos. */

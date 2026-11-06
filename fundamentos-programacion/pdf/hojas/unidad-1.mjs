@@ -1,3 +1,4 @@
+import { PRACTICA } from "../nuevos/practica.mjs";
 // Hoja de ejercicios de la Unidad 1. Ejercicios originales, al estilo de las evaluaciones del curso.
 // `casos` son las ejecuciones: la primera se muestra como ejemplo y todas deben terminar sin error.
 // `traza`: el estudiante predice la salida. `depurar`: `dado` debe fallar y `solucion` corrige el código.
@@ -298,5 +299,6 @@ print(datos[:2], datos[-2:])`,
       casos: [{}],
       revisar: "Después de `pop(2)`, los elementos siguientes se recorren una posición hacia la izquierda.",
     },
+    ...PRACTICA[1],
   ],
 };

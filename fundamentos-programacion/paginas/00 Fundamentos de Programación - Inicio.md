@@ -10,26 +10,26 @@ Material para preparar y dictar la materia Fundamentos de Programación (FIEC, E
 
 ## Mapa del curso
 
-1. Tema 1 · Tipos de datos — Primer parcial, Unidad 1: 4 apartados, 0 ejercicios.
-2. Tema 2 · Variables — Primer parcial, Unidad 1: 3 apartados, 1 ejercicios.
-3. Tema 3 · Conversiones entre datos — Primer parcial, Unidad 1: 2 apartados, 0 ejercicios.
-4. Tema 4 · Strings y su manejo — Primer parcial, Unidad 1: 4 apartados, 1 ejercicios.
+1. Tema 1 · Tipos de datos — Primer parcial, Unidad 1: 4 apartados, 3 ejercicios.
+2. Tema 2 · Variables — Primer parcial, Unidad 1: 3 apartados, 3 ejercicios.
+3. Tema 3 · Conversiones entre datos — Primer parcial, Unidad 1: 2 apartados, 3 ejercicios.
+4. Tema 4 · Strings y su manejo — Primer parcial, Unidad 1: 4 apartados, 3 ejercicios.
 5. Tema 5 · Entradas con input — Primer parcial, Unidad 1: 3 apartados, 6 ejercicios.
-6. Tema 6 · Estructuras condicionales — Primer parcial, Unidad 2: 3 apartados, 1 ejercicios.
-7. Tema 7 · Condicionales avanzadas — Primer parcial, Unidad 2: 4 apartados, 1 ejercicios.
+6. Tema 6 · Estructuras condicionales — Primer parcial, Unidad 2: 3 apartados, 3 ejercicios.
+7. Tema 7 · Condicionales avanzadas — Primer parcial, Unidad 2: 4 apartados, 3 ejercicios.
 8. Tema 8 · Listas y tuplas — Primer parcial, Unidad 1: 5 apartados, 11 ejercicios.
-9. Tema 9 · for y while: cuándo usar cada uno — Primer parcial, Unidad 2: 3 apartados, 0 ejercicios.
+9. Tema 9 · for y while: cuándo usar cada uno — Primer parcial, Unidad 2: 3 apartados, 2 ejercicios.
 10. Tema 10 · Bucle for — Primer parcial, Unidad 2: 8 apartados, 13 ejercicios.
 11. Tema 11 · Bucle while — Primer parcial, Unidad 2: 4 apartados, 6 ejercicios.
 12. Tema 12 · Funciones — Primer parcial, Unidad 3: 7 apartados, 17 ejercicios.
-13. Tema 13 · Diccionarios — Segundo parcial, Unidad 4: 4 apartados, 3 ejercicios.
+13. Tema 13 · Diccionarios — Segundo parcial, Unidad 4: 4 apartados, 4 ejercicios.
 14. Tema 14 · Bucles con diccionarios — Segundo parcial, Unidad 4: 6 apartados, 13 ejercicios.
-15. Tema 15 · NumPy: vectores y matrices — Segundo parcial, Unidad 5: 5 apartados, 0 ejercicios.
+15. Tema 15 · NumPy: vectores y matrices — Segundo parcial, Unidad 5: 5 apartados, 3 ejercicios.
 16. Tema 16 · Pandas — Segundo parcial, Unidad 5: 9 apartados, 16 ejercicios.
 
 **Numeración:** los temas van del 1 al 16 en el orden de clase. Las unidades agrupan los temas para los permisos, los parciales, las tareas y los códigos de los ejercicios. Por eso el Tema 8 es de la Unidad 1 aunque se dicte después de los Temas 6 y 7, que son de la Unidad 2.
 
-Cada tema es una página con su objetivo, sus apartados, ejemplos con salida real, los ejercicios que le corresponden y un resumen final.
+Cada tema es una página con su objetivo, sus apartados, ejemplos con salida real, los ejercicios que le corresponden y un resumen final. Además tiene sus diapositivas, su tarea y, salvo el Tema 15, su guía y su hoja de ejercicios.
 
 ## Documentos y recursos
 
@@ -56,7 +56,7 @@ Marcan lo que se espera al corregir. Todos los ejemplos de estas páginas las cu
 Puntos que conviene confirmar con la coordinación:
 
 - [ ] **Horas por tema:** el reparto del sílabo del curso es una propuesta que suma 48 horas. Ajústalo a tu calendario real.
-- [ ] **NumPy:** las diapositivas lo enseñan en el Tema 15, con 3 horas, y el sílabo oficial le da 10 a los arreglos. Las guías y hojas en PDF siguen sin NumPy y el banco no tiene ejercicios de ese tema.
+- [ ] **NumPy:** las diapositivas lo enseñan en el Tema 15, con 3 horas, y el sílabo oficial le da 10 a los arreglos. La plataforma tiene ejercicios, tarea y preguntas de ese tema. Las guías y hojas en PDF siguen sin NumPy.
 - [ ] **Archivos:** el sílabo oficial les da 4 horas. Aquí se ven solo como CSV en el Tema 16, sin `open` como tema propio.
 - [ ] **Introducción:** el sílabo oficial le asigna 2 horas. Aquí no hay un tema de instalación: decidir si se usa Google Colab o se explica aparte.
 - [ ] **Depuración:** es un objetivo del sílabo y se practica con los ejercicios «Corregir un programa», sin tema propio.
@@ -68,6 +68,5 @@ Puntos que conviene confirmar con la coordinación:
 - [ ] Ponderación de notas: el sílabo no la indica.
 - [ ] Calendario del periodo y reparto de clases por tema.
 - [ ] Rúbricas de las tareas.
-- [ ] Ejercicios del Tema 15 en la plataforma, si decides evaluar NumPy.
 - [ ] Exámenes que aún faltan, como el segundo parcial de 2023-2T y 2024, 2025-2S, y más soluciones.
 - [ ] Permiso de John Carreño para reutilizar sus ejercicios.

@@ -14,7 +14,7 @@ Material para preparar y dictar la materia Fundamentos de Programación (FIEC, E
 
 **Numeración:** los temas van del 1 al 16 en el orden de clase. Las unidades agrupan los temas para los permisos, los parciales, las tareas y los códigos de los ejercicios. Por eso el Tema 8 es de la Unidad 1 aunque se dicte después de los Temas 6 y 7, que son de la Unidad 2.
 
-Cada tema es una página con su objetivo, sus apartados, ejemplos con salida real, los ejercicios que le corresponden y un resumen final.
+Cada tema es una página con su objetivo, sus apartados, ejemplos con salida real, los ejercicios que le corresponden y un resumen final. Además tiene sus diapositivas, su tarea y, salvo el Tema 15, su guía y su hoja de ejercicios.
 
 ## Documentos y recursos
 
@@ -41,7 +41,7 @@ Marcan lo que se espera al corregir. Todos los ejemplos de estas páginas las cu
 Puntos que conviene confirmar con la coordinación:
 
 - [ ] **Horas por tema:** el reparto del sílabo del curso es una propuesta que suma 48 horas. Ajústalo a tu calendario real.
-- [ ] **NumPy:** las diapositivas lo enseñan en el Tema 15, con 3 horas, y el sílabo oficial le da 10 a los arreglos. Las guías y hojas en PDF siguen sin NumPy y el banco no tiene ejercicios de ese tema.
+- [ ] **NumPy:** las diapositivas lo enseñan en el Tema 15, con 3 horas, y el sílabo oficial le da 10 a los arreglos. La plataforma tiene ejercicios, tarea y preguntas de ese tema. Las guías y hojas en PDF siguen sin NumPy.
 - [ ] **Archivos:** el sílabo oficial les da 4 horas. Aquí se ven solo como CSV en el Tema 16, sin `open` como tema propio.
 - [ ] **Introducción:** el sílabo oficial le asigna 2 horas. Aquí no hay un tema de instalación: decidir si se usa Google Colab o se explica aparte.
 - [ ] **Depuración:** es un objetivo del sílabo y se practica con los ejercicios «Corregir un programa», sin tema propio.
@@ -53,6 +53,5 @@ Puntos que conviene confirmar con la coordinación:
 - [ ] Ponderación de notas: el sílabo no la indica.
 - [ ] Calendario del periodo y reparto de clases por tema.
 - [ ] Rúbricas de las tareas.
-- [ ] Ejercicios del Tema 15 en la plataforma, si decides evaluar NumPy.
 - [ ] Exámenes que aún faltan, como el segundo parcial de 2023-2T y 2024, 2025-2S, y más soluciones.
 - [ ] Permiso de John Carreño para reutilizar sus ejercicios.

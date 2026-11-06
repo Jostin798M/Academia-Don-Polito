@@ -34,21 +34,21 @@ Estrategias de resolución de problemas, lectura y escritura de programas, con �
 
 ## Resumen del programa
 
-- **Tema 1. Tipos de datos:** Unidad 1 · Primer parcial · 2 h · 4 apartados · 0 ejercicios.
-- **Tema 2. Variables:** Unidad 1 · Primer parcial · 2 h · 3 apartados · 1 ejercicios.
-- **Tema 3. Conversiones entre datos:** Unidad 1 · Primer parcial · 2 h · 2 apartados · 0 ejercicios.
-- **Tema 4. Strings y su manejo:** Unidad 1 · Primer parcial · 3 h · 4 apartados · 1 ejercicios.
+- **Tema 1. Tipos de datos:** Unidad 1 · Primer parcial · 2 h · 4 apartados · 3 ejercicios.
+- **Tema 2. Variables:** Unidad 1 · Primer parcial · 2 h · 3 apartados · 3 ejercicios.
+- **Tema 3. Conversiones entre datos:** Unidad 1 · Primer parcial · 2 h · 2 apartados · 3 ejercicios.
+- **Tema 4. Strings y su manejo:** Unidad 1 · Primer parcial · 3 h · 4 apartados · 3 ejercicios.
 - **Tema 5. Entradas con input:** Unidad 1 · Primer parcial · 2 h · 3 apartados · 6 ejercicios.
-- **Tema 6. Estructuras condicionales:** Unidad 2 · Primer parcial · 2 h · 3 apartados · 1 ejercicios.
-- **Tema 7. Condicionales avanzadas:** Unidad 2 · Primer parcial · 3 h · 4 apartados · 1 ejercicios.
+- **Tema 6. Estructuras condicionales:** Unidad 2 · Primer parcial · 2 h · 3 apartados · 3 ejercicios.
+- **Tema 7. Condicionales avanzadas:** Unidad 2 · Primer parcial · 3 h · 4 apartados · 3 ejercicios.
 - **Tema 8. Listas y tuplas:** Unidad 1 · Primer parcial · 3 h · 5 apartados · 11 ejercicios.
-- **Tema 9. for y while: cuándo usar cada uno:** Unidad 2 · Primer parcial · 1 h · 3 apartados · 0 ejercicios.
+- **Tema 9. for y while: cuándo usar cada uno:** Unidad 2 · Primer parcial · 1 h · 3 apartados · 2 ejercicios.
 - **Tema 10. Bucle for:** Unidad 2 · Primer parcial · 4 h · 8 apartados · 13 ejercicios.
 - **Tema 11. Bucle while:** Unidad 2 · Primer parcial · 2 h · 4 apartados · 6 ejercicios.
 - **Tema 12. Funciones:** Unidad 3 · Primer parcial · 4 h · 7 apartados · 17 ejercicios.
-- **Tema 13. Diccionarios:** Unidad 4 · Segundo parcial · 2 h · 4 apartados · 3 ejercicios.
+- **Tema 13. Diccionarios:** Unidad 4 · Segundo parcial · 2 h · 4 apartados · 4 ejercicios.
 - **Tema 14. Bucles con diccionarios:** Unidad 4 · Segundo parcial · 3 h · 6 apartados · 13 ejercicios.
-- **Tema 15. NumPy: vectores y matrices:** Unidad 5 · Segundo parcial · 3 h · 5 apartados · 0 ejercicios.
+- **Tema 15. NumPy: vectores y matrices:** Unidad 5 · Segundo parcial · 3 h · 5 apartados · 3 ejercicios.
 - **Tema 16. Pandas:** Unidad 5 · Segundo parcial · 4 h · 9 apartados · 16 ejercicios.
 
 ## Programa por temas
@@ -57,25 +57,31 @@ Estrategias de resolución de problemas, lectura y escritura de programas, con �
 
 **Primer parcial · Unidad 1 · 2 h.** Objetivo: reconocer y usar los tipos básicos.
 
-- **1.1 Clasificación y tipos básicos:** Clasificación de tipos, int, float, str, bool, type().
-- **1.2 Números y operadores:** /, // y %, Potencia, Orden de operaciones.
+- **1.1 Clasificación y tipos básicos:** Clasificación de tipos, int, float, str, bool, type(). Ejercicios: U1-21.
+- **1.2 Números y operadores:** /, // y %, Potencia, Orden de operaciones. Ejercicios: U1-20.
 - **1.3 Texto y valores booleanos:** Unir y repetir texto, len(), Inmutabilidad, True y False.
-- **1.4 Mezclar tipos y reto de traza:** TypeError, int con float, Otros tipos.
+- **1.4 Mezclar tipos y reto de traza:** TypeError, int con float, Otros tipos. Ejercicios: U1-22.
+
+**Tarea:** Cuentas de una compra, Repetir y medir texto.
 
 ### Tema 2. Variables
 
 **Primer parcial · Unidad 1 · 2 h.** Objetivo: guardar datos con nombres claros.
 
 - **2.1 Qué es una variable y cómo nombrarla:** Nombre y valor, Reglas para nombrar. Ejercicios: U1-01.
-- **2.2 Asignar y actualizar:** = no compara, Reasignar, += y parientes, Asignación múltiple.
+- **2.2 Asignar y actualizar:** = no compara, Reasignar, += y parientes, Asignación múltiple. Ejercicios: U1-23, U1-24.
 - **2.3 Mostrar variables y errores típicos:** print con sep y end, Errores frecuentes.
+
+**Tarea:** Contador de asistencia, Fecha con separadores.
 
 ### Tema 3. Conversiones entre datos
 
 **Primer parcial · Unidad 1 · 2 h.** Objetivo: pasar un dato de un tipo a otro.
 
-- **3.1 Conversión implícita y explícita:** int(), float(), str(), bool(), int() o round(), Conversiones que fallan.
-- **3.2 f-strings y formato:** f-strings, Formato :.2f, str() o f-string.
+- **3.1 Conversión implícita y explícita:** int(), float(), str(), bool(), int() o round(), Conversiones que fallan. Ejercicios: U1-25, U1-26.
+- **3.2 f-strings y formato:** f-strings, Formato :.2f, str() o f-string. Ejercicios: U1-27.
+
+**Tarea:** Sumar textos numéricos, Nota con formato.
 
 ### Tema 4. Strings y su manejo
 
@@ -83,8 +89,10 @@ Estrategias de resolución de problemas, lectura y escritura de programas, con �
 
 - **4.1 Función o método:** Función y método, Reconocer la sintaxis.
 - **4.2 Métodos de texto:** strip, upper, lower, replace, count, Métodos is…, Encadenar métodos. Ejercicios: U1-03.
-- **4.3 Posiciones y rebanadas:** Índices [i], Rebanadas [a:b:c].
+- **4.3 Posiciones y rebanadas:** Índices [i], Rebanadas [a:b:c]. Ejercicios: U1-28, U1-29.
 - **4.4 Caracteres especiales y práctica:** Barra invertida.
+
+**Tarea:** Normalizar un código, Recortar un archivo.
 
 ### Tema 5. Entradas con input
 
@@ -94,22 +102,28 @@ Estrategias de resolución de problemas, lectura y escritura de programas, con �
 - **5.2 Separar con split:** split(), Separadores. Ejercicios: U1-05, U1-06.
 - **5.3 Errores típicos y práctica:** Errores con la entrada. Ejercicios: U1-10.
 
+**Tarea:** Recibo de cafetería, Separar una hora.
+
 ### Tema 6. Estructuras condicionales
 
 **Primer parcial · Unidad 2 · 2 h.** Objetivo: hacer que el programa decida.
 
 - **6.1 Comparar y combinar condiciones:** Comparaciones, and, or, not, Tabla de verdad.
-- **6.2 if, elif y else:** if / elif / else, Indentación.
-- **6.3 El orden importa:** Orden de condiciones, Varios if o elif. Ejercicios: U2-01.
+- **6.2 if, elif y else:** if / elif / else, Indentación. Ejercicios: U2-22.
+- **6.3 El orden importa:** Orden de condiciones, Varios if o elif. Ejercicios: U2-01, U2-23.
+
+**Tarea:** Tarifa de bus, Clasificar una temperatura.
 
 ### Tema 7. Condicionales avanzadas
 
 **Primer parcial · Unidad 2 · 3 h.** Objetivo: escribir decisiones robustas.
 
 - **7.1 Condiciones útiles y casos especiales:** Condiciones con métodos, Decimales y mayúsculas, Entrada vacía.
-- **7.2 Validar antes de actuar:** Validar la entrada, Cortocircuito.
+- **7.2 Validar antes de actuar:** Validar la entrada, Cortocircuito. Ejercicios: U2-24.
 - **7.3 if anidados:** Aplanar con and, Cuándo anidar.
-- **7.4 Ternario y match:** Operador ternario, match. Ejercicios: U2-13.
+- **7.4 Ternario y match:** Operador ternario, match. Ejercicios: U2-13, U2-25.
+
+**Tarea:** Edad válida, Menú de cafetería.
 
 ### Tema 8. Listas y tuplas
 
@@ -121,13 +135,17 @@ Estrategias de resolución de problemas, lectura y escritura de programas, con �
 - **8.4 Valores aleatorios:** import, random. Ejercicios: U1-09.
 - **8.5 Repaso con traza y depuración:** Traza de código, Corregir errores. Ejercicios: U1-08, U1-13.
 
+**Tarea:** Correo institucional, Agenda de pendientes, Placa vehicular.
+
 ### Tema 9. for y while: cuándo usar cada uno
 
 **Primer parcial · Unidad 2 · 1 h.** Objetivo: elegir el bucle adecuado.
 
 - **9.1 Por qué repetir:** Anatomía de for y while, Comparación.
-- **9.2 El mismo problema con cada bucle:** Contar, Pedir hasta FIN, Buscar y parar.
-- **9.3 Cómo elegir el bucle:** Escenarios, Tres preguntas, Riesgos.
+- **9.2 El mismo problema con cada bucle:** Contar, Pedir hasta FIN, Buscar y parar. Ejercicios: U2-26.
+- **9.3 Cómo elegir el bucle:** Escenarios, Tres preguntas, Riesgos. Ejercicios: U2-27.
+
+**Tarea:** Tabla con los dos bucles, Ahorro semanal.
 
 ### Tema 10. Bucle for
 
@@ -142,6 +160,8 @@ Estrategias de resolución de problemas, lectura y escritura de programas, con �
 - **10.7 Listas sin repetidos:** Revisar antes de agregar. Ejercicios: U2-06.
 - **10.8 List comprehension:** Comprensiones. Ejercicios: U2-09.
 
+**Tarea:** Promedio sin extremos, Control de asistencia.
+
 ### Tema 11. Bucle while
 
 **Primer parcial · Unidad 2 · 2 h.** Objetivo: repetir hasta que se cumpla una meta.
@@ -150,6 +170,8 @@ Estrategias de resolución de problemas, lectura y escritura de programas, con �
 - **11.2 Centinela y menú:** Valor centinela, Menú. Ejercicios: U2-04.
 - **11.3 Terminar sin break:** Condición de salida. Ejercicios: U2-12, U2-19.
 - **11.4 Bucle infinito y repaso:** Bucle infinito, Corregir errores. Ejercicios: U2-08, U2-14.
+
+**Tarea:** Cajero automático, Promedio hasta FIN.
 
 ### Tema 12. Funciones
 
@@ -163,6 +185,8 @@ Estrategias de resolución de problemas, lectura y escritura de programas, con �
 - **12.6 Funciones booleanas:** Funciones booleanas, Condiciones con nombre. Ejercicios: U3-04.
 - **12.7 Buenas prácticas e IA:** Buenas prácticas, Uso de IA, Vibe coding. Ejercicios: U3-09, U3-13.
 
+**Tarea:** Convertir temperaturas, Contar letras y dígitos, Índice de masa corporal, Palabras capicúa.
+
 ### Tema 13. Diccionarios
 
 **Segundo parcial · Unidad 4 · 2 h.** Objetivo: guardar datos con nombre.
@@ -170,7 +194,9 @@ Estrategias de resolución de problemas, lectura y escritura de programas, con �
 - **13.1 Lista o diccionario:** Diccionarios, Claves únicas.
 - **13.2 Consultar:** [clave], get, in. Ejercicios: U4-03.
 - **13.3 Modificar y métodos:** Agregar y cambiar, del y pop, keys, values, items. Ejercicios: U4-04, U4-14.
-- **13.4 Crear y copiar:** Con input, dict y zip, Copiar.
+- **13.4 Crear y copiar:** Con input, dict y zip, Copiar. Ejercicios: U4-17.
+
+**Tarea:** Total del carrito, Actualizar precios.
 
 ### Tema 14. Bucles con diccionarios
 
@@ -183,15 +209,19 @@ Estrategias de resolución de problemas, lectura y escritura de programas, con �
 - **14.5 Filtrar y transformar:** Filtrar, Transformar. Ejercicios: U4-07, U4-12.
 - **14.6 Invertir y repaso:** Invertir, Valores repetidos. Ejercicios: U4-10, U4-08, U4-13.
 
+**Tarea:** Frecuencia de palabras, Agrupar por inicial, Mejor vendedor.
+
 ### Tema 15. NumPy: vectores y matrices
 
 **Segundo parcial · Unidad 5 · 3 h.** Objetivo: operar con vectores y matrices.
 
-- **15.1 Lista o arreglo:** Arreglos, Crear arreglos, Estadísticas.
-- **15.2 Operar y filtrar:** Elemento a elemento, Filtrar con condiciones.
+- **15.1 Lista o arreglo:** Arreglos, Crear arreglos, Estadísticas. Ejercicios: U5-17.
+- **15.2 Operar y filtrar:** Elemento a elemento, Filtrar con condiciones. Ejercicios: U5-18.
 - **15.3 Matrices:** Filas y columnas, [fila, columna].
-- **15.4 Resúmenes por eje:** axis=0 y axis=1.
+- **15.4 Resúmenes por eje:** axis=0 y axis=1. Ejercicios: U5-19.
 - **15.5 Operar y transformar matrices:** Celda por celda, Transponer, Reorganizar.
+
+**Tarea:** Ventas con arreglos, Matriz de notas.
 
 ### Tema 16. Pandas
 
@@ -206,6 +236,8 @@ Estrategias de resolución de problemas, lectura y escritura de programas, con �
 - **16.7 Reemplazar con mask:** mask. Ejercicios: U5-09.
 - **16.8 Ordenar y contar:** sort_values, value_counts. Ejercicios: U5-07, U5-16.
 - **16.9 Agrupar y repaso:** groupby. Ejercicios: U5-06, U5-11, U5-08, U5-13.
+
+**Tarea:** Productos por reponer, Valor del inventario, Valor por categoría, Pedido a proveedor.
 
 ## Relación con el sílabo oficial
 

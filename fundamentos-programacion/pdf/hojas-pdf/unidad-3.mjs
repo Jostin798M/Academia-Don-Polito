@@ -1,3 +1,4 @@
+import { HOJAS_NUEVAS } from "../nuevos/hojas.mjs";
 // Hoja de la Unidad 3: funciones que colaboran entre sí, con condicionales y bucles.
 export const INDICACION = "Reto de la Unidad 3. Toda función recibe sus datos por parámetro y no usa variables externas. Puedes usar condicionales y bucles. Estos ejercicios no están en la plataforma.";
 export const EJERCICIOS = [
@@ -161,4 +162,5 @@ print(mejor_ventana([2, 7, 1, 8, 2, 8], 3))`,
     casos: [{}],
     revisar: "Al avanzar entra `lista[i]` y sale `lista[i - k]`. La ventana empieza en `i - k + 1`.",
   },
+  ...HOJAS_NUEVAS[3],
 ];

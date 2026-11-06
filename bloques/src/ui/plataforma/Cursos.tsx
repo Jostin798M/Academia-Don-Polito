@@ -7,6 +7,7 @@ import { EsqueletoApunte, EsqueletoCurso, NoEncontrada } from "./Paginas";
 import { Selector } from "../Selector";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ListaUnidades } from "../practica/Practica";
+import { pdfsPorTema, temaDeEjercicio } from "../practica/modelo";
 import { materiaAtom } from "../practica/modelo";
 import { apartadoDestinoAtom, isNarrow, navegarBuzon, navegacionProtegida, navegarCurso, navegarExamen, navegarPractica, navegarUsuarios, routeAtom, soloLecturaAtom, toast, useAtom } from "../state";
 import { conDatos, datosAtom, nuevoId, recargarDatos, sesionAtom } from "./almacen";
@@ -612,7 +613,7 @@ function Recursos({ curso, profesor }: { curso: Paralelo; profesor: boolean }) {
   const guardar = (recursos: Recurso[]) => void conDatos((b) => b.guardarParalelo({ ...curso, recursos }));
   const pdfsOcultos = curso.pdfsOcultos ?? [];
   const alternarPdf = (archivo: string) => void conDatos((b) => b.guardarParalelo({ ...curso, pdfsOcultos: pdfsOcultos.includes(archivo) ? pdfsOcultos.filter((x) => x !== archivo) : [...pdfsOcultos, archivo] }));
-  const grupos = [...new Set((materia?.pdfs ?? []).filter((p) => profesor || !pdfsOcultos.includes(p.archivo)).map((p) => p.grupo))];
+  const grupos = pdfsPorTema((materia?.pdfs ?? []).filter((p) => profesor || !pdfsOcultos.includes(p.archivo)));
   return (
     <>
       {profesor && <ControlSeccion curso={curso} seccion="recursos" nombre="Recursos" />}
@@ -645,26 +646,24 @@ function Recursos({ curso, profesor }: { curso: Paralelo; profesor: boolean }) {
         </article>
       ))}
       {grupos.map((g) => (
-        <div key={g} className="pr-nivel">
-          <h2>{g}</h2>
+        <div key={g.tema} className="pr-nivel">
+          <h2>{g.titulo}</h2>
           <div className="pr-lista">
-            {materia!.pdfs
-              .filter((p) => p.grupo === g && (profesor || !pdfsOcultos.includes(p.archivo)))
-              .map((p) => (
-                <div key={p.archivo} className={`oc-pdf${pdfsOcultos.includes(p.archivo) ? " oc-apagado" : ""}`}>
-                  <a className="pr-item" href={`/materia/pdfs/${encodeURIComponent(p.archivo)}`} target="_blank" rel="noreferrer">
-                    {p.titulo}
-                  </a>
-                  {profesor && (
-                    <>
-                      {pdfsOcultos.includes(p.archivo) && <span className="pf-estado borrador">Oculto</span>}
-                      <button className="btn ghost xs" aria-label={`${pdfsOcultos.includes(p.archivo) ? "Mostrar" : "Ocultar"} ${p.archivo}`} onClick={() => alternarPdf(p.archivo)}>
-                        {pdfsOcultos.includes(p.archivo) ? "Mostrar" : "Ocultar"}
-                      </button>
-                    </>
-                  )}
-                </div>
-              ))}
+            {g.pdfs.map((p) => (
+              <div key={p.archivo} className={`oc-pdf${pdfsOcultos.includes(p.archivo) ? " oc-apagado" : ""}`}>
+                <a className="pr-item" href={`/materia/pdfs/${encodeURIComponent(p.archivo)}`} target="_blank" rel="noreferrer">
+                  {p.nombre}
+                </a>
+                {profesor && (
+                  <>
+                    {pdfsOcultos.includes(p.archivo) && <span className="pf-estado borrador">Oculto</span>}
+                    <button className="btn ghost xs" aria-label={`${pdfsOcultos.includes(p.archivo) ? "Mostrar" : "Ocultar"} ${p.archivo}`} onClick={() => alternarPdf(p.archivo)}>
+                      {pdfsOcultos.includes(p.archivo) ? "Mostrar" : "Ocultar"}
+                    </button>
+                  </>
+                )}
+              </div>
+            ))}
           </div>
         </div>
       ))}
@@ -935,7 +934,7 @@ function EditarModulo({ modulo, curso, datos, guardar, cerrar }: { modulo: Modul
     if (tipo === "apunte") return apuntes.map((a) => ({ id: a.id, titulo: `${"— ".repeat(a.nivel)}${a.titulo}` }));
     if (tipo === "tarea") return datos.tareas.filter((t) => t.paraleloId === curso.id).map((t) => ({ id: t.id, titulo: t.titulo }));
     if (tipo === "examen") return datos.examenes.filter((x) => x.paraleloId === curso.id).map((x) => ({ id: x.id, titulo: x.titulo }));
-    if (tipo === "ejercicio") return (materia?.unidades ?? []).flatMap((u) => u.ejercicios.map((e) => ({ id: e.id, titulo: `Unidad ${u.unidad} · ${e.titulo}` })));
+    if (tipo === "ejercicio") return (materia?.unidades ?? []).flatMap((u) => u.ejercicios.map((e) => ({ id: e.id, titulo: `Tema ${temaDeEjercicio(e)} · ${e.titulo}` })));
     if (tipo === "pdf") return (materia?.pdfs ?? []).map((p) => ({ id: p.archivo, titulo: p.archivo.replace(/\.pdf$/, "") }));
     return [];
   };
@@ -944,7 +943,7 @@ function EditarModulo({ modulo, curso, datos, guardar, cerrar }: { modulo: Modul
     const elegido = opcionesDe(i.tipo).find((o) => o.id === id);
     if (!elegido) return;
     const sinNivel = elegido.titulo.replace(/^(— )+/, "");
-    const titulo = i.tipo === "apunte" ? sinNivel : sinNivel.replace(/^Unidad \d · /, "");
+    const titulo = i.tipo === "apunte" ? sinNivel : sinNivel.replace(/^Tema \d+ · /, "");
     cambiarItem(i.id, i.tipo === "apunte" ? { paginaId: id, paginaTitulo: titulo, titulo } : i.tipo === "pdf" ? { archivo: id, titulo: sinNivel } : { ref: id, titulo });
   };
   const [titulo, setTitulo] = useState(modulo.titulo);
@@ -1096,7 +1095,7 @@ function AgregarItem({ curso, datos, agregar }: { curso: Paralelo; datos: Datos;
           : tipo === "pdf"
             ? (materia?.pdfs ?? []).map((p) => ({ id: p.archivo, titulo: p.archivo.replace(/\.pdf$/, "") }))
           : tipo === "ejercicio"
-            ? (materia?.unidades ?? []).flatMap((u) => u.ejercicios.map((e) => ({ id: e.id, titulo: `Unidad ${u.unidad} · ${e.titulo}` })))
+            ? (materia?.unidades ?? []).flatMap((u) => u.ejercicios.map((e) => ({ id: e.id, titulo: `Tema ${temaDeEjercicio(e)} · ${e.titulo}` })))
             : [];
   const reiniciar = () => {
     setTipo("");
@@ -1116,7 +1115,7 @@ function AgregarItem({ curso, datos, agregar }: { curso: Paralelo; datos: Datos;
     } else if (tipo) {
       const elegido = opciones.find((o) => o.id === valor);
       if (!elegido) return;
-      const limpio = elegido.titulo.replace(/^(— )+/, "").replace(/^Unidad \d · /, "");
+      const limpio = elegido.titulo.replace(/^(— )+/, "").replace(/^Tema \d+ · /, "");
       if (tipo === "apunte") agregar({ id: nuevoId(), tipo, titulo: limpio, paginaId: valor });
       else if (tipo === "pdf") agregar({ id: nuevoId(), tipo, titulo: limpio, archivo: valor });
       else agregar({ id: nuevoId(), tipo, titulo: limpio, ref: valor });
@@ -1127,7 +1126,7 @@ function AgregarItem({ curso, datos, agregar }: { curso: Paralelo; datos: Datos;
   const TIPOS: { id: TipoItem; nombre: string; ayuda: string }[] = [
     { id: "texto", nombre: "Texto", ayuda: "Una nota breve" },
     { id: "apunte", nombre: "Apunte", ayuda: "Protegido, sin copia" },
-    { id: "ejercicio", nombre: "Ejercicio", ayuda: "De las unidades" },
+    { id: "ejercicio", nombre: "Ejercicio", ayuda: "De los temas" },
     { id: "tarea", nombre: "Tarea", ayuda: "De este curso" },
     { id: "examen", nombre: "Examen", ayuda: "De este curso" },
     { id: "enlace", nombre: "Enlace", ayuda: "Una página web" },

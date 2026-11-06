@@ -1,3 +1,4 @@
+import { TAREAS_NUEVAS } from "../nuevos/tareas.mjs";
 // Tareas de la Unidad 2. Programas directos, sin funciones propias.
 export const TAREAS = [
   {
@@ -64,4 +65,5 @@ else:
     casos: [{ entradas: ["PPFPF"] }, { entradas: ["PPPPPPPFFF"] }],
     revisar: "Hay que reiniciar `seguidas` al encontrar una `P`, y comparar con el porcentaje sin redondear.",
   },
+  ...TAREAS_NUEVAS[2],
 ];

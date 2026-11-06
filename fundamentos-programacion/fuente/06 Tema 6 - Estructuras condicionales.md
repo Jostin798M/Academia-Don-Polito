@@ -129,6 +129,8 @@ print("Aprobado")
 IndentationError: expected an indented block after 'if' statement on line 2
 ```
 
+**Practica también:** Aprobar con asistencia (U2-22), en la sección Ejercicios.
+
 ## 6.3 El orden importa
 
 ### Con elif, el orden de las condiciones decide el resultado
@@ -230,6 +232,8 @@ Pide la edad. Menores de 12 pagan `$0.15`; de 65 en adelante, `$0.15`; el resto,
 Edad: 70
 Tarifa: $0.15
 ```
+
+**Practica también:** Descuento por compra (U2-23), en la sección Ejercicios.
 
 ## Resumen del tema
 

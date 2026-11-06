@@ -4,19 +4,27 @@ Todos los ejercicios de la plataforma, por tema y apartado, con su código.
 
 ## Tema 1 · Tipos de datos
 
-Este tema se practica con los ejercicios de sus diapositivas.
+- **1.1 · U1-21:** Reconocer tipos con type (fácil)
+- **1.2 · U1-20:** Operaciones sin variables (fácil)
+- **1.4 · U1-22:** ¿Qué tipo resulta? (intermedio)
 
 ## Tema 2 · Variables
 
 - **2.1 · U1-01:** Ficha de estudiante (fácil)
+- **2.2 · U1-23:** Actualizar un saldo (fácil)
+- **2.2 · U1-24:** Intercambiar en una línea (intermedio)
 
 ## Tema 3 · Conversiones entre datos
 
-Este tema se practica con los ejercicios de sus diapositivas.
+- **3.1 · U1-25:** Convertir antes de operar (fácil)
+- **3.1 · U1-26:** Recortar o redondear (fácil)
+- **3.2 · U1-27:** Etiqueta de precio (intermedio)
 
 ## Tema 4 · Strings y su manejo
 
 - **4.2 · U1-03:** Limpiar un texto (fácil)
+- **4.3 · U1-28:** Partes de una palabra (fácil)
+- **4.3 · U1-29:** Preguntar sobre un código (intermedio)
 
 ## Tema 5 · Entradas con input
 
@@ -29,11 +37,15 @@ Este tema se practica con los ejercicios de sus diapositivas.
 
 ## Tema 6 · Estructuras condicionales
 
+- **6.2 · U2-22:** Aprobar con asistencia (fácil)
 - **6.3 · U2-01:** Clasificar una nota (fácil)
+- **6.3 · U2-23:** Descuento por compra (intermedio)
 
 ## Tema 7 · Condicionales avanzadas
 
+- **7.2 · U2-24:** Dividir con cuidado (intermedio)
 - **7.4 · U2-13:** Validar un código (avanzado)
+- **7.4 · U2-25:** Nombre del día con match (fácil)
 
 ## Tema 8 · Listas y tuplas
 
@@ -51,7 +63,8 @@ Este tema se practica con los ejercicios de sus diapositivas.
 
 ## Tema 9 · for y while: cuándo usar cada uno
 
-Este tema se practica con los ejercicios de sus diapositivas.
+- **9.2 · U2-26:** Contar con los dos bucles (fácil)
+- **9.3 · U2-27:** Años hasta duplicar (intermedio)
 
 ## Tema 10 · Bucle for
 
@@ -103,6 +116,7 @@ Este tema se practica con los ejercicios de sus diapositivas.
 - **13.2 · U4-03:** Consultar sin error (fácil)
 - **13.3 · U4-04:** Sumar valores (fácil)
 - **13.3 · U4-14:** Índices: una lista dentro de un diccionario (fácil)
+- **13.4 · U4-17:** Agenda desde el teclado (intermedio)
 
 ## Tema 14 · Bucles con diccionarios
 
@@ -122,7 +136,9 @@ Este tema se practica con los ejercicios de sus diapositivas.
 
 ## Tema 15 · NumPy: vectores y matrices
 
-Este tema se practica con los ejercicios de sus diapositivas.
+- **15.1 · U5-17:** Estadísticas de un arreglo (fácil)
+- **15.2 · U5-18:** Filtrar temperaturas (intermedio)
+- **15.4 · U5-19:** Resumen por filas y columnas (avanzado)
 
 ## Tema 16 · Pandas
 

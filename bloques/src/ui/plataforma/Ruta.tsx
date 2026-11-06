@@ -21,7 +21,7 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
   const progreso = useAtom(progresoAtom);
   const datos = useAtom(datosAtom);
   const [abierto, setAbierto] = useState<{ a: ApartadoRuta; unidad: number; tema: number; estado: Estado } | null>(null);
-  const [repaso, setRepaso] = useState<number | null>(null);
+  const [repaso, setRepaso] = useState<{ tema: number; unidad: number } | null>(null);
   if (!materia?.ruta) return null;
   const titulos = new Map(materia.unidades.flatMap((u) => u.ejercicios).map((e) => [e.id, e.titulo]));
   const hecho = (id: string) => progreso[id]?.estado === "resuelto";
@@ -55,27 +55,29 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
   const disponibles = materia.ruta.unidades.filter((u) => accesible(u.unidad)).flatMap((u) => u.apartados.flatMap((a) => a.ejercicios));
   const resueltos = disponibles.filter(hecho).length;
 
-  // Lo que refuerza cada unidad además de sus ejercicios: solo lo que este curso tiene publicado.
-  const ocultaSeccion = (s: string) => !profesor && !!curso.seccionesOcultas?.includes(s);
-  const unidades = materia.ruta.unidades.map((u) => u.unidad);
-  const refuerzoDe = (unidad: number) => {
+  // Lo que refuerza cada tema además de sus ejercicios: solo lo que este curso tiene publicado.
+  const ocultaSeccion = (x: string) => !profesor && !!curso.seccionesOcultas?.includes(x);
+  const dos = (n: number) => String(n).padStart(2, "0");
+  const pdfDe = (grupo: string, tema: number) => materia.pdfs.find((p) => p.grupo === grupo && p.titulo.startsWith(`Tema ${dos(tema)} `) && (profesor || !curso.pdfsOcultos?.includes(p.archivo)));
+  const refuerzoDe = (tema: number, unidad: number) => {
     const parcial = parcialDeUnidad(curso, unidad);
-    const ultimaDelParcial = Math.max(...unidades.filter((n) => parcialDeUnidad(curso, n) === parcial)) === unidad;
-    const deUnidad = new RegExp(`^[tu]${unidad}-`);
+    // Los simulacros van al final del último tema de cada parcial.
+    const ultimoDelParcial = Math.max(...materia.ruta!.unidades.filter((t) => parcialDeUnidad(curso, t.unidad) === parcial).map((t) => t.tema)) === tema;
+    const delTema = new RegExp(`Tema ${tema}\\b`);
     return {
-      pdfs: ocultaSeccion("recursos") ? [] : materia.pdfs.filter((p) => new RegExp(`Unidad ${unidad}\\b`).test(p.archivo) && p.grupo !== "Diapositivas" && (profesor || !curso.pdfsOcultos?.includes(p.archivo))),
-      tareas: ocultaSeccion("tareas") ? [] : datos.tareas.filter((t) => t.paraleloId === curso.id && t.publicada && !t.oculta && t.ejercicios.some((e) => deUnidad.test(e))),
-      simulacros: ocultaSeccion("examenes") || !ultimaDelParcial ? [] : datos.examenes.filter((x) => x.paraleloId === curso.id && x.tipo === "practica" && x.publicado && !x.oculto && x.parcial === parcial),
+      pdfs: ocultaSeccion("recursos") ? [] : [pdfDe("Guías", tema), pdfDe("Hojas de ejercicios", tema)].filter((p) => !!p),
+      tareas: ocultaSeccion("tareas") ? [] : datos.tareas.filter((t) => t.paraleloId === curso.id && t.publicada && !t.oculta && delTema.test(t.titulo)),
+      simulacros: ocultaSeccion("examenes") || !ultimoDelParcial ? [] : datos.examenes.filter((x) => x.paraleloId === curso.id && x.tipo === "practica" && x.publicado && !x.oculto && x.parcial === parcial),
     };
   };
-  const refuerzo = repaso === null ? null : refuerzoDe(repaso);
+  const refuerzo = repaso === null ? null : refuerzoDe(repaso.tema, repaso.unidad);
   // El apunte del tema en sus módulos: el estudiante solo recibe los módulos que puede abrir.
   const apunteDe = (tema: number) => {
     const patron = new RegExp(`Tema ${tema}\\b`);
     return (curso.modulos ?? []).filter((m) => profesor || m.publicado).flatMap((m) => m.items).find((i) => i.tipo === "apunte" && patron.test(i.paginaTitulo ?? i.titulo));
   };
-  const diapositivasDe = (tema: number) => materia.pdfs.find((p) => p.grupo === "Diapositivas" && p.archivo.startsWith(`Diapositivas Tema ${String(tema).padStart(2, "0")} `) && (profesor || !curso.pdfsOcultos?.includes(p.archivo)));
-  const guiaDe = (unidad: number) => materia.pdfs.find((p) => p.grupo === "Guías" && new RegExp(`Unidad ${unidad}\\b`).test(p.archivo) && (profesor || !curso.pdfsOcultos?.includes(p.archivo)));
+  const diapositivasDe = (tema: number) => pdfDe("Diapositivas", tema);
+  const guiaDe = (tema: number) => pdfDe("Guías", tema);
 
   return (
     <div className="rt">
@@ -92,10 +94,8 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
         <p className="muted">Cada apartado solo usa lo que ya se explicó antes. Toca uno para ver qué aprendes y practicarlo.</p>
       </section>
 
-      {materia.ruta.unidades.map((u, posicion, temas) => {
+      {materia.ruta.unidades.map((u) => {
         const parcial = nombreParcial(parcialDeUnidad(curso, u.unidad));
-        // El repaso de la unidad va al terminar su último tema.
-        const cierraUnidad = !temas.slice(posicion + 1).some((t) => t.unidad === u.unidad);
         const candado = !profesor && bloqueadas.has(u.unidad);
         return (
           <section key={u.tema} className={`rt-unidad${candado ? " bloqueada" : ""}`}>
@@ -128,18 +128,17 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
                   </li>
                 );
               })}
-              {cierraUnidad &&
-                accesible(u.unidad) &&
+              {accesible(u.unidad) &&
                 (() => {
-                  const r = refuerzoDe(u.unidad);
-                  const partes = [r.pdfs.length && "Guía y hoja en PDF", r.tareas.length && (r.tareas.length === 1 ? "1 tarea" : `${r.tareas.length} tareas`), r.simulacros.length && (r.simulacros.length === 1 ? "1 simulacro" : `${r.simulacros.length} simulacros`)].filter(Boolean);
+                  const r = refuerzoDe(u.tema, u.unidad);
+                  const partes = [r.pdfs.length && (r.pdfs.length > 1 ? "Guía y hoja en PDF" : "Material en PDF"), r.tareas.length && (r.tareas.length === 1 ? "1 tarea" : `${r.tareas.length} tareas`), r.simulacros.length && (r.simulacros.length === 1 ? "1 simulacro" : `${r.simulacros.length} simulacros`)].filter(Boolean);
                   if (!partes.length) return null;
                   return (
                     <li className={`rt-fila ${u.apartados.length % 2 ? "der" : "izq"}`}>
                       <span className="rt-punto pendiente" aria-hidden="true" />
-                      <button className="rt-nodo rt-repaso" aria-haspopup="dialog" onClick={() => setRepaso(u.unidad)}>
+                      <button className="rt-nodo rt-repaso" aria-haspopup="dialog" onClick={() => setRepaso({ tema: u.tema, unidad: u.unidad })}>
                         <span className="rt-num">Repaso</span>
-                        <strong>Refuerza la Unidad {u.unidad}</strong>
+                        <strong>Refuerza el Tema {u.tema}</strong>
                         <small className="rt-temas">{partes.join(" · ")}</small>
                       </button>
                     </li>
@@ -152,8 +151,8 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
 
       {refuerzo && (
         <Hoja
-          titulo={`Refuerza la Unidad ${repaso}`}
-          subtitulo="Material y evaluaciones de práctica de esta unidad"
+          titulo={`Refuerza el Tema ${repaso!.tema}`}
+          subtitulo="Material y evaluaciones de práctica de este tema"
           cerrar={() => setRepaso(null)}
           pie={(salir) => (
             <button type="button" className="btn ghost" onClick={salir}>
@@ -168,7 +167,7 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
                 {refuerzo.pdfs.map((p) => (
                   <li key={p.archivo}>
                     <a href={`/materia/pdfs/${encodeURIComponent(p.archivo)}`} target="_blank" rel="noreferrer">
-                      <span>{p.grupo === "Guías" ? "Guía de la unidad" : "Hoja de ejercicios"}</span>
+                      <span>{p.grupo === "Guías" ? "Guía del tema" : "Hoja de ejercicios"}</span>
                       <small className="muted">PDF</small>
                     </a>
                   </li>
@@ -192,7 +191,7 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
           )}
           {refuerzo.simulacros.length > 0 && (
             <div>
-              <h3 className="hoja-seccion">Simulacros del {nombreParcial(parcialDeUnidad(curso, repaso!)).toLowerCase()}</h3>
+              <h3 className="hoja-seccion">Simulacros del {nombreParcial(parcialDeUnidad(curso, repaso!.unidad)).toLowerCase()}</h3>
               <ul className="rt-ejercicios">
                 {refuerzo.simulacros.map((x) => (
                   <li key={x.id}>
@@ -235,7 +234,7 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
               </p>
             </div>
           )}
-          {abierto.estado !== "bloqueado" && (apunteDe(abierto.tema) || (abierto.estado !== "oculto" && (diapositivasDe(abierto.tema) || guiaDe(abierto.unidad)))) && (
+          {abierto.estado !== "bloqueado" && (apunteDe(abierto.tema) || (abierto.estado !== "oculto" && (diapositivasDe(abierto.tema) || guiaDe(abierto.tema)))) && (
             <div>
               <h3 className="hoja-seccion">Estudia este apartado</h3>
               <ul className="rt-ejercicios">
@@ -262,10 +261,10 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
                     </a>
                   </li>
                 )}
-                {abierto.estado !== "oculto" && guiaDe(abierto.unidad) && (
+                {abierto.estado !== "oculto" && guiaDe(abierto.tema) && (
                   <li>
-                    <a href={`/materia/pdfs/${encodeURIComponent(guiaDe(abierto.unidad)!.archivo)}`} target="_blank" rel="noreferrer">
-                      <span>Guía de la unidad</span>
+                    <a href={`/materia/pdfs/${encodeURIComponent(guiaDe(abierto.tema)!.archivo)}`} target="_blank" rel="noreferrer">
+                      <span>Guía del tema</span>
                       <small className="muted">PDF</small>
                     </a>
                   </li>

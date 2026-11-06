@@ -21,7 +21,7 @@ try {
   const m = await pedir(page, "/materia/ejercicios.json");
   const practica = m.unidades.flatMap((u) => u.ejercicios);
   const banco = m.bancoTareas.flatMap((u) => u.ejercicios);
-  check("hay un banco propio de tareas", banco.length === 20, String(banco.length));
+  check("hay un banco propio de tareas", banco.length === 38, String(banco.length));
   const tit = new Set(practica.map((e) => e.titulo)), enu = new Set(practica.map((e) => e.enunciado));
   check("ninguna tarea repite un ejercicio", banco.every((e) => !tit.has(e.titulo) && !enu.has(e.enunciado)));
   await page.click("button:has-text('Nuevo curso')");
@@ -34,7 +34,7 @@ try {
   await page.waitForSelector(".hoja-grupos");
   await page.fill(".hoja label:has-text('Título') input", "Tarea de prueba");
   const opciones = await page.evaluate(() => [...document.querySelectorAll(".hoja-grupos .pr-item")].map((e) => e.textContent));
-  check("al crear una tarea solo se ofrecen enunciados de tarea", opciones.length === 20 && opciones.some((o) => o.includes("Recibo de cafetería")) && !opciones.some((o) => o.includes("Ficha de estudiante")), `${opciones.length} opciones`);
+  check("al crear una tarea solo se ofrecen enunciados de tarea", opciones.length === 38 && opciones.some((o) => o.includes("Recibo de cafetería")) && !opciones.some((o) => o.includes("Ficha de estudiante")), `${opciones.length} opciones`);
   await page.locator(".hoja-grupos summary").first().click();
   await page.click(".hoja-grupos label:has-text('Recibo de cafetería')");
   await page.waitForTimeout(250);

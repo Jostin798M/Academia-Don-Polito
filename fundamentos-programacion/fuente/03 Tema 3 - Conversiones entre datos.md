@@ -68,6 +68,8 @@ print(float("3.5") * 2)
 - **`int(" 42 ")`:** Resultado real: `42` · Por qué: Los espacios de los extremos se ignoran
 - **`str(3.0)`:** Resultado real: `'3.0'` · Por qué: Cualquier valor se puede pasar a texto
 
+**Practica también:** Convertir antes de operar (U1-25), Recortar o redondear (U1-26), en la sección Ejercicios.
+
 ## 3.2 f-strings y formato
 
 ### Las f-strings meten valores dentro del texto
@@ -135,6 +137,8 @@ Tienes `cantidad = "3"` y `precio = "2.75"`, ambos como texto. Calcula el total 
 Total: $8.25
 8 8
 ```
+
+**Practica también:** Etiqueta de precio (U1-27), en la sección Ejercicios.
 
 ## Resumen del tema
 

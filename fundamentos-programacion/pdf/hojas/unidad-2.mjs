@@ -1,3 +1,4 @@
+import { PRACTICA } from "../nuevos/practica.mjs";
 // Hoja de ejercicios de la Unidad 2. Sin funciones propias: llegan en la Unidad 3. Sin break, continue, pass ni banderas.
 export const HOJA = {
   unidad: 2,
@@ -326,5 +327,6 @@ print(salida)`,
       casos: [{}],
       revisar: "Cada vuelta usa el valor ya modificado de la posición anterior: es una suma acumulada.",
     },
+    ...PRACTICA[2],
   ],
 };

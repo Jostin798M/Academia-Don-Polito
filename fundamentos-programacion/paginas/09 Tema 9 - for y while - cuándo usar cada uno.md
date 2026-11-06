@@ -198,6 +198,8 @@ Salida:
 2
 ```
 
+**Practica también:** Contar con los dos bucles (U2-26), en la sección Ejercicios.
+
 ## 9.3 Cómo elegir el bucle
 
 ### Cada escenario tiene su bucle natural
@@ -268,6 +270,8 @@ Resuelve los dos casos y explica qué bucle usaste. A: muestra los múltiplos de
 5 10 15 20 25 30
 10 5 2 1
 ```
+
+**Practica también:** Años hasta duplicar (U2-27), en la sección Ejercicios.
 
 ## Resumen del tema
 

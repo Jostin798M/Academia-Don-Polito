@@ -1,3 +1,4 @@
+import { PRACTICA } from "../nuevos/practica.mjs";
 // Hoja de ejercicios de la Unidad 4. Diccionarios de un nivel: como máximo, una lista simple como valor.
 export const HOJA = {
   unidad: 4,
@@ -243,5 +244,6 @@ print(posiciones)`,
       casos: [{ entradas: ["el perro y el gato y el loro"] }, { entradas: ["Hola hola"] }],
       revisar: "Se crea la lista la primera vez que aparece la palabra y después solo se agregan posiciones.",
     },
+    ...PRACTICA[4],
   ],
 };

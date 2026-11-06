@@ -1,3 +1,4 @@
+import { HOJAS_NUEVAS } from "../nuevos/hojas.mjs";
 // Hoja de la Unidad 2: más exigente que la práctica. Sin funciones propias ni banderas.
 export const INDICACION = "Reto de la Unidad 2. Escribe programas directos, sin funciones propias. No uses `break`, `continue` ni `pass`, ni banderas: la condición del bucle debe decir cuándo termina. Estos ejercicios no están en la plataforma.";
 export const EJERCICIOS = [
@@ -190,4 +191,5 @@ else:
     casos: [{ entradas: ["Anita lava la tina"] }, { entradas: ["programa"] }],
     revisar: "La condición del `while` detiene el recorrido en la primera diferencia, sin necesidad de `break`.",
   },
+  ...HOJAS_NUEVAS[2],
 ];

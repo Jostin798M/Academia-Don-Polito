@@ -184,6 +184,8 @@ noicamargorP
 - **`materia[20]`:** Se lee como: Una posición que no existe · Resultado real: `IndexError`
 - **`materia[5:20]`:** Se lee como: Rebanada que se pasa del final · Resultado real: `'amacion'`
 
+**Practica también:** Partes de una palabra (U1-28), Preguntar sobre un código (U1-29), en la sección Ejercicios.
+
 ## 4.4 Caracteres especiales y práctica
 
 ### Algunos caracteres se escriben con barra invertida

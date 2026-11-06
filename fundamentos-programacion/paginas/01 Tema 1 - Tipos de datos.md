@@ -65,6 +65,8 @@ Salida:
 
 Ojo: `"25"` es texto, no número. Y `3.0` es `float` aunque no tenga decimales visibles.
 
+**Practica también:** Reconocer tipos con type (U1-21), en la sección Ejercicios.
+
 ## 1.2 Números y operadores
 
 ### Con números, la división siempre devuelve float
@@ -120,6 +122,8 @@ Salida:
 - **`-3  2`:** Se calcula como: La potencia va antes que el signo · Resultado real: `-9`
 
 Ante la duda, usa paréntesis: hacen el código más claro y evitan errores.
+
+**Practica también:** Operaciones sin variables (U1-20), en la sección Ejercicios.
 
 ## 1.3 Texto y valores booleanos
 
@@ -203,6 +207,8 @@ print("3" * 2, 3 * 2)
 print(bool("False"), bool(0))
 print(type(2 + 3.0))
 ```
+
+**Practica también:** ¿Qué tipo resulta? (U1-22), en la sección Ejercicios.
 
 ## Resumen del tema
 

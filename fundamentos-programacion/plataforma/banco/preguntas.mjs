@@ -3,7 +3,7 @@
 const op = (correcta, ...resto) => [{ texto: correcta, correcta: true }, ...resto.map((texto) => ({ texto }))];
 const PROHIBIDO = ["break", "continue", "pass", "externas", "anidada", "dict_anidado"];
 
-export const BANCO = [
+const PREGUNTAS = [
   { unidad: 1, tipo: "opcion", enunciado: "¿Qué imprime este programa?", codigoDado: 'print("25" + "5")', opciones: op("255", "30", "25 5", "Da un error"), verificar: true, comentarioIncorrecto: "Son textos: `+` los une." },
   { unidad: 1, tipo: "opcion", enunciado: "¿Qué imprime este programa?", codigoDado: "print(int(7.9))", opciones: op("7", "8", "7.9", "Da un error"), verificar: true, comentarioIncorrecto: "`int()` recorta los decimales, no redondea." },
   { unidad: 1, tipo: "opcion", enunciado: "¿Qué imprime este programa?", codigoDado: 'materia = "Python"\nprint(materia[1:4])', opciones: op("yth", "Pyt", "ytho", "Pyth"), verificar: true, comentarioIncorrecto: "El final de un corte no se incluye." },
@@ -59,4 +59,22 @@ export const BANCO = [
     solucion: 'import pandas as pd\n\ndf = pd.DataFrame({"producto": ["A", "B", "C"], "precio": [10, 25, 40]})\nprint(len(df[df["precio"] > 20]))',
     casos: [{}],
   },
+  { unidad: 1, tipo: "opcion", enunciado: "¿Qué imprime este programa?", codigoDado: "a = 5\nb = 9\na, b = b, a\nprint(a, b)", opciones: op("9 5", "5 9", "9 9", "Da un error"), verificar: true },
+  { unidad: 1, tipo: "vf", enunciado: "En Python, el signo `=` compara dos valores.", correcta: false, comentarioIncorrecto: "`=` guarda un valor; `==` compara." },
+  { unidad: 1, tipo: "vf", enunciado: "`input()` devuelve texto aunque el usuario escriba un número.", correcta: true },
+  { unidad: 2, tipo: "opcion", enunciado: "¿Qué imprime este programa?", codigoDado: 'nota = 9\nif nota >= 6:\n    print("Aprobado")\nelif nota >= 9:\n    print("Excelente")\nelse:\n    print("Reprobado")', opciones: op("Aprobado", "Excelente", "Aprobado\nExcelente", "Reprobado"), verificar: true, comentarioIncorrecto: "`elif` se detiene en la primera condición verdadera." },
+  { unidad: 2, tipo: "opcion", enunciado: "¿Qué imprime este programa?", codigoDado: "edad = 20\nmatricula = False\nprint(not matricula and edad > 30)", opciones: op("False", "True", "None", "Da un error"), verificar: true },
+  { unidad: 2, tipo: "opcion", enunciado: "¿Qué imprime este programa?", codigoDado: 'x = 0\nprint(x != 0 and 10 / x > 1)', opciones: op("False", "True", "0", "Da un error"), verificar: true, comentarioIncorrecto: "Por cortocircuito, la segunda parte no se evalúa." },
+  { unidad: 2, tipo: "opcion", enunciado: "¿Qué imprime este programa?", codigoDado: 'nota = 5\nprint("Sí" if nota >= 6 else "No")', opciones: op("No", "Sí", "5", "Da un error"), verificar: true },
+  { unidad: 1, tipo: "vf", enunciado: "Una tupla se puede modificar con `append`.", correcta: false, comentarioIncorrecto: "Las tuplas son inmutables." },
+  { unidad: 2, tipo: "vf", enunciado: "Para pedir datos hasta que el usuario escriba `FIN`, lo natural es usar `while`.", correcta: true },
+  { unidad: 2, tipo: "multiple", enunciado: "¿En qué casos es natural usar `for`?", opciones: [{ texto: "Recorrer una lista completa", correcta: true }, { texto: "Repetir una acción 10 veces", correcta: true }, { texto: "Pedir una contraseña hasta que sea correcta" }, { texto: "Repetir hasta que el usuario elija salir" }] },
+  { unidad: 5, tipo: "opcion", enunciado: "¿Qué imprime este programa?", codigoDado: "import numpy as np\n\na = np.array([1, 2, 3])\nprint(a * 2)", opciones: op("[2 4 6]", "[1, 2, 3, 1, 2, 3]", "[1 2 3 1 2 3]", "Da un error"), verificar: true },
+  { unidad: 5, tipo: "opcion", enunciado: "¿Qué imprime este programa?", codigoDado: "import numpy as np\n\nm = np.array([[1, 2], [3, 4]])\nprint(m.sum(axis=0))", opciones: op("[4 6]", "[3 7]", "10", "Da un error"), verificar: true, comentarioIncorrecto: "`axis=0` resume cada columna." },
 ];
+
+// Tema de cada pregunta, en el mismo orden. La unidad se corrige aquí: las de funciones son de la Unidad 3 y las de bucles, de la 2.
+const TEMAS = [1, 3, 4, 8, 4, 8, 3, 1, 12, 12, 12, 10, 11, 11, 13, 16, 5, 12, 14, 12, 13, 14, 14, 13, 14, 16, 16, 16, 16, 2, 2, 5, 6, 6, 7, 7, 8, 9, 9, 15, 15];
+const UNIDAD_DE_TEMA = { 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 2, 7: 2, 8: 1, 9: 2, 10: 2, 11: 2, 12: 3, 13: 4, 14: 4, 15: 5, 16: 5 };
+if (TEMAS.length !== PREGUNTAS.length) throw new Error(`Hay ${PREGUNTAS.length} preguntas y ${TEMAS.length} temas`);
+export const BANCO = PREGUNTAS.map((q, i) => ({ ...q, tema: TEMAS[i], unidad: UNIDAD_DE_TEMA[TEMAS[i]] }));

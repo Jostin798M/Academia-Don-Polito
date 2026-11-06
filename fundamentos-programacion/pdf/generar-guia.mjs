@@ -1,10 +1,10 @@
-// Genera la guía de una unidad para estudiantes, en PDF, con los temas de esa unidad en `paginas/` (código con su salida real).
-// Uso: node pdf/generar-guia.mjs 1      (antes: python construir.py si cambió la fuente)
+// Genera la guía de un tema para estudiantes, en PDF, a partir de `paginas/` (código con su salida real).
+// Uso: node pdf/generar-guia.mjs 8      (antes: python construir.py si cambió la fuente)
 import { mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { UNIDADES } from "./ajustes.mjs";
+import { CAMBIOS, COLORES, SIN_GUIA } from "./ajustes.mjs";
 import { MARCA, MATERIA, css, esc, enLinea, frase, imprimir } from "./comun.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
@@ -14,26 +14,19 @@ const hljs = require("highlight.js");
 
 
 const n = Number(process.argv[2]);
-const ajustes = UNIDADES[n];
-if (!ajustes) throw new Error(`Sin ajustes para la unidad ${process.argv[2]}. Unidades: ${Object.keys(UNIDADES)}`);
 const temario = JSON.parse(readFileSync(join(RAIZ, "fuente", "temario.json"), "utf8"));
-const unidad = temario.unidades[n];
-const temasGuia = temario.temas.filter((t) => t.unidad === n && !ajustes.sinTemas?.includes(t.n));
+const tema = temario.temas.find((t) => t.n === n);
+if (!tema || SIN_GUIA.includes(n)) throw new Error(`El tema ${process.argv[2]} no tiene guía`);
 const paginas = readdirSync(join(RAIZ, "paginas"));
-const objetivos = [];
-// 1. Unir los temas de la unidad. De cada página se conserva el título, el objetivo y el contenido.
-let md = temasGuia
-  .map((t) => {
-    const texto = readFileSync(join(RAIZ, "paginas", paginas.find((f) => f.startsWith(`${String(t.n).padStart(2, "0")} Tema `))), "utf8");
-    objetivos.push(/\*\*Objetivo del tema:\*\* (.+)/.exec(texto)[1]);
-    return texto.replace(/\*\*Dónde está:\*\*[\s\S]*?(?=\n## )/, "\n").replace(/\*\*Próximo tema:\*\*.*\n?/, "");
-  })
-  .join("\n");
-const unaVez = (viejo) => {
-  const veces = md.split(viejo).length - 1;
-  if (veces !== 1) throw new Error(`Se esperaba una vez (${veces}): ${viejo}`);
-};
-for (const [a, b] of ajustes.cambiar) { unaVez(a); md = md.replace(a, () => b); }
+// 1. La página del tema, sin los datos para organizar la clase.
+const original = readFileSync(join(RAIZ, "paginas", paginas.find((f) => f.startsWith(`${String(n).padStart(2, "0")} Tema `))), "utf8");
+const objetivoTema = /\*\*Objetivo del tema:\*\* (.+)/.exec(original)[1];
+const logrosTema = /\*\*Al terminar, puedes:\*\*\n\n((?:- .+\n)+)/.exec(original)[1].trim().split("\n").map((l) => l.slice(2));
+let md = original.replace(/^# .*\n/, "").replace(/\*\*Objetivo del tema:\*\*[\s\S]*?(?=\n## )/, "\n").replace(/\*\*Próximo tema:\*\*.*\n?/, "");
+for (const [a, b] of CAMBIOS[n] ?? []) {
+  if (!a.test(md)) throw new Error(`No se encontró en la fuente: ${a}`);
+  md = md.replace(a, b);
+}
 
 // 2. Pasar el Markdown a bloques.
 const bloques = [];
@@ -67,10 +60,10 @@ for (let i = 0; i < lineas.length; i++) {
   bloques.push({ t: "p", texto: l });
 }
 
-const titulo = unidad.titulo;
-const objetivo = ajustes.objetivo ?? unidad.objetivo;
-const logros = objetivos;
-const temas = temasGuia.map((t) => ({ texto: `Tema ${t.n}. ${t.titulo}` }));
+const titulo = tema.titulo;
+const objetivo = objetivoTema;
+const logros = logrosTema;
+const temas = tema.apartados.map((a) => ({ texto: `${a.id} ${a.titulo}` }));
 
 // 3. Generar el cuerpo: las respuestas y la solución del reto se guardan para el final.
 const codigo = (b) => {
@@ -142,11 +135,11 @@ for (let i = 0; i < bloques.length; i++) {
 }
 
 // 4. Documento.
-const [c1, c2] = ajustes.colores;
-const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Guía de la Unidad ${n}: ${esc(titulo)}</title><meta name="author" content="${MARCA}"><style>${css(c1, c2)}.tabla{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:.92em}.tabla th,.tabla td{border:1px solid #d7dde8;padding:5px 8px;text-align:left;vertical-align:top}.tabla th{background:#f1f5fb}</style></head><body>
+const [c1, c2] = COLORES[tema.unidad];
+const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Guía del Tema ${n}: ${esc(titulo)}</title><meta name="author" content="${MARCA}"><style>${css(c1, c2)}.tabla{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:.92em}.tabla th,.tabla td{border:1px solid #d7dde8;padding:5px 8px;text-align:left;vertical-align:top}.tabla th{background:#f1f5fb}</style></head><body>
 <header class="portada">
   <div class="marca">${MARCA}</div>
-  <div class="materia">${MATERIA} · Guía de la Unidad ${n}</div>
+  <div class="materia">${MATERIA} · Guía del Tema ${n} · Unidad ${tema.unidad}</div>
   <h1>${esc(titulo)}</h1>
 </header>
 <section class="resumen">
@@ -155,7 +148,7 @@ const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>
     <h2>Al terminar esta guía podrás</h2><ul>${logros.map((l) => `<li>${enLinea(l)}</li>`).join("")}</ul>
   </div>
   <div>
-    <h2>Temas</h2><ol style="list-style:none;padding:0">${temas.map((t) => `<li>${enLinea(t.texto)}</li>`).join("")}</ol>
+    <h2>Apartados</h2><ol style="list-style:none;padding:0">${temas.map((t) => `<li>${enLinea(t.texto)}</li>`).join("")}</ol>
   </div>
 </section>
 ${cuerpo.join("\n")}
@@ -170,6 +163,6 @@ if (prohibido) throw new Error(`Texto no apto para la guía: «${prohibido[0]}»
 // 5. Imprimir.
 const SALIDA = join(RAIZ, "pdfs");
 mkdirSync(SALIDA, { recursive: true });
-const destinoPdf = join(SALIDA, `Guía Unidad ${n} - ${titulo}.pdf`);
-await imprimir(html, destinoPdf, `Unidad ${n}`);
+const destinoPdf = join(SALIDA, `Guía Tema ${String(n).padStart(2, "0")} (Unidad ${tema.unidad}) - ${titulo.replace(":", " -")}.pdf`);
+await imprimir(html, destinoPdf, `Tema ${n}`);
 console.log(destinoPdf);

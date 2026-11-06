@@ -366,15 +366,15 @@ function copiarPregunta(p: Pregunta): Pregunta {
 
 function Banco({ banco, agregar, cerrar }: { banco: Pregunta[]; agregar: (p: Pregunta[]) => void; cerrar: () => void }) {
   const [elegidas, setElegidas] = useState<string[]>([]);
-  const unidades = [...new Set(banco.map((p) => p.unidad ?? 0))].sort();
+  const temas = [...new Set(banco.map((p) => p.tema ?? 0))].sort((a, b) => a - b);
   return (
     <div className="ex-banco">
       <h3>Banco de preguntas (borrador)</h3>
-      {unidades.map((u) => (
-        <details key={u} open>
-          <summary>Unidad {u}</summary>
+      {temas.map((t) => (
+        <details key={t} open>
+          <summary>Tema {t}</summary>
           {banco
-            .filter((p) => p.unidad === u)
+            .filter((p) => (p.tema ?? 0) === t)
             .map((p) => (
               <label key={p.id} className="pr-item">
                 <input type="checkbox" checked={elegidas.includes(p.id)} onChange={(e) => setElegidas((x) => (e.target.checked ? [...x, p.id] : x.filter((y) => y !== p.id)))} />

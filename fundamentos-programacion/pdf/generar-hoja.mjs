@@ -1,8 +1,8 @@
-// Genera la hoja de ejercicios de una unidad: una versión para estudiantes y otra con soluciones.
+// Genera la hoja de ejercicios de un tema: una versión para estudiantes y otra con soluciones.
 // Cada solución se ejecuta de verdad; si falla, usa algo prohibido en la unidad o no da lo esperado, no se genera nada.
-// Uso: node pdf/generar-hoja.mjs 1      (con PYTHON=ruta si hace falta otro intérprete)
+// Uso: node pdf/generar-hoja.mjs 8      (con PYTHON=ruta si hace falta otro intérprete)
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -12,11 +12,22 @@ import { MARCA, MATERIA, css, esc, enLinea, imprimir } from "./comun.mjs";
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const RAIZ = join(AQUI, "..");
 const hljs = createRequire(join(RAIZ, "..", "bloques", "package.json"))("highlight.js");
-const n = Number(process.argv[2]);
-// Las hojas en PDF tienen ejercicios propios, más exigentes que los de la plataforma.
+const numeroTema = Number(process.argv[2]);
+const TEMA = JSON.parse(readFileSync(join(RAIZ, "fuente", "temario.json"), "utf8")).temas.find((t) => t.n === numeroTema);
+if (!TEMA) throw new Error(`No existe el tema ${process.argv[2]}`);
+const n = TEMA.unidad;
+// Las hojas en PDF tienen ejercicios propios, más exigentes que los de la plataforma. Cada uno va al último tema que necesita.
 const { HOJA: BASE } = await import(`./hojas/unidad-${n}.mjs`);
-const { EJERCICIOS, INDICACION } = await import(`./hojas-pdf/unidad-${n}.mjs`);
-const HOJA = { ...BASE, ejercicios: EJERCICIOS, indicacion: INDICACION ?? BASE.indicacion };
+const { EJERCICIOS } = await import(`./hojas-pdf/unidad-${n}.mjs`);
+const temaDe = (e) => Math.max(...[...e.tema.matchAll(/(\d+)\.\d+/g)].map((m) => Number(m[1])));
+const ejerciciosDelTema = EJERCICIOS.filter((e) => temaDe(e) === numeroTema);
+if (!ejerciciosDelTema.length) throw new Error(`El Tema ${numeroTema} no tiene ejercicios para su hoja`);
+// La referencia solo trae lo que ya se vio: en la Unidad 1, las cadenas llegan en el Tema 4 y las listas en el 8.
+const referenciaDelTema = BASE.referencia.filter(([t]) => n !== 1 || (t === "Cadenas" ? numeroTema >= 4 : t === "Listas" || t === "random" ? numeroTema >= 8 : t === "f-strings" ? numeroTema >= 3 : true));
+// En la Unidad 2, los Temas 6 y 7 van antes de las listas y los bucles.
+const antesDeBucles = n === 2 && numeroTema <= 7;
+const referenciaVisible = antesDeBucles ? referenciaDelTema.filter(([t]) => t !== "Listas").map(([t, l]) => [t, l.filter((x) => !/\b(for|while)\b|range|enumerate|x in l/.test(x))]).filter(([, l]) => l.length) : referenciaDelTema;
+const HOJA = { ...BASE, titulo: TEMA.titulo, referencia: referenciaVisible, ejercicios: ejerciciosDelTema, indicacion: `Reto del Tema ${numeroTema}. Usa solo lo visto hasta este tema. Estos ejercicios no están en la plataforma.` };
 
 const ejecutar = (codigo, entradas, prohibir, archivos = {}) => {
   const cwd = mkdtempSync(join(tmpdir(), "hoja-"));
@@ -81,7 +92,7 @@ function documento(docente) {
     }).join("");
   }).join("");
   const referencia = HOJA.referencia.map(([t, l]) => `<div><strong>${esc(t)}</strong>${l.map((x) => `<code>${esc(x)}</code>`).join("")}</div>`).join("");
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Hoja de ejercicios de la Unidad ${n}${docente ? " (soluciones)" : ""}</title><style>${css(c1, c2)}
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Hoja de ejercicios del Tema ${numeroTema}${docente ? " (soluciones)" : ""}</title><style>${css(c1, c2)}
 .aviso-docente { margin: 12px 0 0; padding: 8px 13px; border-radius: 7px; background: #fdecea; color: #8f1d14; font-weight: 600; }
 .indicaciones { margin: 14px 0 6px; }
 .referencia { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 22px; margin: 8px 0 4px; padding: 11px 14px; background: #f3f5f9; border-radius: 7px; break-inside: avoid; }
@@ -98,7 +109,7 @@ article small { font-weight: 400; color: #5a6678; margin-left: 5px; font-size: 8
 </style></head><body>
 <header class="portada">
   <div class="marca">${MARCA}</div>
-  <div class="materia">${MATERIA} · Hoja de ejercicios de la Unidad ${n}${docente ? " · Soluciones" : ""}</div>
+  <div class="materia">${MATERIA} · Hoja de ejercicios del Tema ${numeroTema}${docente ? " · Soluciones" : ""}</div>
   <h1>${esc(HOJA.titulo)}</h1>
 </header>
 ${docente ? `<div class="aviso-docente">Versión para el profesor. No repartir a los estudiantes.</div>` : ""}
@@ -126,7 +137,7 @@ for (const e of HOJA.ejercicios) {
 const carpeta = join(RAIZ, "pdfs");
 const carpetaDocente = join(carpeta, "Solo profesor");
 mkdirSync(carpetaDocente, { recursive: true });
-const nombre = `Hoja de ejercicios Unidad ${n} - ${HOJA.titulo}`;
-await imprimir(est, join(carpeta, `${nombre}.pdf`), `Hoja de la Unidad ${n}`);
-await imprimir(doc, join(carpetaDocente, `${nombre} - Soluciones.pdf`), `Soluciones de la Unidad ${n}`);
+const nombre = `Hoja de ejercicios Tema ${String(numeroTema).padStart(2, "0")} (Unidad ${n}) - ${HOJA.titulo.replace(":", " -")}`;
+await imprimir(est, join(carpeta, `${nombre}.pdf`), `Hoja del Tema ${numeroTema}`);
+await imprimir(doc, join(carpetaDocente, `${nombre} - Soluciones.pdf`), `Soluciones del Tema ${numeroTema}`);
 console.log(`${HOJA.ejercicios.length} ejercicios comprobados.`);

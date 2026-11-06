@@ -1,7 +1,7 @@
 // Publica la materia para la plataforma: ejercicios sin soluciones y PDF para estudiantes.
 // Las salidas esperadas se calculan con el mismo Python del navegador, para que coincidan al comprobar.
 // Uso: node plataforma/generar.mjs
-import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -81,7 +81,7 @@ const banco = [];
 const limpiar = (t) => t.trimEnd();
 for (const [i, q] of BANCO.entries()) {
   const id = `banco-${i + 1}`;
-  const p = { id, tipo: q.tipo, enunciado: q.enunciado, unidad: q.unidad, codigoDado: q.codigoDado, comentarioCorrecto: q.comentarioCorrecto, comentarioIncorrecto: q.comentarioIncorrecto };
+  const p = { id, tipo: q.tipo, enunciado: q.enunciado, unidad: q.unidad, tema: q.tema, codigoDado: q.codigoDado, comentarioCorrecto: q.comentarioCorrecto, comentarioIncorrecto: q.comentarioIncorrecto };
   if (q.opciones) p.opciones = q.opciones.map((o, j) => ({ id: `${id}-${j}`, texto: o.texto, correcta: !!o.correcta }));
   if (q.tipo === "vf") p.opciones = [{ id: `${id}-v`, texto: "Verdadero", correcta: q.correcta }, { id: `${id}-f`, texto: "Falso", correcta: !q.correcta }];
   if (q.aceptadas) p.aceptadas = q.aceptadas;
@@ -111,6 +111,7 @@ if (problemas.length) throw new Error("No se publicó nada:\n- " + problemas.joi
 
 // PDF para estudiantes. La carpeta «Solo profesor» nunca se publica.
 const publico = join(AQUI, "publico");
+rmSync(join(publico, "pdfs"), { recursive: true, force: true }); // Un PDF retirado no debe seguir publicado.
 mkdirSync(join(publico, "pdfs"), { recursive: true });
 const pdfs = [];
 for (const archivo of readdirSync(join(RAIZ, "pdfs")).filter((f) => f.endsWith(".pdf")).sort()) {

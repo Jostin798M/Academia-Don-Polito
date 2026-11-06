@@ -233,6 +233,8 @@ Crea un diccionario `producto` con `nombre: "cuaderno"`, `precio: 1.25` y `stock
 sin color
 ```
 
+**Practica también:** Agenda desde el teclado (U4-17), en la sección Ejercicios.
+
 ## Resumen del tema
 
 - Lista o diccionario

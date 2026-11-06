@@ -1,3 +1,4 @@
+import { PRACTICA } from "../nuevos/practica.mjs";
 // Hoja de ejercicios de la Unidad 3. Las funciones ya pueden usar condicionales y bucles de la Unidad 2.
 export const HOJA = {
   unidad: 3,
@@ -257,5 +258,6 @@ print(rotar([1, 2, 3, 4, 5], 7))`,
       casos: [{}],
       revisar: "`%` mantiene el índice dentro de la lista. La función no modifica la lista original.",
     },
+    ...PRACTICA[3],
   ],
 };

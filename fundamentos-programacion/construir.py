@@ -76,7 +76,12 @@ shutil.rmtree(SALIDA, ignore_errors=True)
 SALIDA.mkdir()
 TEMARIO = json.loads((FUENTE / "temario.json").read_text(encoding="utf8"))
 PUBLICO = RAIZ / "plataforma/publico/ejercicios.json"
-BANCO_PUBLICO = {e["id"]: e for u in json.loads(PUBLICO.read_text(encoding="utf8"))["unidades"] for e in u["ejercicios"]} if PUBLICO.exists() else {}
+_PUB = json.loads(PUBLICO.read_text(encoding="utf8")) if PUBLICO.exists() else {"unidades": [], "bancoTareas": []}
+BANCO_PUBLICO = {e["id"]: e for u in _PUB["unidades"] for e in u["ejercicios"]}
+TAREAS_POR_TEMA = {}
+for _u in _PUB["bancoTareas"]:
+    for _e in _u["ejercicios"]:
+        TAREAS_POR_TEMA.setdefault(max(int(x) for x in re.findall(r"(\d+)\.\d+", _e["tema"])), []).append(_e)
 PARCIAL = {"p1": "Primer parcial", "p2": "Segundo parcial"}
 
 
@@ -99,6 +104,8 @@ PROGRAMA = []
 for t in TEMARIO["temas"]:
     PROGRAMA += [f"### Tema {t['n']}. {t['titulo']}", f"**{parcial(t)} · Unidad {t['unidad']} · {t['horas']} h.** Objetivo: {objetivo_de(t)}"]
     PROGRAMA.append("\n".join(f"- **{a['id']} {a['titulo']}:** {', '.join(a['aprendes'])}." + (f" Ejercicios: {', '.join(e.upper() for e in a['ejercicios'])}." if a["ejercicios"] else "") for a in t["apartados"]))
+    if t["n"] in TAREAS_POR_TEMA:
+        PROGRAMA.append("**Tarea:** " + ", ".join(e["titulo"] for e in TAREAS_POR_TEMA[t["n"]]) + ".")
 PROGRAMA = "\n\n".join(PROGRAMA)
 
 total = 0

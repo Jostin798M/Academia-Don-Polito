@@ -1,3 +1,4 @@
+import { TAREAS_NUEVAS } from "../nuevos/tareas.mjs";
 // Tareas de la Unidad 3. Funciones que ya pueden usar condicionales y bucles.
 export const TAREAS = [
   {
@@ -66,4 +67,5 @@ def filtrar_capicuas(palabras):
 print(filtrar_capicuas(["oso", "sol", "Reconocer", "mar"]))`,
     revisar: "`return limpia == limpia[::-1]` basta: la comparación ya es un booleano.",
   },
+  ...TAREAS_NUEVAS[3],
 ];

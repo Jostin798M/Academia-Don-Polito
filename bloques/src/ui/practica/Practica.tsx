@@ -1,4 +1,4 @@
-// Sección Práctica: lista de ejercicios por unidad, editor, comprobación automática y descargas.
+// Sección Práctica: lista de ejercicios por tema, editor, comprobación automática y descargas.
 import { EsqueletoPractica } from "../plataforma/Paginas";
 import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ejecutarPython, leerEntradas, prepararPython, TEXTO_ESTADO, usaInput } from "../../python/client";
@@ -8,7 +8,7 @@ import { avisosDeReglas, revisarEjercicio, type Revision } from "../plataforma/e
 import { estadoTarea, paraleloDe, unidadVisible } from "../plataforma/modelo";
 import { EntregarEjercicio } from "../plataforma/MisTareas";
 import { navegarCurso, navegarPractica, routeAtom, useAtom } from "../state";
-import { actualizarProgreso, materiaAtom, progresoAtom, type Ejercicio, type Unidad } from "./modelo";
+import { actualizarProgreso, materiaAtom, pdfsPorTema, progresoAtom, temaDeEjercicio, type Ejercicio, type Unidad } from "./modelo";
 import { recortar, SalidaPython } from "./PythonCell";
 
 const NIVELES = ["Fácil", "Intermedio", "Avanzado"] as const;
@@ -49,7 +49,7 @@ export function Practica() {
 
 function Lista() {
   const materia = useAtom(materiaAtom)!;
-  const grupos = useMemo(() => [...new Set(materia.pdfs.map((p) => p.grupo))], [materia]);
+  const grupos = useMemo(() => pdfsPorTema(materia.pdfs), [materia]);
   return (
     <div className="pr-pagina">
       <h1>Todos los ejercicios</h1>
@@ -58,16 +58,14 @@ function Lista() {
       <section className="pr-unidad" id="descargas">
         <h2>Descargas</h2>
         {grupos.map((g) => (
-          <div key={g} className="pr-nivel">
-            <h3>{g}</h3>
+          <div key={g.tema} className="pr-nivel">
+            <h3>{g.titulo}</h3>
             <div className="pr-lista">
-              {materia.pdfs
-                .filter((p) => p.grupo === g)
-                .map((p) => (
-                  <a key={p.archivo} className="pr-item" href={`/materia/pdfs/${encodeURIComponent(p.archivo)}`} target="_blank" rel="noreferrer">
-                    {p.titulo}
-                  </a>
-                ))}
+              {g.pdfs.map((p) => (
+                <a key={p.archivo} className="pr-item" href={`/materia/pdfs/${encodeURIComponent(p.archivo)}`} target="_blank" rel="noreferrer">
+                  {p.nombre}
+                </a>
+              ))}
             </div>
           </div>
         ))}
@@ -78,41 +76,52 @@ function Lista() {
 
 export function ListaUnidades({ unidades }: { unidades: Unidad[] }) {
   const progreso = useAtom(progresoAtom);
+  const materia = useAtom(materiaAtom);
+  // Cada estudiante recibe solo sus ejercicios, y la ruta conserva los nombres de los temas.
+  const nombres = new Map((materia?.ruta?.unidades ?? []).map((t) => [t.tema, t.titulo]));
+  const temas = new Map<number, Ejercicio[]>();
+  for (const e of unidades.flatMap((u) => u.ejercicios)) {
+    const t = temaDeEjercicio(e);
+    temas.set(t, [...(temas.get(t) ?? []), e]);
+  }
   return (
     <>
-      {unidades.map((u) => {
-        const hechos = u.ejercicios.filter((e) => progreso[e.id]?.estado === "resuelto").length;
-        return (
-          <section key={u.unidad} className="pr-unidad">
-            <div className="pr-unidad-cab">
-              <h2>
-                Unidad {u.unidad} · {u.titulo}
-              </h2>
-              <span className="muted">
-                {hechos} de {u.ejercicios.length}
-              </span>
-            </div>
-            <div className="pr-barra" role="progressbar" aria-valuemin={0} aria-valuemax={u.ejercicios.length} aria-valuenow={hechos}>
-              <span style={{ width: `${(hechos / u.ejercicios.length) * 100}%` }} />
-            </div>
-            {NIVELES.map((nivel) => (
-              <div key={nivel} className="pr-nivel">
-                <h3 data-nivel={nivel}>{nivel}</h3>
-                <div className="pr-lista">
-                  {u.ejercicios
-                    .filter((e) => e.nivel === nivel)
-                    .map((e) => (
-                      <button key={e.id} className="pr-item" onClick={() => navegarPractica(e.id)}>
-                        <span className={`pr-marca ${progreso[e.id]?.estado ?? ""}`} aria-label={progreso[e.id]?.estado ?? "pendiente"} />
-                        {e.titulo}
-                      </button>
-                    ))}
-                </div>
+      {[...temas.entries()]
+        .sort(([a], [b]) => a - b)
+        .map(([tema, ejercicios]) => {
+          const hechos = ejercicios.filter((e) => progreso[e.id]?.estado === "resuelto").length;
+          return (
+            <section key={tema} className="pr-unidad">
+              <div className="pr-unidad-cab">
+                <h2>
+                  Tema {tema}
+                  {nombres.get(tema) ? ` · ${nombres.get(tema)}` : ""}
+                </h2>
+                <span className="muted">
+                  {hechos} de {ejercicios.length}
+                </span>
               </div>
-            ))}
-          </section>
-        );
-      })}
+              <div className="pr-barra" role="progressbar" aria-valuemin={0} aria-valuemax={ejercicios.length} aria-valuenow={hechos}>
+                <span style={{ width: `${(hechos / ejercicios.length) * 100}%` }} />
+              </div>
+              {NIVELES.filter((nivel) => ejercicios.some((e) => e.nivel === nivel)).map((nivel) => (
+                <div key={nivel} className="pr-nivel">
+                  <h3 data-nivel={nivel}>{nivel}</h3>
+                  <div className="pr-lista">
+                    {ejercicios
+                      .filter((e) => e.nivel === nivel)
+                      .map((e) => (
+                        <button key={e.id} className="pr-item" onClick={() => navegarPractica(e.id)}>
+                          <span className={`pr-marca ${progreso[e.id]?.estado ?? ""}`} aria-label={progreso[e.id]?.estado ?? "pendiente"} />
+                          {e.titulo}
+                        </button>
+                      ))}
+                  </div>
+                </div>
+              ))}
+            </section>
+          );
+        })}
     </>
   );
 }
@@ -197,8 +206,7 @@ function VistaEjercicio({ unidad, ejercicio: e, volverATareas }: { unidad: Unida
           </button>
         )}
         <p className="pr-ruta muted">
-          Unidad {unidad.unidad} · {e.nivel}
-          {/^\d/.test(e.tema) ? ` · Tema ${e.tema}` : ""}
+          {/^\d/.test(e.tema) ? `Tema ${e.tema}` : `Unidad ${unidad.unidad}`} · {e.nivel}
         </p>
         <h1>
           {e.titulo} {progreso?.estado === "resuelto" && <span className="pr-resuelto">Resuelto</span>}

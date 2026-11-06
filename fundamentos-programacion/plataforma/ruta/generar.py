@@ -7,7 +7,7 @@ RAIZ = Path(__file__).resolve().parents[2]
 temario = json.loads((RAIZ / "fuente/temario.json").read_text(encoding="utf8"))
 # Dónde se enseña cada concepto, según las diapositivas.
 ENSENA = {
-    "type": "1.1", "round": "1.2", "len": "1.3", "conversion": "3.1", "fstring": "3.2", "format": "3.2", "metodos": "4.2", "count": "4.2", "isdigit": "4.2", "capitalize": "4.2",
+    "type": "1.1", "round": "1.2", "bool": "1.3", "len": "1.3", "conversion": "3.1", "fstring": "3.2", "format": "3.2", "metodos": "4.2", "count": "4.2", "isdigit": "4.2", "capitalize": "4.2",
     "indice": "4.3", "rebanada": "4.3", "input": "5.1", "split": "5.2", "comparacion": "6.1", "logicos": "6.1", "if": "6.2", "in": "6.1", "lista": "5.2", "sum-max-min": "8.1", "join": "8.2", "tupla": "8.3",
     "import": "8.4", "for": "9.1", "while": "9.1", "range": "9.1", "enumerate": "10.3", "comprension": "10.8", "def": "12.1", "dict": "13.1", "zip": "13.4", "archivos": "16.5", "conjunto": "1.1", "abs": "1.2",
 }
@@ -15,7 +15,7 @@ METODOS = {"append": "lista", "extend": "lista", "insert": "lista", "pop": "list
            "upper": "metodos", "lower": "metodos", "strip": "metodos", "replace": "metodos", "title": "metodos", "count": "count", "isdigit": "isdigit", "capitalize": "capitalize", "format": "format",
            "keys": "dict", "values": "dict", "items": "dict", "get": "dict", "update": "dict", "setdefault": "dict"}
 FUNCIONES = {"len": "len", "range": "range", "sum": "sum-max-min", "max": "sum-max-min", "min": "sum-max-min", "sorted": "lista", "list": "lista", "dict": "dict", "set": "conjunto", "tuple": "tupla",
-             "enumerate": "enumerate", "zip": "zip", "map": "map-filter", "filter": "map-filter", "open": "archivos", "input": "input", "int": "conversion", "float": "conversion", "str": "conversion", "bool": "conversion",
+             "enumerate": "enumerate", "zip": "zip", "map": "map-filter", "filter": "map-filter", "open": "archivos", "input": "input", "int": "conversion", "float": "conversion", "str": "conversion", "bool": "bool",
              "round": "round", "abs": "abs", "type": "type", "isinstance": "type"}
 
 

@@ -1,3 +1,4 @@
+import { TAREAS_NUEVAS } from "../nuevos/tareas.mjs";
 // Tareas de la Unidad 1. Son distintas de los ejercicios de práctica y usan solo lo visto hasta aquí.
 export const TAREAS = [
   {
@@ -44,4 +45,5 @@ print(f"{provincia}: siguiente {numero}")`,
     casos: [{ entradas: ["gye-1234"] }, { entradas: ["uio-0099"] }],
     revisar: "`int` quita los ceros de la izquierda: `0099` más uno da `100`.",
   },
+  ...TAREAS_NUEVAS[1],
 ];

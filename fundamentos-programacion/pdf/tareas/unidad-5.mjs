@@ -1,3 +1,4 @@
+import { TAREAS_NUEVAS } from "../nuevos/tareas.mjs";
 // Tareas de la Unidad 5. Pandas con un inventario distinto al de la práctica.
 const INVENTARIO = `producto,categoria,precio,stock
 Cuaderno,Papeleria,2.5,40
@@ -50,4 +51,5 @@ df[filtro][["producto", "stock"]].to_csv("pedido.csv", index=False)
 print(f"Filas: {len(pd.read_csv('pedido.csv'))}")`,
     revisar: "Cada condición entre paréntesis, y `|` en lugar de `or`.",
   },
+  ...TAREAS_NUEVAS[5],
 ];

@@ -166,6 +166,8 @@ else:
 
 Con `texto = "abc"`, `lista = []` y `divisor = 0`. Pon primero la condición que protege a la segunda.
 
+**Practica también:** Dividir con cuidado (U2-24), en la sección Ejercicios.
+
 ## 7.3 if anidados
 
 ### Un if dentro de otro a veces se puede aplanar con and
@@ -346,6 +348,8 @@ Segundo número: 0
 Operación: /
 No se puede dividir entre cero
 ```
+
+**Practica también:** Nombre del día con match (U2-25), en la sección Ejercicios.
 
 ## Resumen del tema
 

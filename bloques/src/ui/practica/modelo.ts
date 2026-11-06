@@ -144,3 +144,22 @@ export const MENSAJE_REGLA: Record<string, string> = {
   numpy: "Este ejercicio se resuelve sin NumPy.",
   externas: "Regla del curso: una función no usa variables externas; todo llega por parámetro.",
 };
+
+/** Número de tema de un ejercicio: el último que necesita, según su campo `tema` («8.2» o «4.2 y 8.1»). */
+export function temaDeEjercicio(e: { tema: string }): number {
+  return Math.max(0, ...[...e.tema.matchAll(/(\d+)\.\d+/g)].map((m) => Number(m[1])));
+}
+
+const NOMBRE_RECURSO: Record<string, string> = { Diapositivas: "Diapositivas", Guías: "Guía", "Hojas de ejercicios": "Hoja de ejercicios" };
+
+/** Agrupa los PDF por tema, en orden de clase. Cada uno lleva el nombre de su tipo, porque el tema ya está en el título del grupo. */
+export function pdfsPorTema(pdfs: PdfPublicado[]): { tema: number; titulo: string; pdfs: (PdfPublicado & { nombre: string })[] }[] {
+  const grupos = new Map<number, { tema: number; titulo: string; pdfs: (PdfPublicado & { nombre: string })[] }>();
+  for (const p of pdfs) {
+    const m = /Tema (\d+) \(Unidad \d+\) - (.+)$/.exec(p.titulo);
+    const tema = m ? Number(m[1]) : 0;
+    if (!grupos.has(tema)) grupos.set(tema, { tema, titulo: m ? `Tema ${tema} · ${m[2].replace(" - ", ": ")}` : "Otros", pdfs: [] });
+    grupos.get(tema)!.pdfs.push({ ...p, nombre: m ? (NOMBRE_RECURSO[p.grupo] ?? p.grupo) : p.titulo });
+  }
+  return [...grupos.values()].sort((a, b) => (a.tema || 99) - (b.tema || 99));
+}

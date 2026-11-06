@@ -1,3 +1,4 @@
+import { HOJAS_NUEVAS } from "../nuevos/hojas.mjs";
 // Hoja de la Unidad 4: diccionarios de un nivel en problemas de varios pasos.
 export const INDICACION = "Reto de la Unidad 4. Usa diccionarios de un solo nivel; como máximo, una lista simple como valor. No uses `break`, `continue` ni `pass`. Estos ejercicios no están en la plataforma.";
 export const EJERCICIOS = [
@@ -175,4 +176,5 @@ print(ganadas)`,
     casos: [{}],
     revisar: "El índice recorre las rondas. Con `>` el primer jugador conserva la ronda cuando hay empate.",
   },
+  ...HOJAS_NUEVAS[4],
 ];

@@ -146,6 +146,8 @@ Salida:
 8 5
 ```
 
+**Practica también:** Actualizar un saldo (U1-23), Intercambiar en una línea (U1-24), en la sección Ejercicios.
+
 ## 2.3 Mostrar variables y errores típicos
 
 ### print muestra varias variables y se puede ajustar

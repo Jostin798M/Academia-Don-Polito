@@ -1,3 +1,4 @@
+import { HOJAS_NUEVAS } from "../nuevos/hojas.mjs";
 // Hoja de la Unidad 5: Pandas con un conjunto de datos propio, en problemas de varios pasos.
 const EMPLEADOS = `nombre,area,ciudad,sueldo,anios,evaluacion
 Ana,Sistemas,Guayaquil,1500,5,9
@@ -89,4 +90,5 @@ else:
     casos: [{ entradas: ["Ventas"] }, { entradas: ["Legal"] }],
     revisar: "`kind=\"stable\"` conserva el orden original en los empates.",
   },
+  ...HOJAS_NUEVAS[5],
 ];

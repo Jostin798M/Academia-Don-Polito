@@ -1,3 +1,4 @@
+import { PRACTICA } from "../nuevos/practica.mjs";
 // Hoja de ejercicios de la Unidad 5: Pandas, sin NumPy.
 const VENTAS = `ciudad,categoria,ventas,clientes,ingresos
 Guayaquil,Hogar,120,80,2400
@@ -243,5 +244,6 @@ print(orden.loc[0, "ventas"])`,
       casos: [{}],
       revisar: "Ordenar cambia las posiciones, pero cada fila conserva su etiqueta: `.iloc` y `.loc` ya no coinciden.",
     },
+    ...PRACTICA[5],
   ],
 };

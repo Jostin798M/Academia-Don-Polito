@@ -1,3 +1,4 @@
+import { HOJAS_NUEVAS } from "../nuevos/hojas.mjs";
 // Hoja de la Unidad 1: más exigente que la práctica de la plataforma. Sin if, bucles ni funciones propias.
 export const INDICACION = "Reto de la Unidad 1. Resuelve sin `if`, sin bucles y sin funciones propias: combina cadenas, listas y conversiones. Estos ejercicios no están en la plataforma.";
 export const EJERCICIOS = [
@@ -123,4 +124,5 @@ print(palabras[0][-1] + palabras[-1][-1])`,
     casos: [{ entradas: ["uno dos tres cuatro cinco"] }, { entradas: ["sol mar luz rio pan"] }],
     revisar: "`pop` con un índice devuelve el elemento y recorre los que siguen. Las posiciones cambian tras cada operación.",
   },
+  ...HOJAS_NUEVAS[1],
 ];
