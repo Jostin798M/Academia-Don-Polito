@@ -75,6 +75,7 @@ function Privacidad() {
         <li>Acceso: una derivación irreversible de tu contraseña, nunca su texto, e intentos fallidos. La contraseña temporal inicial se guarda cifrada y solo el profesor puede leerla, hasta que crees la tuya.</li>
         <li>Dispositivos: un historial con el navegador y sistema de cada dispositivo que usas, la fecha del primer y último uso y el número de accesos. No guardamos tu dirección IP. El profesor puede ver este historial, cerrar sesiones y quitar dispositivos. Se borra al eliminar tu cuenta, y lo incluye la copia de tus datos.</li>
         <li>Académicos: curso, parciales habilitados, código, entregas, notas, comentarios y avance.</li>
+        <li>Comentarios: lo que envías desde la burbuja, junto con tu nombre, tu correo, la página en la que estabas y el navegador y sistema que usabas. Solo los lee el profesor y se borran al eliminar tu cuenta.</li>
         <li>Evaluaciones: respuestas, horas y registro del intento, incluido cuándo dejaste de ver la página.</li>
         <li>Apuntes que escribas: son privados y no se comparten con el profesor.</li>
       </ul>

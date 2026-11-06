@@ -8,7 +8,7 @@ import { Selector } from "../Selector";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ListaUnidades } from "../practica/Practica";
 import { materiaAtom } from "../practica/modelo";
-import { apartadoDestinoAtom, isNarrow, navegacionProtegida, navegarCurso, navegarExamen, navegarPractica, navegarUsuarios, routeAtom, soloLecturaAtom, toast, useAtom } from "../state";
+import { apartadoDestinoAtom, isNarrow, navegarBuzon, navegacionProtegida, navegarCurso, navegarExamen, navegarPractica, navegarUsuarios, routeAtom, soloLecturaAtom, toast, useAtom } from "../state";
 import { conDatos, datosAtom, nuevoId, recargarDatos, sesionAtom } from "./almacen";
 import { COLORES_CURSO, copiarCurso, esColorPropio, luminancia, moduloVisible, nombreCurso, proximasFechas, subtituloCurso, urlSegura, type Anuncio, type ClaseVirtual, type ItemModulo, type Modulo, type Recurso, type TipoItem } from "./cursos";
 import { apuntesDelProfesor } from "./duenos";
@@ -77,6 +77,9 @@ export function Tablero() {
             </button>
             <button className="btn sm" onClick={() => navegarUsuarios()}>
               Usuarios
+            </button>
+            <button className="btn sm" onClick={() => navegarBuzon()}>
+              Comentarios
             </button>
             <button className="btn sm primary" onClick={() => setCreando(true)}>
               Nuevo curso

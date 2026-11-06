@@ -110,6 +110,7 @@ export interface Route {
   cursos?: boolean; // tablero de tarjetas
   cuenta?: boolean; // Mi cuenta
   usuarios?: boolean; // Cuentas de estudiantes, solo del profesor
+  buzon?: boolean; // Comentarios de los estudiantes, solo del profesor
   entrar?: boolean; // pantalla de entrada
   registro?: string; // formulario público de registro
   legal?: "terminos" | "privacidad";
@@ -129,6 +130,7 @@ function parseHash(): Route {
   if (location.hash.startsWith("#/privacidad")) return { pageId: null, legal: "privacidad" };
   if (location.hash.startsWith("#/cuenta")) return { pageId: null, cuenta: true };
   if (location.hash.startsWith("#/usuarios")) return { pageId: null, usuarios: true };
+  if (location.hash.startsWith("#/comentarios")) return { pageId: null, buzon: true };
   if (location.hash.startsWith("#/cursos") || location.hash.startsWith("#/profesor")) return { pageId: null, cursos: true };
   const curso = /^#\/curso\/([\w-]+)(?:\/([\w-]+))?(?:\/([^/]+))?/.exec(location.hash);
   if (curso) return { pageId: null, curso: curso[1], seccion: curso[2], sub: curso[3] ? decodeURIComponent(curso[3]) : undefined };
@@ -162,6 +164,13 @@ export function navegarLegal(legal: "terminos" | "privacidad") {
   if (isNarrow()) sidebarOpenAtom.set(false);
   history.pushState(null, "", `#/${legal}`);
   routeAtom.set({ pageId: null, legal });
+}
+
+export function navegarBuzon() {
+  if (isNarrow()) sidebarOpenAtom.set(false);
+  if (location.hash !== "#/comentarios") history.pushState(null, "", "#/comentarios");
+  routeAtom.set({ pageId: null, buzon: true });
+  peekAtom.set(null);
 }
 
 export function navegarUsuarios() {

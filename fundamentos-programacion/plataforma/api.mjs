@@ -72,7 +72,7 @@ class ErrorApi extends Error {
  * dentro de una transacción y guarda solo lo que cambió: varias copias de la función nunca se pisan.
  */
 export function crearApi({ archivo, llaveArchivo, llaveHex, cuentaInicial, pruebas = false, material, almacen, leerEjercicios }) {
-  const inicial = () => ({ cuentas: {}, sesiones: {}, datos: VACIO(), temporales: {}, fallos: {}, apuntes: {}, formularios: [], historial: {} });
+  const inicial = () => ({ cuentas: {}, sesiones: {}, datos: VACIO(), temporales: {}, fallos: {}, apuntes: {}, formularios: [], historial: {}, comentarios: [] });
   let estado = inicial();
   if (!almacen && !pruebas && existsSync(archivo)) estado = { ...inicial(), ...JSON.parse(readFileSync(archivo, "utf8")) };
   const fallosIp = new Map();
@@ -595,6 +595,49 @@ export function crearApi({ archivo, llaveArchivo, llaveHex, cuentaInicial, prueb
       return { ...credencial, clase: f.clase ?? null };
     },
 
+    // ---- Comentarios de los estudiantes ----
+    "POST /feedback": async (req, _res, b) => {
+      const s = exigir(req);
+      const ahora = Date.now();
+      if (estado.comentarios.filter((c) => c.correo === s.correo && ahora - new Date(c.fecha).getTime() < 3_600_000).length >= 10) throw new ErrorApi(429, "Ya enviaste varios comentarios en la última hora. Inténtalo más tarde.");
+      const mensaje = String(b.mensaje ?? "").trim().slice(0, 2000);
+      if (!mensaje) throw new ErrorApi(400, "Escribe tu comentario.");
+      const pagina = String(b.pagina ?? "");
+      estado.comentarios.unshift({
+        id: randomBytes(12).toString("hex"),
+        correo: s.correo,
+        nombre: s.cuenta.nombre,
+        tipo: ["error", "duda", "idea", "otro"].includes(b.tipo) ? b.tipo : "otro",
+        mensaje,
+        // Solo direcciones internas: el profesor abre este enlace desde su sesión.
+        pagina: /^#\/[\w\-/.?=&%]*$/.test(pagina) ? pagina.slice(0, 200) : "#/",
+        titulo: String(b.titulo ?? "").slice(0, 120),
+        dispositivo: etiquetaDispositivo(req.headers["user-agent"]),
+        fecha: new Date(ahora).toISOString(),
+        estado: "nuevo",
+      });
+      guardar();
+      return {};
+    },
+    "GET /feedback": async (req) => {
+      exigir(req, "profesor");
+      return { comentarios: estado.comentarios };
+    },
+    "POST /feedback/actualizar": async (req, _res, b) => {
+      exigir(req, "profesor");
+      const c = estado.comentarios.find((x) => x.id === b.id);
+      if (!c) throw new ErrorApi(404, "No encontrado.");
+      if (["nuevo", "leido", "resuelto"].includes(b.estado)) c.estado = b.estado;
+      guardar();
+      return {};
+    },
+    "POST /feedback/eliminar": async (req, _res, b) => {
+      exigir(req, "profesor");
+      estado.comentarios = estado.comentarios.filter((x) => x.id !== b.id);
+      guardar();
+      return {};
+    },
+
     "GET /usuarios": async (req) => {
       const s = exigir(req, "profesor");
       return { usuarios: listarUsuarios(s.clave) };
@@ -643,6 +686,7 @@ export function crearApi({ archivo, llaveArchivo, llaveHex, cuentaInicial, prueb
       delete estado.temporales[correo];
       delete estado.fallos[correo];
       delete estado.historial[correo];
+      estado.comentarios = estado.comentarios.filter((c) => c.correo !== correo);
       cerrarSesionesDe(correo);
       estado.datos.paralelos = estado.datos.paralelos.map((p) => ({ ...p, estudiantes: p.estudiantes.filter((e) => e.correo !== correo) }));
       estado.formularios = estado.formularios.map((f) => ({ ...f, registros: f.registros.filter((r) => r.correo !== correo) }));

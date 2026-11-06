@@ -21,6 +21,7 @@ import {
   navigate,
   routeAtom,
   searchOpenAtom,
+  navegarBuzon,
   settingsOpenAtom,
   sidebarOpenAtom,
   sidebarWidthAtom,
@@ -33,6 +34,7 @@ import {
 import { materiaAtom } from "./practica/modelo";
 import { datosAtom, recargarDatos, sesionAtom } from "./plataforma/almacen";
 import { salir } from "./plataforma/cuentas";
+import { IconoComentario, useAvisoComentarios } from "./plataforma/Feedback";
 import { IconoUsuarios } from "./plataforma/Usuarios";
 import { cursosDe, seccionesDe } from "./plataforma/Cursos";
 import { COLORES_CURSO, nombreCurso, subtituloCurso } from "./plataforma/cursos";
@@ -378,6 +380,7 @@ function TrashPopover({ anchor, onClose }: { anchor: Anchor; onClose: () => void
 }
 
 export function Sidebar() {
+  const comentariosNuevos = useAvisoComentarios(useAtom(sesionAtom).rol === "profesor");
   useStoreVersion();
   const open = useAtom(sidebarOpenAtom);
   const width = useAtom(sidebarWidthAtom);
@@ -447,9 +450,15 @@ export function Sidebar() {
           </button>
         )}
         {materia && sesion.rol === "profesor" && (
+          <>
           <button className={`sb-row${route.usuarios ? " active" : ""}`} onClick={() => navegarUsuarios()}>
             <IconoUsuarios /> Usuarios
           </button>
+          <button className={`sb-row${route.buzon ? " active" : ""}`} onClick={() => navegarBuzon()}>
+            <IconoComentario /> Comentarios
+            {comentariosNuevos > 0 && <span className="fb-contador" aria-label={`${comentariosNuevos} sin leer`}>{comentariosNuevos}</span>}
+          </button>
+          </>
         )}
         {!materia && (
           <button className="sb-row" onClick={newPage}>
