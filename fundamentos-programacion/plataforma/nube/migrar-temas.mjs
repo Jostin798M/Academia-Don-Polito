@@ -1,6 +1,6 @@
 // Pasa los módulos de un curso de la nube de 5 unidades a 16 temas. No toca estudiantes, tareas, entregas, exámenes ni intentos.
 // Conserva qué estaba publicado y qué PDF estaban ocultos, y los módulos y elementos propios del profesor.
-// Uso: node plataforma/nube/migrar-temas.mjs [curso]   Antes guarda un respaldo en ~/Proyectos/respaldos/.
+// Uso: node plataforma/nube/migrar-temas.mjs [curso] [--probar]   Antes guarda un respaldo en ~/Proyectos/respaldos/. Con --probar solo muestra el resultado.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,7 +9,8 @@ import { crearAlmacen } from "./almacen.mjs";
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const RAIZ = join(AQUI, "..", "..");
 const PRIVADO = join(AQUI, "..", "profesor");
-const cursoId = process.argv[2] ?? "demo-a";
+const probar = process.argv.includes("--probar");
+const cursoId = process.argv.slice(2).find((a) => !a.startsWith("--")) ?? "demo-a";
 const env = Object.fromEntries(readFileSync(join(PRIVADO, "nube.env"), "utf8").trim().split("\n").map((l) => l.split(/=(.*)/s).slice(0, 2)));
 const temario = JSON.parse(readFileSync(join(RAIZ, "fuente", "temario.json"), "utf8"));
 const pub = JSON.parse(readFileSync(join(AQUI, "..", "publico", "ejercicios.json"), "utf8"));
@@ -59,13 +60,15 @@ const almacen = crearAlmacen(env.DATABASE_URL, readFileSync(join(PRIVADO, "nube-
 let resumen;
 await almacen.transaccion({ conApuntes: false }, async (actual) => {
   const datos = actual.datos;
-  const carpeta = join(RAIZ, "..", "respaldos", `antes-de-temas-${new Date().toISOString().replace(/[:.]/g, "-")}`);
-  mkdirSync(carpeta, { recursive: true });
-  writeFileSync(join(carpeta, "datos.json"), JSON.stringify(actual.datos));
+  const carpeta = probar ? "(prueba: no se guarda nada)" : join(RAIZ, "..", "respaldos", `antes-de-temas-${new Date().toISOString().replace(/[:.]/g, "-")}`);
+  if (!probar) {
+    mkdirSync(carpeta, { recursive: true });
+    writeFileSync(join(carpeta, "datos.json"), JSON.stringify(actual.datos));
+  }
   datos.paralelos = datos.paralelos.map((p) => (p.id === cursoId ? migrar(p) : p));
   const c = datos.paralelos.find((p) => p.id === cursoId);
   resumen = { carpeta, modulos: c.modulos.map((m) => `${m.publicado ? "publicado" : "oculto   "} ${m.titulo} (${m.items.length})`), ocultos: c.pdfsOcultos.length, estudiantes: c.estudiantes.length };
-  return { datos: JSON.stringify(datos) };
+  return probar ? {} : { datos: JSON.stringify(datos) };
 });
 console.log(resumen);
 process.exit(0);
