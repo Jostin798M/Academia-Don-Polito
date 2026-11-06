@@ -59,7 +59,7 @@ try {
   await est.evaluate((c) => { location.hash = `#/curso/${c}/ejercicios`; }, curso.id);
   await est.waitForSelector(".pr-unidad");
   const textoEj = await est.locator(".vista").last().innerText();
-  check("la tarea no aparece entre los ejercicios", !textoEj.includes("Recibo de cafetería") && textoEj.includes("Ficha de estudiante"));
+  check("la tarea no aparece entre los ejercicios", !textoEj.includes("Recibo de cafetería") && textoEj.includes("Total de una compra"));
   await est.evaluate((c) => { location.hash = `#/curso/${c}/tareas`; }, curso.id);
   await est.waitForSelector(".pr-tarea");
   check("sí aparece en sus tareas", (await est.locator(".pr-tarea").innerText()).includes("Recibo de cafetería"));
