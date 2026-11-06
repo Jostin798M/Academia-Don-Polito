@@ -32,7 +32,11 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
   const claveEstudiado = (a: ApartadoRuta) => `apartado:${a.id}`;
   const estudiado = (a: ApartadoRuta) => progreso[claveEstudiado(a)]?.estado === "resuelto";
   const completo = (a: ApartadoRuta) => (a.ejercicios.length > 0 ? a.ejercicios.every(hecho) : estudiado(a));
-  const marcarEstudiado = (a: ApartadoRuta, si: boolean) => actualizarProgreso(claveEstudiado(a), { estado: si ? "resuelto" : undefined });
+  const marcarEstudiado = (a: ApartadoRuta, si: boolean) => {
+    if (si) return actualizarProgreso(claveEstudiado(a), { estado: "resuelto" });
+    // actualizarProgreso nunca revierte un «resuelto»: quitar la marca es borrar la entrada.
+    progresoAtom.set(({ [claveEstudiado(a)]: _quitado, ...resto }) => resto);
+  };
 
   // Lo siguiente es el primer apartado disponible sin completar, tenga o no ejercicios.
   let siguiente: string | null = null;

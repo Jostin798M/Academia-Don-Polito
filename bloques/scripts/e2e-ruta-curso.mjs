@@ -87,6 +87,11 @@ try {
   await est.click(".hoja-cerrar");
   await est.waitForSelector(".hoja", { state: "detached" });
   check("marcar como estudiado avanza al apartado 1.2", (await est.locator(".rt-nodo.siguiente").innerText()).includes("Números y operadores") && (await est.locator(".rt-nodo.hecho").first().innerText()).includes("Clasificación"));
+  await est.click(".rt-nodo:has-text('Clasificación y tipos básicos')");
+  await est.click(".rt-estudiado");
+  await est.click(".hoja-cerrar");
+  await est.waitForSelector(".hoja", { state: "detached" });
+  check("quitar la marca devuelve al apartado 1.1", (await est.locator(".rt-nodo.siguiente").innerText()).includes("Clasificación"));
   check("lo que no compró sale bloqueado", (await est.locator(".rt-unidad.bloqueada").count()) === 4 && (await est.locator(".rt-nodo.bloqueado").count()) > 0);
   check("lo no publicado sale oculto", (await est.locator(".rt-nodo.oculto").count()) > 0, String(await est.locator(".rt-nodo.oculto").count()));
   await est.screenshot({ path: `${OUT}/ruta-estudiante.png` });
