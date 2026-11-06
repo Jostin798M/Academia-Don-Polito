@@ -2,7 +2,7 @@
 
 **Objetivo del tema:** guardar datos con nombres claros.
 
-**Dónde está:** Unidad 1 (Variables y Tipos de Datos) · Primer parcial · 2 h de clase.
+**Dónde está:** Primer parcial · 2 h de clase.
 
 **Al terminar, puedes:**
 
@@ -77,7 +77,7 @@ NameError: name 'promedio' is not defined
 - **`for`, `if`, `True`:** ¿Es válido?: No · Por qué: Son palabras reservadas de Python
 - **`año`:** ¿Es válido?: Sí, pero evítalo · Por qué: Python acepta tildes y ñ, aunque es mejor `anio` para evitar problemas
 
-**Practica:** Ficha de estudiante (fácil) está en la sección Ejercicios como U1-01.
+**Practica:** Ficha de estudiante (fácil), en la sección Ejercicios.
 
 ## 2.2 Asignar y actualizar
 
@@ -146,7 +146,7 @@ Salida:
 8 5
 ```
 
-**Practica también:** Actualizar un saldo (U1-23), Intercambiar en una línea (U1-24), en la sección Ejercicios.
+**Practica también:** Actualizar un saldo, Intercambiar en una línea, en la sección Ejercicios.
 
 ## 2.3 Mostrar variables y errores típicos
 

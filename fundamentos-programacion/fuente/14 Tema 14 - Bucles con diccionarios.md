@@ -2,7 +2,7 @@
 
 **Objetivo del tema:** recorrer y construir diccionarios.
 
-**Dónde está:** Unidad 4 (Diccionarios) · Segundo parcial · 3 h de clase.
+**Dónde está:** Segundo parcial · 3 h de clase.
 
 **Al terminar, puedes:**
 
@@ -50,7 +50,7 @@ for n, nota in notas.items():
     print(n, "->", nota)
 ```
 
-**Practica:** Inventario básico (fácil) está en la sección Ejercicios como U4-01.
+**Practica:** Inventario básico (fácil), en la sección Ejercicios.
 
 ### No agregues ni elimines claves mientras recorres
 
@@ -76,7 +76,7 @@ for nombre, nota in notas.items():
 print(aprobados)
 ```
 
-**Practica también:** Notas por estudiante (U4-09), en la sección Ejercicios.
+**Practica también:** Notas por estudiante, en la sección Ejercicios.
 
 ## 14.2 Contar frecuencias
 
@@ -119,9 +119,9 @@ for palabra in palabras:
 print(conteo)
 ```
 
-**Practica:** Contar letras (fácil) está en la sección Ejercicios como U4-02.
+**Practica:** Contar letras (fácil), en la sección Ejercicios.
 
-**Practica también:** Producto más vendido (U4-11), en la sección Ejercicios.
+**Practica también:** Producto más vendido, en la sección Ejercicios.
 
 ## 14.3 El mayor y listas como valor
 
@@ -159,7 +159,7 @@ print(notas)
 print(sum(notas["ana"]) / len(notas["ana"]))
 ```
 
-**Practica también:** Índices: mejor nota de cada parcial (U4-15), Índices: posiciones de cada palabra (U4-16), en la sección Ejercicios.
+**Practica también:** Índices: mejor nota de cada parcial, Índices: posiciones de cada palabra, en la sección Ejercicios.
 
 ## 14.4 Desde texto y listas paralelas
 
@@ -176,7 +176,7 @@ for parte in texto.split(","):
 print(notas)
 ```
 
-**Practica:** De un texto a un diccionario (intermedio) está en la sección Ejercicios como U4-05.
+**Practica:** De un texto a un diccionario (intermedio), en la sección Ejercicios.
 
 ### Sin zip, se recorren las dos listas con un índice
 
@@ -200,7 +200,7 @@ nombres = ["ana", "luis"]
 print({n: len(n) for n in nombres})
 ```
 
-**Practica también:** Listas paralelas (U4-06), en la sección Ejercicios.
+**Practica también:** Listas paralelas, en la sección Ejercicios.
 
 ## 14.5 Filtrar y transformar
 
@@ -220,9 +220,9 @@ print(sobre_cien)
 print(notas)
 ```
 
-**Practica:** Filtrar aprobados (intermedio) está en la sección Ejercicios como U4-07.
+**Practica:** Filtrar aprobados (intermedio), en la sección Ejercicios.
 
-**Practica también:** Votos por mesa (U4-12), en la sección Ejercicios.
+**Practica también:** Votos por mesa, en la sección Ejercicios.
 
 ## 14.6 Invertir y repaso
 
@@ -263,11 +263,11 @@ print(valores_unicos({"a": 1, "b": 2}))
 print(valores_unicos({"a": 1, "b": 1}))
 ```
 
-**Practica:** Invertir sin perder datos (avanzado) está en la sección Ejercicios como U4-10.
+**Practica:** Invertir sin perder datos (avanzado), en la sección Ejercicios.
 
-**Practica:** ¿Qué imprime? (intermedio) está en la sección Ejercicios como U4-08.
+**Practica:** ¿Qué imprime? (intermedio), en la sección Ejercicios.
 
-**Practica:** Corregir un programa (avanzado) está en la sección Ejercicios como U4-13.
+**Practica:** Corregir un programa (avanzado), en la sección Ejercicios.
 
 ### Ejercicio: Ventas por ciudad
 

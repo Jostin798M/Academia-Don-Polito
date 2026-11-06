@@ -5,10 +5,10 @@ import { ejecutarPython, leerEntradas, prepararPython, TEXTO_ESTADO, usaInput } 
 import type { PythonResult } from "../../python/protocol";
 import { datosAtom, recargarDatos, sesionAtom } from "../plataforma/almacen";
 import { avisosDeReglas, revisarEjercicio, type Revision } from "../plataforma/evaluar";
-import { estadoTarea, paraleloDe, unidadVisible } from "../plataforma/modelo";
+import { estadoTarea, paraleloDe, temaVisible } from "../plataforma/modelo";
 import { EntregarEjercicio } from "../plataforma/MisTareas";
 import { navegarCurso, navegarPractica, routeAtom, useAtom } from "../state";
-import { actualizarProgreso, materiaAtom, pdfsPorTema, progresoAtom, temaDeEjercicio, type Ejercicio, type Unidad } from "./modelo";
+import { actualizarProgreso, materiaAtom, pdfsPorTema, progresoAtom, type Ejercicio, type Tema } from "./modelo";
 import { recortar, SalidaPython } from "./PythonCell";
 
 const NIVELES = ["Fácil", "Intermedio", "Avanzado"] as const;
@@ -35,15 +35,15 @@ export function Practica() {
     if (sesion.rol === "estudiante" && !route.ejercicio && paralelo) navegarCurso(paralelo.id, "ejercicios");
   }, [sesion.rol, route.ejercicio, paralelo?.id]);
   if (!materia) return <EsqueletoPractica />;
-  const unidad = [...materia.unidades, ...(materia.bancoTareas ?? [])].find((u) => u.ejercicios.some((e) => e.id === route.ejercicio));
-  // Un enunciado de tarea solo se abre si está en una de sus tareas, aunque la unidad esté publicada.
-  const esDeTarea = !!materia.bancoTareas?.includes(unidad as never);
-  const ejercicio = unidad?.ejercicios.find((e) => e.id === route.ejercicio);
-  // Un estudiante solo abre ejercicios de unidades publicadas o de sus tareas.
+  const tema = [...materia.temas, ...(materia.bancoTareas ?? [])].find((u) => u.ejercicios.some((e) => e.id === route.ejercicio));
+  // Un enunciado de tarea solo se abre si está en una de sus tareas, aunque el tema esté publicada.
+  const esDeTarea = !!materia.bancoTareas?.includes(tema as never);
+  const ejercicio = tema?.ejercicios.find((e) => e.id === route.ejercicio);
+  // Un estudiante solo abre ejercicios de temas publicadas o de sus tareas.
   const permitido =
     sesion.rol === "profesor" ||
-    (!!paralelo && !!unidad && !!ejercicio && ((!esDeTarea && unidadVisible(paralelo, unidad.unidad)) || datos.tareas.some((t) => t.paraleloId === paralelo.id && t.ejercicios.includes(ejercicio.id) && ["abierta", "cerrada"].includes(estadoTarea(t)))));
-  if (unidad && ejercicio && permitido) return <VistaEjercicio key={ejercicio.id} unidad={unidad} ejercicio={ejercicio} volverATareas={esDeTarea ? (paralelo?.id ?? null) : undefined} />;
+    (!!paralelo && !!tema && !!ejercicio && ((!esDeTarea && temaVisible(paralelo, tema.tema)) || datos.tareas.some((t) => t.paraleloId === paralelo.id && t.ejercicios.includes(ejercicio.id) && ["abierta", "cerrada"].includes(estadoTarea(t)))));
+  if (tema && ejercicio && permitido) return <VistaEjercicio key={ejercicio.id} tema={tema} ejercicio={ejercicio} volverATareas={esDeTarea ? (paralelo?.id ?? null) : undefined} />;
   return <Lista />;
 }
 
@@ -54,7 +54,7 @@ function Lista() {
     <div className="pr-pagina">
       <h1>Todos los ejercicios</h1>
       <p className="muted">Programa en el navegador, sin instalar nada.</p>
-      <ListaUnidades unidades={materia.unidades} />
+      <ListaTemas temas={materia.temas} />
       <section className="pr-unidad" id="descargas">
         <h2>Descargas</h2>
         {grupos.map((g) => (
@@ -74,41 +74,32 @@ function Lista() {
   );
 }
 
-export function ListaUnidades({ unidades }: { unidades: Unidad[] }) {
+export function ListaTemas({ temas }: { temas: Tema[] }) {
   const progreso = useAtom(progresoAtom);
-  const materia = useAtom(materiaAtom);
-  // Cada estudiante recibe solo sus ejercicios, y la ruta conserva los nombres de los temas.
-  const nombres = new Map((materia?.ruta?.unidades ?? []).map((t) => [t.tema, t.titulo]));
-  const temas = new Map<number, Ejercicio[]>();
-  for (const e of unidades.flatMap((u) => u.ejercicios)) {
-    const t = temaDeEjercicio(e);
-    temas.set(t, [...(temas.get(t) ?? []), e]);
-  }
   return (
     <>
-      {[...temas.entries()]
-        .sort(([a], [b]) => a - b)
-        .map(([tema, ejercicios]) => {
-          const hechos = ejercicios.filter((e) => progreso[e.id]?.estado === "resuelto").length;
+      {temas
+        .filter((t) => t.ejercicios.length)
+        .map((t) => {
+          const hechos = t.ejercicios.filter((e) => progreso[e.id]?.estado === "resuelto").length;
           return (
-            <section key={tema} className="pr-unidad">
+            <section key={t.tema} className="pr-unidad">
               <div className="pr-unidad-cab">
                 <h2>
-                  Tema {tema}
-                  {nombres.get(tema) ? ` · ${nombres.get(tema)}` : ""}
+                  Tema {t.tema} · {t.titulo}
                 </h2>
                 <span className="muted">
-                  {hechos} de {ejercicios.length}
+                  {hechos} de {t.ejercicios.length}
                 </span>
               </div>
-              <div className="pr-barra" role="progressbar" aria-valuemin={0} aria-valuemax={ejercicios.length} aria-valuenow={hechos}>
-                <span style={{ width: `${(hechos / ejercicios.length) * 100}%` }} />
+              <div className="pr-barra" role="progressbar" aria-valuemin={0} aria-valuemax={t.ejercicios.length} aria-valuenow={hechos}>
+                <span style={{ width: `${(hechos / t.ejercicios.length) * 100}%` }} />
               </div>
-              {NIVELES.filter((nivel) => ejercicios.some((e) => e.nivel === nivel)).map((nivel) => (
+              {NIVELES.filter((nivel) => t.ejercicios.some((e) => e.nivel === nivel)).map((nivel) => (
                 <div key={nivel} className="pr-nivel">
                   <h3 data-nivel={nivel}>{nivel}</h3>
                   <div className="pr-lista">
-                    {ejercicios
+                    {t.ejercicios
                       .filter((e) => e.nivel === nivel)
                       .map((e) => (
                         <button key={e.id} className="pr-item" onClick={() => navegarPractica(e.id)}>
@@ -126,7 +117,7 @@ export function ListaUnidades({ unidades }: { unidades: Unidad[] }) {
   );
 }
 
-function VistaEjercicio({ unidad, ejercicio: e, volverATareas }: { unidad: Unidad; ejercicio: Ejercicio; volverATareas?: string | null }) {
+function VistaEjercicio({ tema, ejercicio: e, volverATareas }: { tema: Tema; ejercicio: Ejercicio; volverATareas?: string | null }) {
   const progreso = useAtom(progresoAtom)[e.id];
   const [codigo, setCodigo] = useState(progreso?.codigo ?? e.inicial ?? "");
   const [entradas, setEntradas] = useState((e.casos[0]?.entradas ?? []).join("\n"));
@@ -134,7 +125,7 @@ function VistaEjercicio({ unidad, ejercicio: e, volverATareas }: { unidad: Unida
   const [salida, setSalida] = useState<PythonResult | null>(null);
   const [revision, setRevision] = useState<Revision | null>(null);
   const ocupado = estado !== "";
-  const todos = unidad.ejercicios;
+  const todos = tema.ejercicios;
   const i = todos.findIndex((x) => x.id === e.id);
   const esCodigo = e.tipo === "codigo";
 
@@ -206,7 +197,7 @@ function VistaEjercicio({ unidad, ejercicio: e, volverATareas }: { unidad: Unida
           </button>
         )}
         <p className="pr-ruta muted">
-          {/^\d/.test(e.tema) ? `Tema ${e.tema}` : `Unidad ${unidad.unidad}`} · {e.nivel}
+          Tema {e.tema} · {e.nivel}
         </p>
         <h1>
           {e.titulo} {progreso?.estado === "resuelto" && <span className="pr-resuelto">Resuelto</span>}
@@ -240,7 +231,7 @@ function VistaEjercicio({ unidad, ejercicio: e, volverATareas }: { unidad: Unida
         )}
         <details className="pr-referencia">
           <summary>Funciones de referencia</summary>
-          {unidad.referencia.map(([t, lista]) => (
+          {tema.referencia.map(([t, lista]) => (
             <div key={t}>
               <strong>{t}</strong>
               <div>
@@ -252,7 +243,7 @@ function VistaEjercicio({ unidad, ejercicio: e, volverATareas }: { unidad: Unida
           ))}
         </details>
         <p className="pr-indicacion muted">
-          <EnLinea texto={unidad.indicacion} />
+          <EnLinea texto={tema.indicacion} />
         </p>
       </div>
 

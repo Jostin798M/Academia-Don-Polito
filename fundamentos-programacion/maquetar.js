@@ -74,7 +74,7 @@ async function maquetarInicio(A, inicio, subpaginas) {
   nuevo(f1.a, "text", `16 temas, ${suma(/(\d+) apartados/)} apartados y ${suma(/(\d+) ejercicios/)} ejercicios.`, gris);
   let parcialActual = "";
   unidades.forEach((b, i) => {
-    const parcial = texto(b).split(" — ")[1].split(",")[0];
+    const parcial = texto(b).split(" — ")[1].split(":")[0];
     if (parcial !== parcialActual) {
       nuevo(f1.a, "sub_sub_header", parcial);
       parcialActual = parcial;

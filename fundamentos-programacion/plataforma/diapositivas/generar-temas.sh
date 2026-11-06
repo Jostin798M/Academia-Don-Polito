@@ -6,7 +6,7 @@ python3 - "$RAIZ/fuente/temario.json" <<'P' | while IFS=$'\t' read -r origen des
 import json,sys
 for t in json.load(open(sys.argv[1],encoding="utf8"))["temas"]:
     limpio=t["titulo"].replace(":"," -")
-    print(f'{t["archivo"]}\tDiapositivas Tema {t["n"]:02d} (Unidad {t["unidad"]}) - {limpio}')
+    print(f'{t["archivo"]}\tDiapositivas Tema {t["n"]:02d} - {limpio}')
 P
   python3 "$AQUI/convertir.py" "$RAIZ/../DIapositivas/$origen.pptx" "$TMP/$origen.html"
   node "$AQUI/imprimir.mjs" "$TMP/$origen.html" "$RAIZ/pdfs/$destino.pdf"

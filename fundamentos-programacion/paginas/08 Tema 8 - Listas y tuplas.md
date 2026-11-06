@@ -2,7 +2,7 @@
 
 **Objetivo del tema:** guardar y manipular varios datos.
 
-**Dónde está:** Unidad 1 (Variables y Tipos de Datos) · Primer parcial · 3 h de clase.
+**Dónde está:** Primer parcial · 3 h de clase.
 
 **Al terminar, puedes:**
 
@@ -205,9 +205,9 @@ Salida:
 
 Con `a = [1, 2]`, `b = [3, 4]` y `n = [5, 8, 2, 9]`.
 
-**Practica:** Lista de notas (fácil) está en la sección Ejercicios como U1-04.
+**Practica:** Lista de notas (fácil), en la sección Ejercicios.
 
-**Practica también:** Índices: leer y cambiar una lista (U1-15), Mover elementos al inicio (U1-12), en la sección Ejercicios.
+**Practica también:** Índices: leer y cambiar una lista, Mover elementos al inicio, en la sección Ejercicios.
 
 ## 8.2 split, join y buscar
 
@@ -241,9 +241,9 @@ ana.perez | espol.edu.ec
 
 Lista de ejemplo: `colores = ["rojo", "azul", "verde", "azul"]`. Para evitar el error, pregunta antes con `in` y decide con `if`, como en el tema 7.
 
-**Practica:** Contar una palabra exacta (intermedio) está en la sección Ejercicios como U1-07.
+**Practica:** Contar una palabra exacta (intermedio), en la sección Ejercicios.
 
-**Practica también:** Índices: rebanadas con salto (U1-18), Índices: ¿qué imprime? (U1-19), Renovar un código de producto (U1-11), Índices: intercambiar posiciones (U1-16), en la sección Ejercicios.
+**Practica también:** Índices: rebanadas con salto, Índices: ¿qué imprime?, Renovar un código de producto, Índices: intercambiar posiciones, en la sección Ejercicios.
 
 ## 8.3 Tuplas
 
@@ -319,13 +319,13 @@ Luis
 - **`shuffle(lista)`:** Qué hace: Desordena la propia lista · Lo que suelen preguntar: Devuelve `None`: no guardes su resultado
 - **`random()`:** Qué hace: Decimal entre 0 y 1 · Lo que suelen preguntar: Nunca llega a 1
 
-**Practica:** Sorteo de exposiciones (intermedio) está en la sección Ejercicios como U1-09.
+**Practica:** Sorteo de exposiciones (intermedio), en la sección Ejercicios.
 
 ## 8.5 Repaso con traza y depuración
 
-**Practica:** ¿Qué imprime? (intermedio) está en la sección Ejercicios como U1-08.
+**Practica:** ¿Qué imprime? (intermedio), en la sección Ejercicios.
 
-**Practica:** Corregir un programa (avanzado) está en la sección Ejercicios como U1-13.
+**Practica:** Corregir un programa (avanzado), en la sección Ejercicios.
 
 ## Resumen del tema
 

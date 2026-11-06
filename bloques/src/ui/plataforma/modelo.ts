@@ -29,16 +29,16 @@ export interface Paralelo {
   anuncios?: Anuncio[];
   clases?: ClaseVirtual[];
   recursos?: Recurso[];
-  /** A qué parcial pertenece cada unidad. Las que falten: de la 1 a la 3, primero; el resto, segundo. */
-  parcialUnidades?: Record<number, IdParcial>;
+  /** A qué parcial pertenece cada tema. Los que falten: del 1 al 12, primero; el resto, segundo. */
+  parcialTemas?: Record<number, IdParcial>;
   /** Secciones que los estudiantes no ven. */
   seccionesOcultas?: string[];
   /** PDF que no aparecen en Recursos para los estudiantes. */
   pdfsOcultos?: string[];
   /** Lista de estudiantes: solo estos correos podrán entrar. */
   estudiantes: Estudiante[];
-  /** Fecha desde la que cada unidad es visible. Sin fecha, la unidad está oculta. */
-  unidades: Record<number, string | null>;
+  /** Fecha desde la que cada tema es visible. Sin fecha, el tema está oculto. */
+  temas: Record<number, string | null>;
 }
 
 export interface Tarea {
@@ -89,7 +89,7 @@ export function nombreDesdeCorreo(correo: string): string {
 }
 
 /** Lee uno o varios correos: por líneas, separados por comas o espacios, o como «correo, nombre» y «Nombre <correo>». */
-export const parcialDeUnidad = (p: Pick<Paralelo, "parcialUnidades">, unidad: number): IdParcial => p.parcialUnidades?.[unidad] ?? (unidad <= 3 ? "p1" : "p2");
+export const parcialDeTema = (p: Pick<Paralelo, "parcialTemas">, tema: number): IdParcial => p.parcialTemas?.[tema] ?? (tema <= 12 ? "p1" : "p2");
 
 export function leerListaBlanca(texto: string): { validos: Estudiante[]; invalidos: string[] } {
   const validos = new Map<string, Estudiante>();
@@ -133,8 +133,8 @@ export function estadoTarea(t: Tarea, ahora = new Date()): EstadoTarea {
   return ahora > new Date(t.cierra) ? "cerrada" : "abierta";
 }
 
-export function unidadVisible(p: Paralelo, unidad: number, ahora = new Date()): boolean {
-  const desde = p.unidades[unidad];
+export function temaVisible(p: Paralelo, tema: number, ahora = new Date()): boolean {
+  const desde = p.temas?.[tema];
   return !!desde && new Date(desde) <= ahora;
 }
 

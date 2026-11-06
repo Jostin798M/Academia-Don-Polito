@@ -19,7 +19,7 @@ try {
   await page.goto(URL_B);
   await prepararProfesor(page);
   const m = await pedir(page, "/materia/ejercicios.json");
-  const practica = m.unidades.flatMap((u) => u.ejercicios);
+  const practica = m.temas.flatMap((u) => u.ejercicios);
   const banco = m.bancoTareas.flatMap((u) => u.ejercicios);
   check("hay un banco propio de tareas", banco.length === 38, String(banco.length));
   const tit = new Set(practica.map((e) => e.titulo)), enu = new Set(practica.map((e) => e.enunciado));
@@ -35,7 +35,7 @@ try {
   await page.fill(".hoja label:has-text('Título') input", "Tarea de prueba");
   const opciones = await page.evaluate(() => [...document.querySelectorAll(".hoja-grupos .pr-item")].map((e) => e.textContent));
   check("al crear una tarea solo se ofrecen enunciados de tarea", opciones.length === 38 && opciones.some((o) => o.includes("Recibo de cafetería")) && !opciones.some((o) => o.includes("Ficha de estudiante")), `${opciones.length} opciones`);
-  await page.locator(".hoja-grupos summary").first().click();
+  await page.locator(".hoja-grupos summary", { hasText: "Tema 5" }).click();
   await page.click(".hoja-grupos label:has-text('Recibo de cafetería')");
   await page.waitForTimeout(250);
   await page.screenshot({ path: `${OUT}/tarea-nueva.png` });
@@ -44,7 +44,7 @@ try {
   const curso = (await leerEstado(page)).datos.paralelos[0];
   const d = await leerEstado(page);
   d.datos.paralelos[0].estudiantes = [{ correo: "uno@example.com", nombre: "Uno", parciales: ["p1"] }];
-  d.datos.paralelos[0].unidades = { 1: new Date().toISOString() };
+  d.datos.paralelos[0].temas = { 5: new Date().toISOString() };
   await apiPruebas(page, "datos", d.datos);
   await apiPruebas(page, "clave", { correo: "uno@example.com", clave: "Clave-Segura-1" });
   const est = await nueva();

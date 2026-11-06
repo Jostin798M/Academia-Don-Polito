@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { calificacionesCsv, estadoTarea, leerListaBlanca, nombreDesdeCorreo, notaEjercicio, notaTarea, paraleloDe, unidadVisible, validarTarea, type Datos, type Entrega, type Paralelo, type Tarea } from "../../ui/plataforma/modelo";
+import { calificacionesCsv, estadoTarea, leerListaBlanca, nombreDesdeCorreo, notaEjercicio, notaTarea, paraleloDe, temaVisible, validarTarea, type Datos, type Entrega, type Paralelo, type Tarea } from "../../ui/plataforma/modelo";
 
 const paralelo: Paralelo = {
   id: "p",
   nombre: "A",
   periodo: "2026",
   estudiantes: [{ correo: "ana@example.com", nombre: "Ana" }, { correo: "luis@example.com", nombre: "=Luis" }],
-  unidades: { 1: "2026-01-01T00:00:00Z", 2: "2030-01-01T00:00:00Z", 3: null },
+  temas: { 1: "2026-01-01T00:00:00Z", 2: "2030-01-01T00:00:00Z", 3: null },
 };
 const tarea: Tarea = { id: "t", paraleloId: "p", titulo: "Tarea, 1", ejercicios: ["a", "b"], abre: "2026-01-01T00:00:00Z", cierra: "2026-02-01T00:00:00Z", puntos: 10, publicada: true };
 const entrega = (cambios: Partial<Entrega>): Entrega => ({ tareaId: "t", ejercicioId: "a", correo: "ana@example.com", codigo: "", enviada: "2026-01-02T00:00:00Z", aprobado: true, ...cambios });
@@ -43,12 +43,12 @@ describe("fechas", () => {
     expect(estadoTarea(tarea, new Date("2026-01-15"))).toBe("abierta");
     expect(estadoTarea(tarea, new Date("2026-02-02"))).toBe("cerrada");
   });
-  it("publicación de unidades", () => {
+  it("publicación de temas", () => {
     const hoy = new Date("2026-06-01");
-    expect(unidadVisible(paralelo, 1, hoy)).toBe(true);
-    expect(unidadVisible(paralelo, 2, hoy)).toBe(false);
-    expect(unidadVisible(paralelo, 3, hoy)).toBe(false);
-    expect(unidadVisible(paralelo, 4, hoy)).toBe(false);
+    expect(temaVisible(paralelo, 1, hoy)).toBe(true);
+    expect(temaVisible(paralelo, 2, hoy)).toBe(false);
+    expect(temaVisible(paralelo, 3, hoy)).toBe(false);
+    expect(temaVisible(paralelo, 4, hoy)).toBe(false);
   });
   it("valida el formulario", () => {
     expect(validarTarea(tarea)).toBeNull();

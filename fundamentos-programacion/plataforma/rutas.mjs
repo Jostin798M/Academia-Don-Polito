@@ -56,29 +56,29 @@ export function crearRutas({ API, PUBLICO, PRIVADO }) {
         };
         // La ruta del curso solo existe en esta copia.
         const rutaArchivo = join(PUBLICO, "ruta.json");
-        if (existsSync(rutaArchivo) && (acceso.todo || acceso.unidades.size || acceso.bloqueadas.size)) todo.ruta = JSON.parse(readFileSync(rutaArchivo, "utf8"));
+        if (existsSync(rutaArchivo) && (acceso.todo || acceso.temas.size || acceso.bloqueadas.size)) todo.ruta = JSON.parse(readFileSync(rutaArchivo, "utf8"));
       // De lo que no se puede abrir, la ruta solo conserva el nombre.
       if (todo.ruta && !acceso.todo) {
         todo.ruta = {
           ...todo.ruta,
-          unidades: todo.ruta.unidades.map((u) => ({
+          temas: todo.ruta.temas.map((u) => ({
             ...u,
-            apartados: u.apartados.map((a) => ({ ...a, aprendes: acceso.unidades.has(u.unidad) || acceso.bloqueadas.has(u.unidad) ? a.aprendes : [], ejercicios: acceso.unidades.has(u.unidad) ? a.ejercicios : [] })),
+            apartados: u.apartados.map((a) => ({ ...a, aprendes: acceso.temas.has(u.tema) || acceso.bloqueadas.has(u.tema) ? a.aprendes : [], ejercicios: acceso.temas.has(u.tema) ? a.ejercicios : [] })),
           })),
         };
       }
         if (acceso.todo) return responder(todo), true;
-        const unidadDe = (p) => Number(/Unidad (\d+)/.exec(p.titulo)?.[1] ?? 0);
+        const temaDe = (p) => Number(/Tema (\d+)/.exec(p.titulo)?.[1] ?? 0);
         responder({
           version: todo.version,
-          unidades: todo.unidades
+          temas: todo.temas
             .map(sinRespuestas)
-            .map((u) => (acceso.unidades.has(u.unidad) ? u : { ...u, ejercicios: u.ejercicios.filter((e) => acceso.ejerciciosModulo?.has(e.id)) }))
-            .filter((u) => acceso.unidades.has(u.unidad) || u.ejercicios.length),
+            .map((u) => (acceso.temas.has(u.tema) ? u : { ...u, ejercicios: u.ejercicios.filter((e) => acceso.ejerciciosModulo?.has(e.id)) }))
+            .filter((u) => acceso.temas.has(u.tema) || u.ejercicios.length),
           ruta: todo.ruta,
           bancoTareas: (todo.bancoTareas ?? []).map(sinRespuestas).map((u) => ({ ...u, ejercicios: u.ejercicios.filter((e) => acceso.tareas?.has(e.id)) })).filter((u) => u.ejercicios.length),
-          pdfs: todo.pdfs.filter((p) => acceso.unidadesPdf?.has(unidadDe(p)) && !acceso.pdfOculto?.(p.archivo)),
-          bloqueadas: todo.unidades.filter((u) => acceso.bloqueadas.has(u.unidad)).map((u) => ({ unidad: u.unidad, titulo: u.titulo, parcial: acceso.bloqueadas.get(u.unidad) })),
+          pdfs: todo.pdfs.filter((p) => acceso.temasPdf?.has(temaDe(p)) && !acceso.pdfOculto?.(p.archivo)),
+          bloqueadas: todo.temas.filter((u) => acceso.bloqueadas.has(u.tema)).map((u) => ({ tema: u.tema, titulo: u.titulo, parcial: acceso.bloqueadas.get(u.tema) })),
         });
         return true;
       }
@@ -86,9 +86,9 @@ export function crearRutas({ API, PUBLICO, PRIVADO }) {
       if (!archivo) return false;
       if (ruta.startsWith("/pdfs/")) {
         const acceso = API.accesoMaterial(req);
-        const unidad = Number(/Unidad (\d+)/.exec(ruta)?.[1] ?? 0);
+        const tema = Number(/Tema (\d+)/.exec(ruta)?.[1] ?? 0);
         const nombre = ruta.slice("/pdfs/".length);
-        if (!acceso.todo && !acceso.pdfsModulo?.has(nombre) && (!acceso.unidadesPdf?.has(unidad) || acceso.pdfOculto?.(nombre))) {
+        if (!acceso.todo && !acceso.pdfsModulo?.has(nombre) && (!acceso.temasPdf?.has(tema) || acceso.pdfOculto?.(nombre))) {
           res.statusCode = 403;
           res.setHeader("Content-Type", "text/plain; charset=utf-8");
           res.end("Este material no está incluido en tus parciales.");

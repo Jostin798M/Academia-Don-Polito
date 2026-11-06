@@ -2,7 +2,7 @@
 
 **Objetivo del tema:** repetir hasta que se cumpla una meta.
 
-**Dónde está:** Unidad 2 (Estructuras de Control) · Primer parcial · 2 h de clase.
+**Dónde está:** Primer parcial · 2 h de clase.
 
 **Al terminar, puedes:**
 
@@ -57,7 +57,7 @@ while not (intentos[i].isdigit() and 0 < int(intentos[i]) < 120):
 print(f"Edad aceptada: {intentos[i]}")
 ```
 
-**Practica:** Validar una edad (intermedio) está en la sección Ejercicios como U2-10.
+**Practica:** Validar una edad (intermedio), en la sección Ejercicios.
 
 ## 11.2 Centinela y menú
 
@@ -76,7 +76,7 @@ while dato != "FIN":
 print(f"{cantidad} números, suma {total}")
 ```
 
-**Practica:** Sumar hasta terminar (fácil) está en la sección Ejercicios como U2-04.
+**Practica:** Sumar hasta terminar (fácil), en la sección Ejercicios.
 
 ### Un menú se repite hasta que el usuario elige salir
 
@@ -124,9 +124,9 @@ while i < len(numeros) and numeros[i] >= 0:
 print(i)
 ```
 
-**Practica:** Adivinanza simulada (avanzado) está en la sección Ejercicios como U2-12.
+**Practica:** Adivinanza simulada (avanzado), en la sección Ejercicios.
 
-**Practica también:** Índices: invertir en la misma lista (U2-19), en la sección Ejercicios.
+**Practica también:** Índices: invertir en la misma lista, en la sección Ejercicios.
 
 ## 11.4 Bucle infinito y repaso
 
@@ -152,9 +152,9 @@ while i < 3:
     i += 1
 ```
 
-**Practica:** ¿Qué imprime? (intermedio) está en la sección Ejercicios como U2-08.
+**Practica:** ¿Qué imprime? (intermedio), en la sección Ejercicios.
 
-**Practica:** Corregir un programa (avanzado) está en la sección Ejercicios como U2-14.
+**Practica:** Corregir un programa (avanzado), en la sección Ejercicios.
 
 ### Ejercicio: Ahorro hasta la meta
 

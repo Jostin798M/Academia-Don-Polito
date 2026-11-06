@@ -16,7 +16,7 @@ export function MisTareas() {
   if (sesion.rol !== "estudiante" || !sesion.correo || !materia) return null;
   const paralelo = datos.paralelos.find((p) => p.id === route.curso && p.estudiantes.some((e) => e.correo === sesion.correo));
   if (!paralelo) return null;
-  const ejercicios = new Map([...materia.unidades, ...(materia.bancoTareas ?? [])].flatMap((u) => u.ejercicios).map((e) => [e.id, e]));
+  const ejercicios = new Map([...materia.temas, ...(materia.bancoTareas ?? [])].flatMap((u) => u.ejercicios).map((e) => [e.id, e]));
   const tareas = datos.tareas.filter((t) => t.paraleloId === paralelo.id && (estadoTarea(t) === "abierta" || estadoTarea(t) === "cerrada"));
   return (
     <section className="pr-tareas">

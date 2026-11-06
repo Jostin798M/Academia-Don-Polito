@@ -127,9 +127,9 @@ function buscarVigente(i: ItemModulo): string | undefined {
     const exacta = apuntes.find((a) => a.titulo === n);
     if (exacta) return exacta.id;
   }
-  // «Apunte de la Unidad 1» corresponde a «Unidad 1 - Variables…».
-  const unidad = /Unidad \d+/.exec(i.titulo)?.[0];
-  return unidad ? apuntes.find((a) => a.titulo.startsWith(`${unidad} `) || a.titulo === unidad)?.id : undefined;
+  // «Apunte de la Tema 1» corresponde a «Tema 1 - Variables…».
+  const tema = /Tema \d+/.exec(i.titulo)?.[0];
+  return tema ? apuntes.find((a) => a.titulo.startsWith(`${tema} `) || a.titulo === tema)?.id : undefined;
 }
 
 /**

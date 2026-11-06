@@ -6,7 +6,7 @@ import { SelectorColor } from "./SelectorColor";
 import { EsqueletoApunte, EsqueletoCurso, NoEncontrada } from "./Paginas";
 import { Selector } from "../Selector";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ListaUnidades } from "../practica/Practica";
+import { ListaTemas } from "../practica/Practica";
 import { claveApunte, marcarVisto, pdfsPorTema, temaDeEjercicio } from "../practica/modelo";
 import { materiaAtom } from "../practica/modelo";
 import { apartadoDestinoAtom, isNarrow, navegarBuzon, navegacionProtegida, navegarCurso, navegarExamen, navegarPractica, navegarUsuarios, routeAtom, soloLecturaAtom, toast, useAtom } from "../state";
@@ -17,7 +17,7 @@ import { MisExamenes } from "./ExamenEstudiante";
 import { ExamenesProfesor } from "./ExamenesProfesor";
 import { notaExamen, puntosExamen } from "./examenes";
 import { MisTareas } from "./MisTareas";
-import { estadoTarea, nombreParcial, notaTarea, parcialDeUnidad, PARCIALES, unidadVisible, type Datos, type IdParcial, type Paralelo } from "./modelo";
+import { estadoTarea, nombreParcial, notaTarea, parcialDeTema, PARCIALES, temaVisible, type Datos, type IdParcial, type Paralelo } from "./modelo";
 import { abrirApunte, apunteLocalVigente, prepararApuntesDeCursos } from "./material";
 import { ControlSeccion, SelectorParcial } from "./Parciales";
 import { Icon } from "../icons";
@@ -187,7 +187,7 @@ function NuevoCurso({ cursos, datos, cerrar }: { cursos: Paralelo[]; datos: Dato
         for (const x of copia.examenes) await b.guardarExamen(x);
       });
     } else {
-      await conDatos((b) => b.guardarParalelo({ id, materia: materia.trim(), nombre: nombre.trim(), periodo: periodo.trim(), color, estudiantes: [], unidades: {} }));
+      await conDatos((b) => b.guardarParalelo({ id, materia: materia.trim(), nombre: nombre.trim(), periodo: periodo.trim(), color, estudiantes: [], temas: {} }));
     }
     cerrar();
     navegarCurso(id, "inicio");
@@ -676,18 +676,18 @@ function Recursos({ curso, profesor }: { curso: Paralelo; profesor: boolean }) {
 function Ejercicios({ curso, profesor }: { curso: Paralelo; profesor: boolean }) {
   const materia = useAtom(materiaAtom);
   if (!materia) return null;
-  const unidades = profesor ? materia.unidades : materia.unidades.filter((u) => unidadVisible(curso, u.unidad));
-  const bloqueadas = profesor ? [] : (materia.bloqueadas ?? []).filter((u) => parcialDeUnidad(curso, u.unidad) === u.parcial);
+  const temas = profesor ? materia.temas : materia.temas.filter((u) => temaVisible(curso, u.tema));
+  const bloqueadas = profesor ? [] : (materia.bloqueadas ?? []).filter((u) => parcialDeTema(curso, u.tema) === u.parcial);
   return (
     <>
       {profesor && <Publicacion materia={materia} paralelo={curso} />}
-      {!profesor && unidades.length === 0 && !bloqueadas.length && <p className="muted">Todavía no hay unidades publicadas.</p>}
-      <ListaUnidades unidades={unidades} />
+      {!profesor && temas.length === 0 && !bloqueadas.length && <p className="muted">Todavía no hay temas publicados.</p>}
+      <ListaTemas temas={temas} />
       {bloqueadas.map((u) => (
-        <section key={u.unidad} className="cu-modulo pa-unidad">
+        <section key={u.tema} className="cu-modulo pa-unidad">
           <header className="pf-cab">
             <h2>
-              Unidad {u.unidad} · {u.titulo}
+              Tema {u.tema} · {u.titulo}
             </h2>
           </header>
           <Bloqueado parcial={u.parcial} />
@@ -934,7 +934,7 @@ function EditarModulo({ modulo, curso, datos, guardar, cerrar }: { modulo: Modul
     if (tipo === "apunte") return apuntes.map((a) => ({ id: a.id, titulo: `${"— ".repeat(a.nivel)}${a.titulo}` }));
     if (tipo === "tarea") return datos.tareas.filter((t) => t.paraleloId === curso.id).map((t) => ({ id: t.id, titulo: t.titulo }));
     if (tipo === "examen") return datos.examenes.filter((x) => x.paraleloId === curso.id).map((x) => ({ id: x.id, titulo: x.titulo }));
-    if (tipo === "ejercicio") return (materia?.unidades ?? []).flatMap((u) => u.ejercicios.map((e) => ({ id: e.id, titulo: `Tema ${temaDeEjercicio(e)} · ${e.titulo}` })));
+    if (tipo === "ejercicio") return (materia?.temas ?? []).flatMap((u) => u.ejercicios.map((e) => ({ id: e.id, titulo: `Tema ${temaDeEjercicio(e)} · ${e.titulo}` })));
     if (tipo === "pdf") return (materia?.pdfs ?? []).map((p) => ({ id: p.archivo, titulo: p.archivo.replace(/\.pdf$/, "") }));
     return [];
   };
@@ -1095,7 +1095,7 @@ function AgregarItem({ curso, datos, agregar }: { curso: Paralelo; datos: Datos;
           : tipo === "pdf"
             ? (materia?.pdfs ?? []).map((p) => ({ id: p.archivo, titulo: p.archivo.replace(/\.pdf$/, "") }))
           : tipo === "ejercicio"
-            ? (materia?.unidades ?? []).flatMap((u) => u.ejercicios.map((e) => ({ id: e.id, titulo: `Tema ${temaDeEjercicio(e)} · ${e.titulo}` })))
+            ? (materia?.temas ?? []).flatMap((u) => u.ejercicios.map((e) => ({ id: e.id, titulo: `Tema ${temaDeEjercicio(e)} · ${e.titulo}` })))
             : [];
   const reiniciar = () => {
     setTipo("");

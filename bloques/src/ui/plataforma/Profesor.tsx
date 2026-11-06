@@ -15,7 +15,7 @@ import {
   calificacionesCsv,
   estadoTarea,
   leerListaBlanca,
-  parcialDeUnidad,
+  parcialDeTema,
   PARCIALES,
   type IdParcial,
   notaEjercicio,
@@ -242,27 +242,27 @@ export function Estudiantes({ paralelo }: { paralelo: Paralelo }) {
 }
 
 export function Publicacion({ materia, paralelo }: { materia: Materia; paralelo: Paralelo }) {
-  const cambiar = (unidad: number, valor: string | null) =>
-    void conDatos((b) => b.guardarParalelo({ ...paralelo, unidades: { ...paralelo.unidades, [unidad]: valor } }));
+  const cambiar = (tema: number, valor: string | null) =>
+    void conDatos((b) => b.guardarParalelo({ ...paralelo, temas: { ...paralelo.temas, [tema]: valor } }));
   return (
     <>
-      <h2>Publicación de unidades</h2>
-      <p className="muted">Sin fecha, la unidad está oculta para este paralelo. Sus ejercicios se muestran desde la fecha indicada, solo a quienes tengan su parcial.</p>
+      <h2>Publicación de temas</h2>
+      <p className="muted">Sin fecha, el tema está oculto para este paralelo. Sus ejercicios se muestran desde la fecha indicada, solo a quienes tengan su parcial.</p>
       <table className="pf-tabla">
         <tbody>
-          {materia.unidades.map((u) => (
-            <tr key={u.unidad}>
+          {materia.temas.map((u) => (
+            <tr key={u.tema}>
               <td>
-                Unidad {u.unidad} · {u.titulo}
+                Tema {u.tema} · {u.titulo}
               </td>
               <td>
                 <Selector
-                  aria-label={`Parcial de la Unidad ${u.unidad}`}
-                  value={parcialDeUnidad(paralelo, u.unidad)}
+                  aria-label={`Parcial de la Tema ${u.tema}`}
+                  value={parcialDeTema(paralelo, u.tema)}
                   onChange={(e) => {
                     // Se lee ya: el guardado va en fila y el campo vuelve a su valor hasta que termine.
                     const parcial = e.target.value as IdParcial;
-                    void conDatos((b) => b.guardarParalelo({ ...paralelo, parcialUnidades: { ...paralelo.parcialUnidades, [u.unidad]: parcial } }));
+                    void conDatos((b) => b.guardarParalelo({ ...paralelo, parcialTemas: { ...paralelo.parcialTemas, [u.tema]: parcial } }));
                   }}
                 >
                   {PARCIALES.map((p) => (
@@ -275,14 +275,14 @@ export function Publicacion({ materia, paralelo }: { materia: Materia; paralelo:
               <td className="der">
                 <input
                   type="datetime-local"
-                  aria-label={`Publicar la Unidad ${u.unidad} desde`}
-                  value={aLocal(paralelo.unidades[u.unidad])}
-                  onChange={(e) => cambiar(u.unidad, e.target.value ? new Date(e.target.value).toISOString() : null)}
+                  aria-label={`Publicar la Tema ${u.tema} desde`}
+                  value={aLocal(paralelo.temas[u.tema])}
+                  onChange={(e) => cambiar(u.tema, e.target.value ? new Date(e.target.value).toISOString() : null)}
                 />
-                <button className="btn ghost xs" onClick={() => cambiar(u.unidad, new Date().toISOString())}>
+                <button className="btn ghost xs" onClick={() => cambiar(u.tema, new Date().toISOString())}>
                   Publicar ahora
                 </button>
-                <button className="btn ghost xs" onClick={() => cambiar(u.unidad, null)} disabled={!paralelo.unidades[u.unidad]}>
+                <button className="btn ghost xs" onClick={() => cambiar(u.tema, null)} disabled={!paralelo.temas[u.tema]}>
                   Ocultar
                 </button>
               </td>
@@ -426,10 +426,10 @@ function FormTarea({ materia, tarea, cerrar }: { materia: Materia; tarea: Tarea;
       <h3 className="hoja-seccion">{materia.bancoTareas ? "Enunciados de tarea" : "Ejercicios"} ({t.ejercicios.length})</h3>
       {materia.bancoTareas && <p className="muted hoja-ayuda">Son distintos de los ejercicios de práctica, y el estudiante solo los ve cuando se los asignas.</p>}
       <div className="hoja-grupos">
-        {(materia.bancoTareas ?? materia.unidades).map((u) => (
-          <details key={u.unidad} open={u.ejercicios.some((e) => t.ejercicios.includes(e.id))}>
+        {(materia.bancoTareas ?? materia.temas).map((u) => (
+          <details key={u.tema} open={u.ejercicios.some((e) => t.ejercicios.includes(e.id))}>
             <summary>
-              Unidad {u.unidad} · {u.titulo}
+              Tema {u.tema} · {u.titulo}
             </summary>
             <div className="pr-lista">
               {u.ejercicios.map((e) => (
@@ -543,7 +543,7 @@ export function Revisar({ datos, materia, paralelo, tareaId, correo, cambiar, vo
       .then(setSoluciones)
       .catch(() => setSoluciones({}));
   }, []);
-  const ejercicios = useMemo(() => new Map([...materia.unidades, ...(materia.bancoTareas ?? [])].flatMap((u) => u.ejercicios).map((e) => [e.id, e])), [materia]);
+  const ejercicios = useMemo(() => new Map([...materia.temas, ...(materia.bancoTareas ?? [])].flatMap((u) => u.ejercicios).map((e) => [e.id, e])), [materia]);
   if (!tarea || !estudiante) return null;
   const i = paralelo.estudiantes.indexOf(estudiante);
   const total = notaTarea(datos, tarea, correo);

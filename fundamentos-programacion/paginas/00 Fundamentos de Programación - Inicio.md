@@ -4,30 +4,30 @@ Material para preparar y dictar la materia Fundamentos de Programación (FIEC, E
 
 **Fuentes:** las diapositivas de los 16 temas de Academia Don Polito, que marcan el orden y el contenido; programacion.espol.edu.ec, consultada el 4 de noviembre de 2026; el sílabo CCPG1043; los exámenes del repositorio DSpace de ESPOL; tu archivo de la materia; y las ayudantías de John Carreño.
 
-> Cada apunte sale de las diapositivas de su tema. El código de los apuntes se ejecuta al generarlos, así que su salida es la real. Los ejercicios y las tareas conservan sus códigos, por ejemplo U1-04.
+> Cada apunte sale de las diapositivas de su tema. El código de los apuntes se ejecuta al generarlos, así que su salida es la real.
 
 ---
 
 ## Mapa del curso
 
-1. Tema 1 · Tipos de datos — Primer parcial, Unidad 1: 4 apartados, 3 ejercicios.
-2. Tema 2 · Variables — Primer parcial, Unidad 1: 3 apartados, 3 ejercicios.
-3. Tema 3 · Conversiones entre datos — Primer parcial, Unidad 1: 2 apartados, 3 ejercicios.
-4. Tema 4 · Strings y su manejo — Primer parcial, Unidad 1: 4 apartados, 3 ejercicios.
-5. Tema 5 · Entradas con input — Primer parcial, Unidad 1: 3 apartados, 6 ejercicios.
-6. Tema 6 · Estructuras condicionales — Primer parcial, Unidad 2: 3 apartados, 3 ejercicios.
-7. Tema 7 · Condicionales avanzadas — Primer parcial, Unidad 2: 4 apartados, 3 ejercicios.
-8. Tema 8 · Listas y tuplas — Primer parcial, Unidad 1: 5 apartados, 11 ejercicios.
-9. Tema 9 · for y while: cuándo usar cada uno — Primer parcial, Unidad 2: 3 apartados, 2 ejercicios.
-10. Tema 10 · Bucle for — Primer parcial, Unidad 2: 8 apartados, 13 ejercicios.
-11. Tema 11 · Bucle while — Primer parcial, Unidad 2: 4 apartados, 6 ejercicios.
-12. Tema 12 · Funciones — Primer parcial, Unidad 3: 7 apartados, 17 ejercicios.
-13. Tema 13 · Diccionarios — Segundo parcial, Unidad 4: 4 apartados, 4 ejercicios.
-14. Tema 14 · Bucles con diccionarios — Segundo parcial, Unidad 4: 6 apartados, 13 ejercicios.
-15. Tema 15 · NumPy: vectores y matrices — Segundo parcial, Unidad 5: 5 apartados, 3 ejercicios.
-16. Tema 16 · Pandas — Segundo parcial, Unidad 5: 9 apartados, 16 ejercicios.
+1. Tema 1 · Tipos de datos — Primer parcial: 4 apartados, 3 ejercicios.
+2. Tema 2 · Variables — Primer parcial: 3 apartados, 3 ejercicios.
+3. Tema 3 · Conversiones entre datos — Primer parcial: 2 apartados, 3 ejercicios.
+4. Tema 4 · Strings y su manejo — Primer parcial: 4 apartados, 3 ejercicios.
+5. Tema 5 · Entradas con input — Primer parcial: 3 apartados, 6 ejercicios.
+6. Tema 6 · Estructuras condicionales — Primer parcial: 3 apartados, 3 ejercicios.
+7. Tema 7 · Condicionales avanzadas — Primer parcial: 4 apartados, 3 ejercicios.
+8. Tema 8 · Listas y tuplas — Primer parcial: 5 apartados, 11 ejercicios.
+9. Tema 9 · for y while: cuándo usar cada uno — Primer parcial: 3 apartados, 2 ejercicios.
+10. Tema 10 · Bucle for — Primer parcial: 8 apartados, 13 ejercicios.
+11. Tema 11 · Bucle while — Primer parcial: 4 apartados, 6 ejercicios.
+12. Tema 12 · Funciones — Primer parcial: 7 apartados, 17 ejercicios.
+13. Tema 13 · Diccionarios — Segundo parcial: 4 apartados, 4 ejercicios.
+14. Tema 14 · Bucles con diccionarios — Segundo parcial: 6 apartados, 13 ejercicios.
+15. Tema 15 · NumPy: vectores y matrices — Segundo parcial: 5 apartados, 3 ejercicios.
+16. Tema 16 · Pandas — Segundo parcial: 9 apartados, 16 ejercicios.
 
-**Numeración:** los temas van del 1 al 16 en el orden de clase. Las unidades agrupan los temas para los permisos, los parciales, las tareas y los códigos de los ejercicios. Por eso el Tema 8 es de la Unidad 1 aunque se dicte después de los Temas 6 y 7, que son de la Unidad 2.
+**Numeración:** los temas van del 1 al 16 en el orden de clase. Cada tema tiene su publicación, su parcial, sus diapositivas, su apunte, sus ejercicios y su tarea.
 
 Cada tema es una página con su objetivo, sus apartados, ejemplos con salida real, los ejercicios que le corresponden y un resumen final. Además tiene sus diapositivas, su tarea y, salvo el Tema 15, su guía y su hoja de ejercicios.
 

@@ -2,7 +2,7 @@
 
 **Objetivo del tema:** escribir funciones reutilizables.
 
-**Dónde está:** Unidad 3 (Funciones) · Primer parcial · 4 h de clase.
+**Dónde está:** Primer parcial · 4 h de clase.
 
 **Al terminar, puedes:**
 
@@ -108,11 +108,11 @@ print(doble(4))
 print(sin_resultado(4))
 ```
 
-**Practica:** Saludar (fácil) está en la sección Ejercicios como U3-01.
+**Practica:** Saludar (fácil), en la sección Ejercicios.
 
-**Practica:** ¿Qué imprime? (intermedio) está en la sección Ejercicios como U3-07.
+**Practica:** ¿Qué imprime? (intermedio), en la sección Ejercicios.
 
-**Practica también:** Área y perímetro (U3-02), en la sección Ejercicios.
+**Practica también:** Área y perímetro, en la sección Ejercicios.
 
 ## 12.3 Parámetros y formas de llamar
 
@@ -146,7 +146,7 @@ SyntaxError: parameter without a default follows parameter with a default
 - **`precio()`:** Cómo se reparten los datos: Falta un obligatorio · Resultado real: `TypeError`
 - **`precio(100, 0.12, 5)`:** Cómo se reparten los datos: Sobra un argumento · Resultado real: `TypeError`
 
-**Practica:** Precio con descuento (fácil) está en la sección Ejercicios como U3-03.
+**Practica:** Precio con descuento (fácil), en la sección Ejercicios.
 
 ## 12.4 Varios valores y reutilizar
 
@@ -169,7 +169,7 @@ def dos_valores():
 a, b, c = dos_valores()
 ```
 
-**Practica:** Resumen de notas (intermedio) está en la sección Ejercicios como U3-05.
+**Practica:** Resumen de notas (intermedio), en la sección Ejercicios.
 
 ### Una función puede usar otras funciones
 
@@ -205,7 +205,7 @@ print(contar_aprobados([7, 4, 9, 6]))
 print(contar_aprobados([7, 4, 9, 6], 7))
 ```
 
-**Practica también:** Separar un registro (U3-06), Separar una fecha (U3-10), Factura en partes (U3-11), Generar un usuario (U3-12), Índices: primero y último (U3-14), Índices: buscar una posición (U3-15), Índices: mayor y menor con posición (U3-16), Índices: rotar a la derecha (U3-17), en la sección Ejercicios.
+**Practica también:** Separar un registro, Separar una fecha, Factura en partes, Generar un usuario, Índices: primero y último, Índices: buscar una posición, Índices: mayor y menor con posición, Índices: rotar a la derecha, en la sección Ejercicios.
 
 ## 12.5 Variables locales
 
@@ -247,7 +247,7 @@ def calcular_iva(valor, tasa):
 print(calcular_iva(100, 0.15))
 ```
 
-**Practica:** Quitar una variable externa (intermedio) está en la sección Ejercicios como U3-08.
+**Practica:** Quitar una variable externa (intermedio), en la sección Ejercicios.
 
 ## 12.6 Funciones booleanas
 
@@ -294,7 +294,7 @@ def clasificar(nota):
 print(clasificar(9.5), clasificar(7), clasificar(4))
 ```
 
-**Practica:** Función booleana (fácil) está en la sección Ejercicios como U3-04.
+**Practica:** Función booleana (fácil), en la sección Ejercicios.
 
 ## 12.7 Buenas prácticas e IA
 
@@ -339,9 +339,9 @@ globales. Explica cada línea y dame
 dos ejemplos de llamada.
 ```
 
-**Practica:** Revisar código de una IA (intermedio) está en la sección Ejercicios como U3-09.
+**Practica:** Revisar código de una IA (intermedio), en la sección Ejercicios.
 
-**Practica:** Corregir un programa (avanzado) está en la sección Ejercicios como U3-13.
+**Practica:** Corregir un programa (avanzado), en la sección Ejercicios.
 
 ### Ejercicio: Estadísticas de una lista
 

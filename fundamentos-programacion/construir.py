@@ -76,8 +76,8 @@ shutil.rmtree(SALIDA, ignore_errors=True)
 SALIDA.mkdir()
 TEMARIO = json.loads((FUENTE / "temario.json").read_text(encoding="utf8"))
 PUBLICO = RAIZ / "plataforma/publico/ejercicios.json"
-_PUB = json.loads(PUBLICO.read_text(encoding="utf8")) if PUBLICO.exists() else {"unidades": [], "bancoTareas": []}
-BANCO_PUBLICO = {e["id"]: e for u in _PUB["unidades"] for e in u["ejercicios"]}
+_PUB = json.loads(PUBLICO.read_text(encoding="utf8")) if PUBLICO.exists() else {"temas": [], "bancoTareas": []}
+BANCO_PUBLICO = {e["id"]: e for u in _PUB["temas"] for e in u["ejercicios"]}
 TAREAS_POR_TEMA = {}
 for _u in _PUB["bancoTareas"]:
     for _e in _u["ejercicios"]:
@@ -86,7 +86,7 @@ PARCIAL = {"p1": "Primer parcial", "p2": "Segundo parcial"}
 
 
 def parcial(t):
-    return PARCIAL[TEMARIO["unidades"][str(t["unidad"])]["parcial"]]
+    return PARCIAL[t["parcial"]]
 
 
 def objetivo_de(t):
@@ -98,12 +98,12 @@ def n_ejercicios(t):
     return sum(len(a["ejercicios"]) for a in t["apartados"])
 
 
-MAPA = "\n".join(f"{i}. Tema {t['n']} · {t['titulo']} — {parcial(t)}, Unidad {t['unidad']}: {len(t['apartados'])} apartados, {n_ejercicios(t)} ejercicios." for i, t in enumerate(TEMARIO["temas"], 1))
-RESUMEN = "\n".join(f"- **Tema {t['n']}. {t['titulo']}:** Unidad {t['unidad']} · {parcial(t)} · {t['horas']} h · {len(t['apartados'])} apartados · {n_ejercicios(t)} ejercicios." for t in TEMARIO["temas"])
+MAPA = "\n".join(f"{i}. Tema {t['n']} · {t['titulo']} — {parcial(t)}: {len(t['apartados'])} apartados, {n_ejercicios(t)} ejercicios." for i, t in enumerate(TEMARIO["temas"], 1))
+RESUMEN = "\n".join(f"- **Tema {t['n']}. {t['titulo']}:** {parcial(t)} · {t['horas']} h · {len(t['apartados'])} apartados · {n_ejercicios(t)} ejercicios." for t in TEMARIO["temas"])
 PROGRAMA = []
 for t in TEMARIO["temas"]:
-    PROGRAMA += [f"### Tema {t['n']}. {t['titulo']}", f"**{parcial(t)} · Unidad {t['unidad']} · {t['horas']} h.** Objetivo: {objetivo_de(t)}"]
-    PROGRAMA.append("\n".join(f"- **{a['id']} {a['titulo']}:** {', '.join(a['aprendes'])}." + (f" Ejercicios: {', '.join(e.upper() for e in a['ejercicios'])}." if a["ejercicios"] else "") for a in t["apartados"]))
+    PROGRAMA += [f"### Tema {t['n']}. {t['titulo']}", f"**{parcial(t)} · {t['horas']} h.** Objetivo: {objetivo_de(t)}"]
+    PROGRAMA.append("\n".join(f"- **{a['id']} {a['titulo']}:** {', '.join(a['aprendes'])}." + (f" Ejercicios: {len(a['ejercicios'])}." if a["ejercicios"] else "") for a in t["apartados"]))
     if t["n"] in TAREAS_POR_TEMA:
         PROGRAMA.append("**Tarea:** " + ", ".join(e["titulo"] for e in TAREAS_POR_TEMA[t["n"]]) + ".")
 PROGRAMA = "\n\n".join(PROGRAMA)
@@ -116,14 +116,14 @@ for f in sorted(FUENTE.glob("*.md")):
     total += n
     (SALIDA / f.name).write_text(texto, encoding="utf8")
 
-banco = ["# Banco de ejercicios", "Todos los ejercicios de la plataforma, por tema y apartado, con su código."]
+banco = ["# Banco de ejercicios", "Todos los ejercicios de la plataforma, por tema y apartado."]
 for t in TEMARIO["temas"]:
     banco.append(f"## Tema {t['n']} · {t['titulo']}")
-    filas = [f"- **{a['id']} · {e.upper()}:** {BANCO_PUBLICO[e]['titulo']} ({BANCO_PUBLICO[e]['nivel'].lower()})" for a in t["apartados"] for e in a["ejercicios"] if e in BANCO_PUBLICO]
+    filas = [f"- **{a['id']}:** {BANCO_PUBLICO[e]['titulo']} ({BANCO_PUBLICO[e]['nivel'].lower()})" for a in t["apartados"] for e in a["ejercicios"] if e in BANCO_PUBLICO]
     banco.append("\n".join(filas) if filas else "Este tema se practica con los ejercicios de sus diapositivas.")
 banco += ["## Enlaces de la web del curso", "Ejercicios originales de programacion.espol.edu.ec. Pendiente: estos cuadernos no se han abierto."]
-for n, u in enumerate(WEB, 1):
-    banco += [f"### Unidad {n} · {u['title']}", "\n".join(f"- [ ] **{e['difficulty']}:** [{e['title']}]({e['solutionLink']})" for e in u["exercises"])]
+for u in WEB:
+    banco += [f"### {u['title']}", "\n".join(f"- [ ] **{e['difficulty']}:** [{e['title']}]({e['solutionLink']})" for e in u["exercises"])]
 (SALIDA / "21 Banco de ejercicios.md").write_text("\n\n".join(banco) + "\n", encoding="utf8")
 
 with zipfile.ZipFile(RAIZ / "Fundamentos de Programación - para importar.zip", "w", zipfile.ZIP_DEFLATED) as z:

@@ -103,7 +103,7 @@ export function copiarCurso(origen: Paralelo, datos: Datos, destino: { id: strin
     materia: destino.materia ?? origen.materia,
     color: destino.color ?? origen.color,
     estudiantes: [],
-    unidades: {},
+    temas: {},
     anuncios: [],
     clases: [],
     recursos: (origen.recursos ?? []).map((r) => ({ ...r, id: nuevoId() })),

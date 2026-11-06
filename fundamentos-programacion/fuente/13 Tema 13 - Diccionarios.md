@@ -2,7 +2,7 @@
 
 **Objetivo del tema:** guardar datos con nombre.
 
-**Dónde está:** Unidad 4 (Diccionarios) · Segundo parcial · 2 h de clase.
+**Dónde está:** Segundo parcial · 2 h de clase.
 
 **Al terminar, puedes:**
 
@@ -84,7 +84,7 @@ mal = {[1, 2]: "lista"}
 
 Caso especial: `in` busca entre las claves, no entre los valores. Para buscar un valor: `0.25 in precios.values()`.
 
-**Practica:** Consultar sin error (fácil) está en la sección Ejercicios como U4-03.
+**Practica:** Consultar sin error (fácil), en la sección Ejercicios.
 
 ## 13.3 Modificar y métodos
 
@@ -122,9 +122,9 @@ print(stock)
 - **`max(notas)`:** Devuelve: ¡La mayor clave, no el mayor valor! · Resultado real (como lista): `'luis'`
 - **`sorted(notas)`:** Devuelve: Las claves ordenadas · Resultado real (como lista): `['ana', 'luis']`
 
-**Practica:** Sumar valores (fácil) está en la sección Ejercicios como U4-04.
+**Practica:** Sumar valores (fácil), en la sección Ejercicios.
 
-**Practica también:** Índices: una lista dentro de un diccionario (U4-14), en la sección Ejercicios.
+**Practica también:** Índices: una lista dentro de un diccionario, en la sección Ejercicios.
 
 ## 13.4 Crear y copiar
 
@@ -195,7 +195,7 @@ Crea un diccionario `producto` con `nombre: "cuaderno"`, `precio: 1.25` y `stock
 sin color
 ```
 
-**Practica también:** Agenda desde el teclado (U4-17), en la sección Ejercicios.
+**Practica también:** Agenda desde el teclado, en la sección Ejercicios.
 
 ## Resumen del tema
 

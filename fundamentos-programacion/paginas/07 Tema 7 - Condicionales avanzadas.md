@@ -2,7 +2,7 @@
 
 **Objetivo del tema:** escribir decisiones robustas.
 
-**Dónde está:** Unidad 2 (Estructuras de Control) · Primer parcial · 3 h de clase.
+**Dónde está:** Primer parcial · 3 h de clase.
 
 **Al terminar, puedes:**
 
@@ -166,7 +166,7 @@ else:
 
 Con `texto = "abc"`, `lista = []` y `divisor = 0`. Pon primero la condición que protege a la segunda.
 
-**Practica también:** Dividir con cuidado (U2-24), en la sección Ejercicios.
+**Practica también:** Dividir con cuidado, en la sección Ejercicios.
 
 ## 7.3 if anidados
 
@@ -326,7 +326,7 @@ else:
 print("A" if 0.1 + 0.2 == 0.3 else "B")
 ```
 
-**Practica:** Validar un código (avanzado) está en la sección Ejercicios como U2-13.
+**Practica:** Validar un código (avanzado), en la sección Ejercicios.
 
 ### Ejercicio: Calculadora segura
 
@@ -349,7 +349,7 @@ Operación: /
 No se puede dividir entre cero
 ```
 
-**Practica también:** Nombre del día con match (U2-25), en la sección Ejercicios.
+**Practica también:** Nombre del día con match, en la sección Ejercicios.
 
 ## Resumen del tema
 

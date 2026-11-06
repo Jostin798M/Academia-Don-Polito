@@ -318,7 +318,7 @@ try {
   const noEmpieza = await page.evaluate(async () => (await fetch("/api/examen/iniciar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ examenId: "no-existe" }) })).status);
   check("no puede empezar un examen ajeno", noEmpieza === 404);
   const m = await page.evaluate(async () => (await fetch("/materia/ejercicios.json")).json());
-  const casos = m.unidades.flatMap((u) => u.ejercicios);
+  const casos = m.temas.flatMap((u) => u.ejercicios);
   check("una traza no trae su respuesta", casos.filter((e) => e.tipo === "traza").every((e) => e.casos.every((c) => c.esperada === undefined)));
   check("solo llega la salida de ejemplo", casos.every((e) => e.casos.slice(1).every((c) => c.esperada === undefined)));
   check("los archivos privados siguen cerrados", (await page.evaluate(async () => (await fetch("/materia-profesor/soluciones.json")).status)) === 403 && (await page.evaluate(async () => (await fetch("/materia/ruta.json")).status)) === 404);

@@ -30,8 +30,8 @@ export interface Ejercicio {
   casos: Caso[];
 }
 
-export interface Unidad {
-  unidad: number;
+export interface Tema {
+  tema: number;
   titulo: string;
   indicacion: string;
   referencia: [string, string[]][];
@@ -52,15 +52,14 @@ export interface ApartadoRuta {
 }
 
 export interface Materia {
-  unidades: Unidad[];
+  temas: Tema[];
   pdfs: PdfPublicado[];
   /** Enunciados de tareas, distintos de la práctica. Un estudiante solo recibe los que tiene asignados. */
-  bancoTareas?: Unidad[];
-  /** Unidades que el estudiante no compró: solo su nombre, sin contenido. */
-  bloqueadas?: { unidad: number; titulo: string; parcial: string }[];
+  bancoTareas?: Tema[];
+  /** Temas que el estudiante no compró: solo su nombre, sin contenido. */
+  bloqueadas?: { tema: number; titulo: string; parcial: string }[];
   /** Ruta del curso: el orden de los apartados, lo que enseña cada uno y sus ejercicios. */
-  /** Cada entrada es un tema: `unidad` decide el acceso y `tema` el orden de clase. */
-  ruta?: { unidades: { unidad: number; tema: number; titulo: string; apartados: ApartadoRuta[] }[] };
+    ruta?: { temas: { tema: number; titulo: string; apartados: ApartadoRuta[] }[] };
 }
 
 export const materiaAtom = createAtom<Materia | null>(null);
@@ -86,7 +85,7 @@ export async function cargarMateria() {
   }
 }
 
-// El servidor entrega a cada persona solo las unidades de sus parciales.
+// El servidor entrega a cada persona solo los temas de sus parciales.
 if (typeof window !== "undefined") {
   window.addEventListener("acceso-cambio", () => {
     if (materiaAtom.get()) void leerMateria().catch(() => {});
@@ -130,15 +129,15 @@ export const normalizar = (t: string) =>
     .trimEnd();
 
 export const MENSAJE_REGLA: Record<string, string> = {
-  def: "Esta unidad se resuelve sin definir funciones.",
-  if: "Esta unidad se resuelve sin if.",
-  for: "Esta unidad se resuelve sin for.",
-  while: "Esta unidad se resuelve sin while.",
+  def: "Este tema se resuelve sin definir funciones.",
+  if: "Este tema se resuelve sin if.",
+  for: "Este tema se resuelve sin for.",
+  while: "Este tema se resuelve sin while.",
   comprehension: "Aquí no se usan comprehensions.",
   break: "Regla del curso: no usar break.",
   continue: "Regla del curso: no usar continue.",
   pass: "Regla del curso: no usar pass.",
-  dict: "Los diccionarios se ven en la Unidad 4.",
+  dict: "Los diccionarios se ven en la Tema 4.",
   anidada: "Regla del curso: solo listas de un nivel.",
   dict_anidado: "Regla del curso: solo diccionarios de un nivel.",
   numpy: "Este ejercicio se resuelve sin NumPy.",
@@ -156,7 +155,7 @@ const NOMBRE_RECURSO: Record<string, string> = { Diapositivas: "Diapositivas", G
 export function pdfsPorTema(pdfs: PdfPublicado[]): { tema: number; titulo: string; pdfs: (PdfPublicado & { nombre: string })[] }[] {
   const grupos = new Map<number, { tema: number; titulo: string; pdfs: (PdfPublicado & { nombre: string })[] }>();
   for (const p of pdfs) {
-    const m = /Tema (\d+) \(Unidad \d+\) - (.+)$/.exec(p.titulo);
+    const m = /Tema (\d+) - (.+)$/.exec(p.titulo);
     const tema = m ? Number(m[1]) : 0;
     if (!grupos.has(tema)) grupos.set(tema, { tema, titulo: m ? `Tema ${tema} · ${m[2].replace(" - ", ": ")}` : "Otros", pdfs: [] });
     grupos.get(tema)!.pdfs.push({ ...p, nombre: m ? (NOMBRE_RECURSO[p.grupo] ?? p.grupo) : p.titulo });

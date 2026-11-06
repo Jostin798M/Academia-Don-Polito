@@ -2,7 +2,7 @@
 
 **Objetivo del tema:** analizar una tabla de datos.
 
-**Dónde está:** Unidad 5 (Procesamiento de Datos) · Segundo parcial · 4 h de clase.
+**Dónde está:** Segundo parcial · 4 h de clase.
 
 **Al terminar, puedes:**
 
@@ -106,7 +106,7 @@ Salida:
 <class 'pandas.Series'>
 ```
 
-**Practica:** Crear un DataFrame (fácil) está en la sección Ejercicios como U5-01.
+**Practica:** Crear un DataFrame (fácil), en la sección Ejercicios.
 
 ## 16.2 Seleccionar con loc e iloc
 
@@ -145,9 +145,9 @@ Name: nota, dtype: int64
 - **`type(df[["nombre", "final"]])`:** Qué selecciona: Doble corchete · Resultado real: `'DataFrame'`
 - **`df["nota"]`:** Qué selecciona: Una columna que no existe · Resultado real: `KeyError`
 
-**Practica:** Seleccionar columnas y filas (fácil) está en la sección Ejercicios como U5-02.
+**Practica:** Seleccionar columnas y filas (fácil), en la sección Ejercicios.
 
-**Practica también:** Índices: posición con iloc (U5-14), Índices: loc frente a iloc (U5-15), en la sección Ejercicios.
+**Practica también:** Índices: posición con iloc, Índices: loc frente a iloc, en la sección Ejercicios.
 
 ## 16.3 Columnas calculadas
 
@@ -177,7 +177,7 @@ Salida:
 1   Luis  Electronica       5.5
 ```
 
-**Practica:** Columna calculada (fácil) está en la sección Ejercicios como U5-03.
+**Practica:** Columna calculada (fácil), en la sección Ejercicios.
 
 ## 16.4 Mirar y describir la tabla
 
@@ -228,7 +228,7 @@ min    5.000000  4.000000
 max    9.000000  9.000000
 ```
 
-**Practica:** Estadísticas básicas (fácil) está en la sección Ejercicios como U5-04.
+**Practica:** Estadísticas básicas (fácil), en la sección Ejercicios.
 
 ## 16.5 Archivos CSV
 
@@ -266,7 +266,7 @@ Luis,9
 - **`index_col`:** Para qué sirve: Usar una columna como índice · Ejemplo: `index_col="nombre"`
 - **`index=False`:** Para qué sirve: Al guardar, no escribir el índice · Ejemplo: `df.to_csv("salida.csv", index=False)`
 
-**Practica también:** Reporte en un archivo (U5-10), en la sección Ejercicios.
+**Practica también:** Reporte en un archivo, en la sección Ejercicios.
 
 ## 16.6 Filtros
 
@@ -307,9 +307,9 @@ Name: final, dtype: bool
 
 Cada condición va entre paréntesis. Con `and` y `or` Python da `ValueError`: usa `&` y `|`.
 
-**Practica:** Filtrar con dos condiciones (intermedio) está en la sección Ejercicios como U5-05.
+**Practica:** Filtrar con dos condiciones (intermedio), en la sección Ejercicios.
 
-**Practica también:** Consultar una categoría (U5-12), en la sección Ejercicios.
+**Practica también:** Consultar una categoría, en la sección Ejercicios.
 
 ## 16.7 Reemplazar con mask
 
@@ -335,13 +335,13 @@ Salida:
 4  Marta      7         7
 ```
 
-**Practica:** Reemplazar valores (intermedio) está en la sección Ejercicios como U5-09.
+**Practica:** Reemplazar valores (intermedio), en la sección Ejercicios.
 
 ## 16.8 Ordenar y contar
 
 ### sort_values ordena; value_counts cuenta cada valor
 
-**ventas.csv:** Es el archivo de los ejercicios u5-06 y u5-07. `df["ciudad"].unique()` lista las ciudades distintas.
+**ventas.csv:** Es el archivo de los ejercicios «Agrupar por categoría» y «Ordenar y contar». `df["ciudad"].unique()` lista las ciudades distintas.
 
 ```python
 import pandas as pd
@@ -363,7 +363,7 @@ Ropa     3
 Name: count, dtype: int64
 ```
 
-**Practica también:** Ordenar y contar (U5-07), Índices: el mejor tras ordenar (U5-16), en la sección Ejercicios.
+**Practica también:** Ordenar y contar, Índices: el mejor tras ordenar, en la sección Ejercicios.
 
 ## 16.9 Agrupar y repaso
 
@@ -393,11 +393,11 @@ Hogar        250      3
 Ropa         370      3
 ```
 
-**Practica:** Agrupar por categoría (intermedio) está en la sección Ejercicios como U5-06.
+**Practica:** Agrupar por categoría (intermedio), en la sección Ejercicios.
 
-**Practica:** ¿Qué imprime? (intermedio) está en la sección Ejercicios como U5-08.
+**Practica:** ¿Qué imprime? (intermedio), en la sección Ejercicios.
 
-**Practica:** Corregir un programa (avanzado) está en la sección Ejercicios como U5-13.
+**Practica:** Corregir un programa (avanzado), en la sección Ejercicios.
 
 ### Ejercicio: Reporte por carrera
 
@@ -426,7 +426,7 @@ Name: promedio, dtype: float64
 Ana
 ```
 
-**Practica también:** Resumen por carrera (U5-11), en la sección Ejercicios.
+**Practica también:** Resumen por carrera, en la sección Ejercicios.
 
 ## Resumen del tema
 

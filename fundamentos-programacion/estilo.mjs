@@ -8,7 +8,7 @@ const { temas } = JSON.parse(readFileSync(new URL("./fuente/temario.json", impor
 
 const PAGINAS = {
   "00": { icono: "🐍", colores: ["#0b3c6f", "#1f7a8c"], codigo: ['print("Fundamentos de Programación")', 'import pandas as pd', 'def resolver(problema):', 'for tema in curso:'] },
-  ...Object.fromEntries(temas.map((t) => [String(t.n).padStart(2, "0"), { icono: t.icono, colores: COLORES[t.unidad], codigo: t.codigo }])),
+  ...Object.fromEntries(temas.map((t) => [String(t.n).padStart(2, "0"), { icono: t.icono, colores: COLORES[t.origen], codigo: t.codigo }])),
   "17": { icono: "📋", colores: ["#334155", "#64748b"], codigo: ["CCPG1043", "horas = 48", "temas = 16", 'objetivos = ["modelar", "depurar"]'] },
   "18": { icono: "📝", colores: ["#7c2d12", "#ca8a04"], codigo: ["# Primera evaluación", "# Segunda evaluación", "# Tercera evaluación", "palabras = texto.split()", 'if valor.isdigit():'] },
   "19": { icono: "🏆", colores: ["#4c1d95", "#f59e0b"], codigo: ['evento = "PyWeekend"', "horas = 48", "equipos.append(nuevo)", 'print("¡A programar!")'] },

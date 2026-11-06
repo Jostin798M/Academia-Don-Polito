@@ -2,7 +2,7 @@
 
 **Objetivo del tema:** pedir datos y trabajar con ellos.
 
-**Dónde está:** Unidad 1 (Variables y Tipos de Datos) · Primer parcial · 2 h de clase.
+**Dónde está:** Primer parcial · 2 h de clase.
 
 **Al terminar, puedes:**
 
@@ -82,9 +82,9 @@ print(f"Total: {total:.2f}")
 print(f"Con IVA: {round(total * 1.15, 2)}")
 ```
 
-**Practica:** Total de una compra (fácil) está en la sección Ejercicios como U1-02.
+**Practica:** Total de una compra (fácil), en la sección Ejercicios.
 
-**Practica también:** Índices: posiciones de una palabra (U1-14), Índices: partes de una cédula (U1-17), en la sección Ejercicios.
+**Practica también:** Índices: posiciones de una palabra, Índices: partes de una cédula, en la sección Ejercicios.
 
 ## 5.2 Separar con split
 
@@ -112,9 +112,9 @@ print(anio + 1)
 
 Caso especial: `split()` sin argumento corta por cualquier cantidad de espacios; `split(" ")` deja partes vacías si hay espacios dobles.
 
-**Practica:** Cambiar el formato de una fecha (intermedio) está en la sección Ejercicios como U1-05.
+**Practica:** Cambiar el formato de una fecha (intermedio), en la sección Ejercicios.
 
-**Practica también:** Procesar un registro (U1-06), en la sección Ejercicios.
+**Practica también:** Procesar un registro, en la sección Ejercicios.
 
 ## 5.3 Errores típicos y práctica
 
@@ -143,7 +143,7 @@ Registro: ana;8.5;9
 Ana: promedio 8.8
 ```
 
-**Practica:** Generar un usuario (avanzado) está en la sección Ejercicios como U1-10.
+**Practica:** Generar un usuario (avanzado), en la sección Ejercicios.
 
 ## Resumen del tema
 

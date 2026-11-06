@@ -14,7 +14,8 @@ FUENTE = RAIZ / "fuente"
 A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
 P = "{http://schemas.openxmlformats.org/presentationml/2006/main}"
 temario = json.loads((FUENTE / "temario.json").read_text(encoding="utf8"))
-titulos_banco = {e["id"]: e for u in json.loads((RAIZ / "plataforma/publico/ejercicios.json").read_text(encoding="utf8"))["unidades"] for e in u["ejercicios"]}
+titulos_banco = {e["id"]: e for u in json.loads((RAIZ / "plataforma/publico/ejercicios.json").read_text(encoding="utf8"))["temas"] for e in u["ejercicios"]}
+PRACTICAS = json.loads((FUENTE / "extras" / "practicas.json").read_text(encoding="utf8"))
 avisos = []
 
 
@@ -194,11 +195,10 @@ def cuerpo_diapositiva(z, n, ref):
     nombre = titulo["lineas"][0] if titulo else f"Diapositiva {n}"
     etiqueta = kicker["lineas"][0] if kicker else ""
     resto = [f for f in formas if f is not titulo and f is not kicker]
-    m = re.search(r"\bU(\d)-(\d\d)\b", etiqueta)
-    if m:
-        id_ = f"u{m.group(1)}-{m.group(2)}"
+    id_ = PRACTICAS.get(f"{ref.split()[1]}-{n}")
+    if id_:
         e = titulos_banco[id_]
-        return f"**Practica:** {e['titulo']} ({e['nivel'].lower()}) está en la sección Ejercicios como {m.group(0)}.\n"
+        return f"**Practica:** {e['titulo']} ({e['nivel'].lower()}), en la sección Ejercicios.\n"
     oculto = "RETO DE TRAZA" in etiqueta
     # Primero se separa cada salida: es la forma de código que está justo debajo de su etiqueta.
     salidas = []
@@ -303,9 +303,8 @@ for t in temario["temas"]:
     if falta:
         avisos.append(f"{ref}: diapositivas sin apartado {sorted(falta)}")
     frase, objetivos, regla = tarjeta_objetivos(z)
-    u = temario["unidades"][str(t["unidad"])]
-    parcial = "Primer parcial" if u["parcial"] == "p1" else "Segundo parcial"
-    md = [f"# Tema {t['n']} · {t['titulo']}", "**Objetivo del tema:** " + re.sub(r"^Al terminar podrás ", "", frase).rstrip(".") + ".", f"**Dónde está:** Unidad {t['unidad']} ({u['titulo']}) · {parcial} · {t['horas']} h de clase.", "**Al terminar, puedes:**", "\n".join(f"- {o}" for o in objetivos)]
+    parcial = "Primer parcial" if t["parcial"] == "p1" else "Segundo parcial"
+    md = [f"# Tema {t['n']} · {t['titulo']}", "**Objetivo del tema:** " + re.sub(r"^Al terminar podrás ", "", frase).rstrip(".") + ".", f"**Dónde está:** {parcial} · {t['horas']} h de clase.", "**Al terminar, puedes:**", "\n".join(f"- {o}" for o in objetivos)]
     if regla:
         md.append(f"**Regla de este tema:** {regla}")
     md.append("**Apartados:**\n\n" + "\n".join(f"- {a['id']} {a['titulo']}" for a in t["apartados"]))
@@ -315,10 +314,9 @@ for t in temario["temas"]:
         if extra.exists():
             md.append(extra.read_text(encoding="utf8").strip())
         md += [cuerpo_diapositiva(z, d, ref).strip() for d in a["diapositivas"]]
-        en_diapos = "\n".join(md)
-        faltantes = [e for e in a["ejercicios"] if e.upper() not in en_diapos]
+        faltantes = [e for e in a["ejercicios"] if e not in [PRACTICAS.get(f"{t['n']}-{d}") for d in a["diapositivas"]]]
         if faltantes:
-            md.append("**Practica también:** " + ", ".join(f"{titulos_banco[e]['titulo']} ({e.upper()})" for e in faltantes) + ", en la sección Ejercicios.")
+            md.append("**Practica también:** " + ", ".join(titulos_banco[e]["titulo"] for e in faltantes) + ", en la sección Ejercicios.")
     md.append(cierre(z, total, ref).strip())
     nombre = f"{t['n']:02d} Tema {t['n']} - {re.sub(r'[:/]', ' -', t['titulo'])}.md"
     (FUENTE / nombre).write_text(("\n\n".join(md) + "\n").replace("Pregunta para la clase:", "Piensa:"), encoding="utf8")

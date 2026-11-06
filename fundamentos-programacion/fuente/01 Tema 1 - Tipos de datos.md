@@ -2,7 +2,7 @@
 
 **Objetivo del tema:** reconocer y usar los tipos básicos.
 
-**Dónde está:** Unidad 1 (Variables y Tipos de Datos) · Primer parcial · 2 h de clase.
+**Dónde está:** Primer parcial · 2 h de clase.
 
 **Al terminar, puedes:**
 
@@ -54,7 +54,7 @@ print(type(3.0))
 
 Ojo: `"25"` es texto, no número. Y `3.0` es `float` aunque no tenga decimales visibles.
 
-**Practica también:** Reconocer tipos con type (U1-21), en la sección Ejercicios.
+**Practica también:** Reconocer tipos con type, en la sección Ejercicios.
 
 ## 1.2 Números y operadores
 
@@ -101,7 +101,7 @@ print(round(0.1 + 0.2, 2))
 
 Ante la duda, usa paréntesis: hacen el código más claro y evitan errores.
 
-**Practica también:** Operaciones sin variables (U1-20), en la sección Ejercicios.
+**Practica también:** Operaciones sin variables, en la sección Ejercicios.
 
 ## 1.3 Texto y valores booleanos
 
@@ -171,7 +171,7 @@ print(bool("False"), bool(0))
 print(type(2 + 3.0))
 ```
 
-**Practica también:** ¿Qué tipo resulta? (U1-22), en la sección Ejercicios.
+**Practica también:** ¿Qué tipo resulta?, en la sección Ejercicios.
 
 ## Resumen del tema
 

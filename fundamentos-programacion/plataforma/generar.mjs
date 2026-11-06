@@ -30,12 +30,13 @@ const correr = (peticion) =>
   }, peticion);
 
 const problemas = [];
-const unidades = [];
+const practica = [];
 const fuentes = []; // Texto de las soluciones, para comprobar que no se publica.
 
-const bancoTareas = [];
+const enunciados = [];
+const referencias = new Map();
 // Primero los ejercicios de práctica; después las tareas, que son otros enunciados con las mismas reglas.
-for (const [n, prefijo, destino] of [1, 2, 3, 4, 5].map((x) => [x, "u", unidades]).concat([1, 2, 3, 4, 5].map((x) => [x, "t", bancoTareas]))) {
+for (const [n, prefijo, destino] of [1, 2, 3, 4, 5].map((x) => [x, "u", practica]).concat([1, 2, 3, 4, 5].map((x) => [x, "t", enunciados]))) {
   const { HOJA: HOJA_UNIDAD } = await import(join(RAIZ, "pdf", "hojas", `unidad-${n}.mjs`));
   const HOJA = prefijo === "u" ? HOJA_UNIDAD : { ...HOJA_UNIDAD, ejercicios: (await import(join(RAIZ, "pdf", "tareas", `unidad-${n}.mjs`))).TAREAS };
   const ejercicios = [];
@@ -72,8 +73,23 @@ for (const [n, prefijo, destino] of [1, 2, 3, 4, 5].map((x) => [x, "u", unidades
       casos,
     });
   }
-  destino.push({ unidad: n, titulo: HOJA.titulo, indicacion: HOJA.indicacion, referencia: HOJA.referencia, ejercicios });
+  destino.push(...ejercicios);
+  referencias.set(n, HOJA_UNIDAD);
 }
+
+// Todo se publica por tema, en orden de clase. Los identificadores de los ejercicios no cambian: de ellos dependen el progreso y las entregas.
+const { temas: TEMARIO } = JSON.parse(readFileSync(join(RAIZ, "fuente", "temario.json"), "utf8"));
+const { referenciaDelTema } = await import(join(RAIZ, "pdf", "referencia.mjs"));
+const temaDe = (e) => Math.max(...[...e.tema.matchAll(/(\d+)\.\d+/g)].map((m) => Number(m[1])));
+const porId = new Map(practica.map((e) => [e.id, e]));
+const entrada = (t, ejercicios) => ({ tema: t.n, titulo: t.titulo, indicacion: `Resuelve usando solo lo visto hasta el Tema ${t.n}.`, referencia: referenciaDelTema(referencias.get(t.origen), t.n, t.origen), ejercicios });
+const temas = TEMARIO.map((t) => entrada(t, t.apartados.flatMap((a) => a.ejercicios).map((id) => {
+  if (!porId.has(id)) throw new Error(`El temario pide ${id}, que no existe`);
+  return porId.get(id);
+})));
+const asignados = new Set(temas.flatMap((t) => t.ejercicios.map((e) => e.id)));
+for (const e of practica) if (!asignados.has(e.id)) throw new Error(`${e.id} no está en el temario`);
+const bancoTareas = TEMARIO.map((t) => entrada(t, enunciados.filter((e) => temaDe(e) === t.n))).filter((t) => t.ejercicios.length);
 
 // Banco de preguntas: la respuesta marcada se comprueba ejecutando el código.
 const { BANCO } = await import(join(AQUI, "banco", "preguntas.mjs"));
@@ -81,7 +97,7 @@ const banco = [];
 const limpiar = (t) => t.trimEnd();
 for (const [i, q] of BANCO.entries()) {
   const id = `banco-${i + 1}`;
-  const p = { id, tipo: q.tipo, enunciado: q.enunciado, unidad: q.unidad, tema: q.tema, codigoDado: q.codigoDado, comentarioCorrecto: q.comentarioCorrecto, comentarioIncorrecto: q.comentarioIncorrecto };
+  const p = { id, tipo: q.tipo, enunciado: q.enunciado, tema: q.tema, codigoDado: q.codigoDado, comentarioCorrecto: q.comentarioCorrecto, comentarioIncorrecto: q.comentarioIncorrecto };
   if (q.opciones) p.opciones = q.opciones.map((o, j) => ({ id: `${id}-${j}`, texto: o.texto, correcta: !!o.correcta }));
   if (q.tipo === "vf") p.opciones = [{ id: `${id}-v`, texto: "Verdadero", correcta: q.correcta }, { id: `${id}-f`, texto: "Falso", correcta: !q.correcta }];
   if (q.aceptadas) p.aceptadas = q.aceptadas;
@@ -119,11 +135,11 @@ for (const archivo of readdirSync(join(RAIZ, "pdfs")).filter((f) => f.endsWith("
   pdfs.push({ titulo: archivo.replace(/\.pdf$/, "").replace(/^Hoja de ejercicios /, "").replace(/^Guía /, "").replace(/^Diapositivas /, ""), grupo: archivo.startsWith("Guía") ? "Guías" : archivo.startsWith("Diapositivas") ? "Diapositivas" : "Hojas de ejercicios", archivo });
 }
 
-const titulosPractica = new Set(unidades.flatMap((u) => u.ejercicios).map((e) => e.titulo));
+const titulosPractica = new Set(practica.map((e) => e.titulo));
 for (const e of bancoTareas.flatMap((u) => u.ejercicios)) if (titulosPractica.has(e.titulo)) throw new Error(`La tarea «${e.titulo}» repite un ejercicio de práctica`);
-const json = JSON.stringify({ version: VERSION, unidades, bancoTareas, pdfs });
+const json = JSON.stringify({ version: VERSION, temas, bancoTareas, pdfs });
 // Ninguna línea propia de una solución puede quedar en el archivo público.
-const publicados = new Map([...unidades, ...bancoTareas].flatMap((u) => u.ejercicios).map((x) => [x.id, JSON.stringify(x)]));
+const publicados = new Map([...practica, ...enunciados].map((x) => [x.id, JSON.stringify(x)]));
 for (const { id, e } of fuentes) {
   const propio = publicados.get(id);
   const fuga = e.solucion.split("\n").map((l) => l.trim()).filter((l) => l.length > 12).find((l) => {
@@ -155,4 +171,4 @@ writeFileSync(join(profesor, "soluciones.json"), JSON.stringify(soluciones));
 writeFileSync(join(profesor, "banco.json"), JSON.stringify(banco));
 console.log(`${banco.length} preguntas de banco verificadas.`);
 console.log(`${bancoTareas.reduce((a, u) => a + u.ejercicios.length, 0)} tareas verificadas.`);
-console.log(`${unidades.reduce((a, u) => a + u.ejercicios.length, 0)} ejercicios y ${pdfs.length} PDF publicados con Pyodide ${VERSION}.`);
+console.log(`${practica.length} ejercicios y ${pdfs.length} PDF publicados con Pyodide ${VERSION}.`);

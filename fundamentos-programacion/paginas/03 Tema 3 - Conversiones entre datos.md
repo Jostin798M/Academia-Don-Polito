@@ -2,7 +2,7 @@
 
 **Objetivo del tema:** pasar un dato de un tipo a otro.
 
-**Dónde está:** Unidad 1 (Variables y Tipos de Datos) · Primer parcial · 2 h de clase.
+**Dónde está:** Primer parcial · 2 h de clase.
 
 **Al terminar, puedes:**
 
@@ -84,7 +84,7 @@ Salida:
 - **`int(" 42 ")`:** Resultado real: `42` · Por qué: Los espacios de los extremos se ignoran
 - **`str(3.0)`:** Resultado real: `'3.0'` · Por qué: Cualquier valor se puede pasar a texto
 
-**Practica también:** Convertir antes de operar (U1-25), Recortar o redondear (U1-26), en la sección Ejercicios.
+**Practica también:** Convertir antes de operar, Recortar o redondear, en la sección Ejercicios.
 
 ## 3.2 f-strings y formato
 
@@ -175,7 +175,7 @@ Total: $8.25
 8 8
 ```
 
-**Practica también:** Etiqueta de precio (U1-27), en la sección Ejercicios.
+**Practica también:** Etiqueta de precio, en la sección Ejercicios.
 
 ## Resumen del tema
 

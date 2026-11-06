@@ -2,7 +2,7 @@
 
 **Objetivo del tema:** hacer que el programa decida.
 
-**Dónde está:** Unidad 2 (Estructuras de Control) · Primer parcial · 2 h de clase.
+**Dónde está:** Primer parcial · 2 h de clase.
 
 **Al terminar, puedes:**
 
@@ -161,7 +161,7 @@ print("Aprobado")
 IndentationError: expected an indented block after 'if' statement on line 2
 ```
 
-**Practica también:** Aprobar con asistencia (U2-22), en la sección Ejercicios.
+**Practica también:** Aprobar con asistencia, en la sección Ejercicios.
 
 ## 6.3 El orden importa
 
@@ -248,7 +248,7 @@ if edad >= 18 or edad == 16:
 print("Listo")
 ```
 
-**Practica:** Clasificar una nota (fácil) está en la sección Ejercicios como U2-01.
+**Practica:** Clasificar una nota (fácil), en la sección Ejercicios.
 
 ### Ejercicio: Par o impar
 
@@ -285,7 +285,7 @@ Edad: 70
 Tarifa: $0.15
 ```
 
-**Practica también:** Descuento por compra (U2-23), en la sección Ejercicios.
+**Practica también:** Descuento por compra, en la sección Ejercicios.
 
 ## Resumen del tema
 

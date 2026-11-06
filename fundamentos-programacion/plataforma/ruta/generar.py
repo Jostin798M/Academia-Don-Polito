@@ -47,7 +47,7 @@ apartados = [a["id"] for t in temario["temas"] for a in t["apartados"]]
 pos = {a: i for i, a in enumerate(apartados)}
 soluciones = json.loads((RAIZ / "plataforma/profesor/soluciones.json").read_text(encoding="utf8"))
 publico = json.loads((RAIZ / "plataforma/publico/ejercicios.json").read_text(encoding="utf8"))
-titulos = {e["id"]: e["titulo"] for u in publico["unidades"] + publico["bancoTareas"] for e in u["ejercicios"]}
+titulos = {e["id"]: e["titulo"] for u in publico["temas"] + publico["bancoTareas"] for e in u["ejercicios"]}
 problemas = []
 
 
@@ -66,7 +66,7 @@ for u in publico["bancoTareas"]:
     for e in u["ejercicios"]:
         revisar(e["id"], max(re.findall(r"\d+\.\d+", e["tema"]), key=lambda x: pos[x]))
 
-ruta = {"unidades": [{"unidad": t["unidad"], "tema": t["n"], "titulo": t["titulo"], "apartados": [{"id": a["id"], "titulo": a["titulo"], "aprendes": a["aprendes"], "ejercicios": a["ejercicios"]} for a in t["apartados"]]} for t in temario["temas"]]}
+ruta = {"temas": [{"tema": t["n"], "titulo": t["titulo"], "apartados": [{"id": a["id"], "titulo": a["titulo"], "aprendes": a["aprendes"], "ejercicios": a["ejercicios"]} for a in t["apartados"]]} for t in temario["temas"]]}
 (RAIZ / "plataforma/publico/ruta.json").write_text(json.dumps(ruta, ensure_ascii=False), encoding="utf8")
 print("temas", len(temario["temas"]), "apartados", len(apartados), "ejercicios", sum(len(a["ejercicios"]) for t in temario["temas"] for a in t["apartados"]))
 print("problemas de orden", len(problemas))

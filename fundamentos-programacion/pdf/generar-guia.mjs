@@ -135,11 +135,11 @@ for (let i = 0; i < bloques.length; i++) {
 }
 
 // 4. Documento.
-const [c1, c2] = COLORES[tema.unidad];
+const [c1, c2] = COLORES[tema.origen];
 const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Guía del Tema ${n}: ${esc(titulo)}</title><meta name="author" content="${MARCA}"><style>${css(c1, c2)}.tabla{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:.92em}.tabla th,.tabla td{border:1px solid #d7dde8;padding:5px 8px;text-align:left;vertical-align:top}.tabla th{background:#f1f5fb}</style></head><body>
 <header class="portada">
   <div class="marca">${MARCA}</div>
-  <div class="materia">${MATERIA} · Guía del Tema ${n} · Unidad ${tema.unidad}</div>
+  <div class="materia">${MATERIA} · Guía del Tema ${n}</div>
   <h1>${esc(titulo)}</h1>
 </header>
 <section class="resumen">
@@ -163,6 +163,6 @@ if (prohibido) throw new Error(`Texto no apto para la guía: «${prohibido[0]}»
 // 5. Imprimir.
 const SALIDA = join(RAIZ, "pdfs");
 mkdirSync(SALIDA, { recursive: true });
-const destinoPdf = join(SALIDA, `Guía Tema ${String(n).padStart(2, "0")} (Unidad ${tema.unidad}) - ${titulo.replace(":", " -")}.pdf`);
+const destinoPdf = join(SALIDA, `Guía Tema ${String(n).padStart(2, "0")} - ${titulo.replace(":", " -")}.pdf`);
 await imprimir(html, destinoPdf, `Tema ${n}`);
 console.log(destinoPdf);

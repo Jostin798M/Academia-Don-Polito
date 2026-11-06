@@ -2,7 +2,7 @@
 
 **Objetivo del tema:** recorrer cualquier colección.
 
-**Dónde está:** Unidad 2 (Estructuras de Control) · Primer parcial · 4 h de clase.
+**Dónde está:** Primer parcial · 4 h de clase.
 
 **Al terminar, puedes:**
 
@@ -136,7 +136,7 @@ Salida:
 5 4 3 2 1 ¡Despegue!
 ```
 
-**Practica también:** Múltiplos (U2-03), Índices: recorrer con range(len()) (U2-15), en la sección Ejercicios.
+**Practica también:** Múltiplos, Índices: recorrer con range(len()), en la sección Ejercicios.
 
 ## 10.3 Elemento, índice o ambos
 
@@ -174,7 +174,7 @@ Salida:
 1 Luis
 ```
 
-**Practica también:** Índices: listas paralelas (U2-16), Índices: todas las posiciones de un valor (U2-17), en la sección Ejercicios.
+**Practica también:** Índices: listas paralelas, Índices: todas las posiciones de un valor, en la sección Ejercicios.
 
 ## 10.4 Patrones y traza vuelta por vuelta
 
@@ -230,11 +230,11 @@ Salida:
 [4]
 ```
 
-**Practica:** Contar pares (fácil) está en la sección Ejercicios como U2-02.
+**Practica:** Contar pares (fácil), en la sección Ejercicios.
 
-**Practica:** Contar vocales (intermedio) está en la sección Ejercicios como U2-07.
+**Practica:** Contar vocales (intermedio), en la sección Ejercicios.
 
-**Practica:** Múltiplos (fácil) está en la sección Ejercicios como U2-03.
+**Practica:** Múltiplos (fácil), en la sección Ejercicios.
 
 ### Seguir las variables vuelta por vuelta evita errores
 
@@ -281,7 +281,7 @@ Salida:
 3 6 9
 ```
 
-**Practica también:** Índices: comparar con el vecino (U2-18), Índices: mejor par de días (U2-20), Índices: ¿qué imprime? (U2-21), en la sección Ejercicios.
+**Practica también:** Índices: comparar con el vecino, Índices: mejor par de días, Índices: ¿qué imprime?, en la sección Ejercicios.
 
 ## 10.6 Mayor y menor
 
@@ -304,9 +304,9 @@ Salida:
 -1 -1 -8
 ```
 
-**Practica:** Mayor y su posición (intermedio) está en la sección Ejercicios como U2-05.
+**Practica:** Mayor y su posición (intermedio), en la sección Ejercicios.
 
-**Practica también:** Mayor racha de calor (U2-11), en la sección Ejercicios.
+**Practica también:** Mayor racha de calor, en la sección Ejercicios.
 
 ## 10.7 Listas sin repetidos
 
@@ -333,7 +333,7 @@ Salida:
 [1, 2, 3]
 ```
 
-**Practica también:** Palabras sin repetir (U2-06), en la sección Ejercicios.
+**Practica también:** Palabras sin repetir, en la sección Ejercicios.
 
 ## 10.8 List comprehension
 
@@ -375,9 +375,9 @@ Salida:
 [18, 10, 14, 8]
 ```
 
-**Practica:** De for a comprehension (intermedio) está en la sección Ejercicios como U2-09.
+**Practica:** De for a comprehension (intermedio), en la sección Ejercicios.
 
-**Practica:** Mayor racha de calor (avanzado) está en la sección Ejercicios como U2-11.
+**Practica:** Mayor racha de calor (avanzado), en la sección Ejercicios.
 
 ### Ejercicio: Resumen de notas
 

@@ -29,7 +29,6 @@ export interface Pregunta {
   codigo?: { inicial?: string; llamadas?: string; casos: CasoOculto[]; prohibir?: string[]; sinUsar?: string[]; exige?: string[]; solucion?: string };
   comentarioCorrecto?: string;
   comentarioIncorrecto?: string;
-  unidad?: number;
   tema?: number;
 }
 

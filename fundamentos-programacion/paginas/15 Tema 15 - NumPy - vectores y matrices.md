@@ -2,7 +2,7 @@
 
 **Objetivo del tema:** operar con vectores y matrices.
 
-**Dónde está:** Unidad 5 (Procesamiento de Datos) · Segundo parcial · 3 h de clase.
+**Dónde está:** Segundo parcial · 3 h de clase.
 
 **Al terminar, puedes:**
 
@@ -74,7 +74,7 @@ Salida:
 - **`np.arange(0, 10, 2)`:** Qué calcula: Como `range`, pero da un arreglo · Resultado real: `array([0, 2, 4, 6, 8])`
 - **`np.zeros(3)`:** Qué calcula: Arreglo de ceros · Resultado real: `array([0., 0., 0.])`
 
-**Practica también:** Estadísticas de un arreglo (U5-17), en la sección Ejercicios.
+**Practica también:** Estadísticas de un arreglo, en la sección Ejercicios.
 
 ## 15.2 Operar y filtrar
 
@@ -151,7 +151,7 @@ Con `precios = np.array([12.5, 8, 30, 4.75, 15])`, aplica un 20 % de descuento a
 56.2
 ```
 
-**Practica también:** Filtrar temperaturas (U5-18), en la sección Ejercicios.
+**Practica también:** Filtrar temperaturas, en la sección Ejercicios.
 
 ## 15.3 Matrices
 
@@ -255,7 +255,7 @@ Salida:
 - **Cuántas notas son menores que 7:** Código: `(notas < 7).sum()` · Resultado real: `3`
 - **Aprobadas por estudiante (≥ 7):** Código: `(notas >= 7).sum(axis=1)` · Resultado real: `array([3, 2, 4])`
 
-**Practica también:** Resumen por filas y columnas (U5-19), en la sección Ejercicios.
+**Practica también:** Resumen por filas y columnas, en la sección Ejercicios.
 
 ## 15.5 Operar y transformar matrices
 

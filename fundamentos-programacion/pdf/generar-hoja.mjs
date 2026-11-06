@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { MARCA, MATERIA, css, esc, enLinea, imprimir } from "./comun.mjs";
+import { referenciaDelTema } from "./referencia.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const RAIZ = join(AQUI, "..");
@@ -15,19 +16,14 @@ const hljs = createRequire(join(RAIZ, "..", "bloques", "package.json"))("highlig
 const numeroTema = Number(process.argv[2]);
 const TEMA = JSON.parse(readFileSync(join(RAIZ, "fuente", "temario.json"), "utf8")).temas.find((t) => t.n === numeroTema);
 if (!TEMA) throw new Error(`No existe el tema ${process.argv[2]}`);
-const n = TEMA.unidad;
+const n = TEMA.origen;
 // Las hojas en PDF tienen ejercicios propios, más exigentes que los de la plataforma. Cada uno va al último tema que necesita.
 const { HOJA: BASE } = await import(`./hojas/unidad-${n}.mjs`);
 const { EJERCICIOS } = await import(`./hojas-pdf/unidad-${n}.mjs`);
 const temaDe = (e) => Math.max(...[...e.tema.matchAll(/(\d+)\.\d+/g)].map((m) => Number(m[1])));
 const ejerciciosDelTema = EJERCICIOS.filter((e) => temaDe(e) === numeroTema);
 if (!ejerciciosDelTema.length) throw new Error(`El Tema ${numeroTema} no tiene ejercicios para su hoja`);
-// La referencia solo trae lo que ya se vio: en la Unidad 1, las cadenas llegan en el Tema 4 y las listas en el 8.
-const referenciaDelTema = BASE.referencia.filter(([t]) => n !== 1 || (t === "Cadenas" ? numeroTema >= 4 : t === "Listas" || t === "random" ? numeroTema >= 8 : t === "f-strings" ? numeroTema >= 3 : true));
-// En la Unidad 2, los Temas 6 y 7 van antes de las listas y los bucles.
-const antesDeBucles = n === 2 && numeroTema <= 7;
-const referenciaVisible = antesDeBucles ? referenciaDelTema.filter(([t]) => t !== "Listas").map(([t, l]) => [t, l.filter((x) => !/\b(for|while)\b|range|enumerate|x in l/.test(x))]).filter(([, l]) => l.length) : referenciaDelTema;
-const HOJA = { ...BASE, titulo: TEMA.titulo, referencia: referenciaVisible, ejercicios: ejerciciosDelTema, indicacion: `Reto del Tema ${numeroTema}. Usa solo lo visto hasta este tema. Estos ejercicios no están en la plataforma.` };
+const HOJA = { ...BASE, titulo: TEMA.titulo, referencia: referenciaDelTema(BASE, numeroTema, n), ejercicios: ejerciciosDelTema, indicacion: `Reto del Tema ${numeroTema}. Usa solo lo visto hasta este tema. Estos ejercicios no están en la plataforma.` };
 
 const ejecutar = (codigo, entradas, prohibir, archivos = {}) => {
   const cwd = mkdtempSync(join(tmpdir(), "hoja-"));
@@ -137,7 +133,7 @@ for (const e of HOJA.ejercicios) {
 const carpeta = join(RAIZ, "pdfs");
 const carpetaDocente = join(carpeta, "Solo profesor");
 mkdirSync(carpetaDocente, { recursive: true });
-const nombre = `Hoja de ejercicios Tema ${String(numeroTema).padStart(2, "0")} (Unidad ${n}) - ${HOJA.titulo.replace(":", " -")}`;
+const nombre = `Hoja de ejercicios Tema ${String(numeroTema).padStart(2, "0")} - ${HOJA.titulo.replace(":", " -")}`;
 await imprimir(est, join(carpeta, `${nombre}.pdf`), `Hoja del Tema ${numeroTema}`);
 await imprimir(doc, join(carpetaDocente, `${nombre} - Soluciones.pdf`), `Soluciones del Tema ${numeroTema}`);
 console.log(`${HOJA.ejercicios.length} ejercicios comprobados.`);

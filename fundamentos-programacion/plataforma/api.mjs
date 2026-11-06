@@ -21,8 +21,7 @@ const MAX_HISTORIAL = 50; // Dispositivos recordados por cuenta.
 const VENTANA_IP_MS = 15 * 60_000;
 const LIMITE_CUERPO = 8 * 1024 * 1024;
 const CLAVE_DEMO = "demo1234";
-const parcialDeUnidad = (p, u) => p.parcialUnidades?.[u] ?? (u <= 3 ? "p1" : "p2");
-const unidadDeEjercicio = (id) => Number(/^[ut](\d+)-/.exec(id ?? "")?.[1] ?? 0);
+const parcialDeTema = (p, u) => p.parcialTemas?.[u] ?? (u <= 12 ? "p1" : "p2");
 const VACIO = () => ({ paralelos: [], tareas: [], entregas: [], examenes: [], intentos: [] });
 
 const normalizar = (c) => String(c ?? "").trim().toLowerCase();
@@ -72,6 +71,15 @@ class ErrorApi extends Error {
  * dentro de una transacción y guarda solo lo que cambió: varias copias de la función nunca se pisan.
  */
 export function crearApi({ archivo, llaveArchivo, llaveHex, cuentaInicial, pruebas = false, material, almacen, leerEjercicios }) {
+  // El tema de cada ejercicio y de cada enunciado de tarea, según el material publicado.
+  let temasDeEjercicios;
+  const temaDeEjercicio = (id) => {
+    if (!temasDeEjercicios) {
+      const todo = leerEjercicios?.() ?? {};
+      temasDeEjercicios = new Map([...(todo.temas ?? []), ...(todo.bancoTareas ?? [])].flatMap((t) => t.ejercicios.map((e) => [e.id, t.tema])));
+    }
+    return temasDeEjercicios.get(id) ?? 0;
+  };
   const inicial = () => ({ cuentas: {}, sesiones: {}, datos: VACIO(), temporales: {}, fallos: {}, apuntes: {}, formularios: [], historial: {}, comentarios: [] });
   let estado = inicial();
   if (!almacen && !pruebas && existsSync(archivo)) estado = { ...inicial(), ...JSON.parse(readFileSync(archivo, "utf8")) };
@@ -280,12 +288,12 @@ export function crearApi({ archivo, llaveArchivo, llaveHex, cuentaInicial, prueb
     const propios = d.paralelos.filter((p) => p.estudiantes?.some((e) => e.correo === s.correo));
     const porId = new Map(propios.map((p) => [p.id, p]));
     const accesoEn = (id) => parcialesDe(porId.get(id), s.correo);
-    // Una tarea se ve si tiene todas las unidades de sus ejercicios.
+    // Una tarea se ve si tiene todas los temas de sus ejercicios.
     const tareas = d.tareas.filter((t) => {
       const p = porId.get(t.paraleloId);
       if (!p || !t.publicada || t.oculta || p.seccionesOcultas?.includes("tareas")) return false;
       const acceso = accesoEn(t.paraleloId);
-      return (t.ejercicios ?? []).every((id) => !unidadDeEjercicio(id) || acceso.has(parcialDeUnidad(p, unidadDeEjercicio(id))));
+      return (t.ejercicios ?? []).every((id) => !temaDeEjercicio(id) || acceso.has(parcialDeTema(p, temaDeEjercicio(id))));
     });
     const idsTareas = new Set(tareas.map((t) => t.id));
     const examenes = d.examenes.filter((e) => porId.has(e.paraleloId) && e.publicado && !e.oculto && !porId.get(e.paraleloId).seccionesOcultas?.includes("examenes") && tieneParcial(accesoEn(e.paraleloId), e.parcial));
@@ -301,7 +309,7 @@ export function crearApi({ archivo, llaveArchivo, llaveHex, cuentaInicial, prueb
           // Lo oculto no llega; un módulo tampoco enlaza a una tarea oculta.
           recursos: p.seccionesOcultas?.includes("recursos") ? [] : (p.recursos ?? []).filter((r) => !r.oculto),
           modulos: (p.modulos ?? []).filter((m) => moduloVisible(m)).map((m) => (tieneParcial(acceso, m.parcial) ? { ...m, items: m.items.filter((i) => (i.tipo !== "tarea" || !i.ref || idsTareas.has(i.ref)) && (i.tipo !== "examen" || !i.ref || idsExamenes.has(i.ref))) } : { ...m, items: [], bloqueado: true })),
-          unidades: Object.fromEntries(Object.entries(p.unidades ?? {}).filter(([u]) => acceso.has(parcialDeUnidad(p, Number(u))))),
+          temas: Object.fromEntries(Object.entries(p.temas ?? {}).filter(([u]) => acceso.has(parcialDeTema(p, Number(u))))),
         };
       }),
       tareas,
@@ -309,36 +317,36 @@ export function crearApi({ archivo, llaveArchivo, llaveHex, cuentaInicial, prueb
       examenes: examenes.map((e) => examenParaEstudiante(e, s.correo, d.intentos)),
       intentos: d.intentos.filter((i) => i.correo === s.correo && idsExamenes.has(i.examenId)).map((i) => intentoParaEstudiante(examenes.find((e) => e.id === i.examenId), i, s.correo, d.intentos)),
       // Si cambia, la app vuelve a pedir el material.
-      permitidas: propios.map((p) => `${p.id}:${[...parcialesDe(p, s.correo)].sort()}:${JSON.stringify(p.parcialUnidades ?? {})}:${p.seccionesOcultas ?? ""}:${p.pdfsOcultos ?? ""}`).join("|") + `|${tareas.flatMap((t) => t.ejercicios ?? []).sort()}`,
+      permitidas: propios.map((p) => `${p.id}:${[...parcialesDe(p, s.correo)].sort()}:${JSON.stringify(p.parcialTemas ?? {})}:${p.seccionesOcultas ?? ""}:${p.pdfsOcultos ?? ""}`).join("|") + `|${tareas.flatMap((t) => t.ejercicios ?? []).sort()}`,
     };
   }
 
-  /** Lo que una sesión puede ver del material: todo, nada o sus unidades. */
+  /** Lo que una sesión puede ver del material: todo, nada o sus temas. */
   function accesoMaterial(req) {
     const s = sesionDe(req, false);
-    if (!s || s.cuenta.debeCambiar) return { unidades: new Set(), bloqueadas: new Map() };
+    if (!s || s.cuenta.debeCambiar) return { temas: new Set(), bloqueadas: new Map() };
     if (s.cuenta.rol === "profesor") return { todo: true };
-    const unidades = new Set();
-    const unidadesPdf = new Set();
+    const temas = new Set();
+    const temasPdf = new Set();
     const bloqueadas = new Map();
     const cursos = (estado.datos.paralelos ?? []).filter((p) => !p.archivado && p.estudiantes?.some((e) => e.correo === s.correo));
-    for (const u of [1, 2, 3, 4, 5, 6, 7, 8, 9]) {
+    for (let u = 1; u <= 16; u++) {
       for (const p of cursos) {
-        const parcial = parcialDeUnidad(p, u);
+        const parcial = parcialDeTema(p, u);
         if (!parcialesDe(p, s.correo).has(parcial)) {
           bloqueadas.set(u, parcial);
           continue;
         }
-        // Comprada no basta: la unidad debe estar publicada y su sección, visible.
-        const desde = p.unidades?.[u];
+        // Comprada no basta: el tema debe estar publicada y su sección, visible.
+        const desde = p.temas?.[u];
         if (desde && new Date(desde).getTime() <= Date.now()) {
-          if (!p.seccionesOcultas?.includes("ejercicios")) unidades.add(u);
-          if (!p.seccionesOcultas?.includes("recursos")) unidadesPdf.add(u);
+          if (!p.seccionesOcultas?.includes("ejercicios")) temas.add(u);
+          if (!p.seccionesOcultas?.includes("recursos")) temasPdf.add(u);
         }
       }
     }
-    for (const u of unidades) bloqueadas.delete(u);
-    // Lo que el profesor enlazó en un módulo visible y comprado se puede abrir aunque su unidad siga oculta.
+    for (const u of temas) bloqueadas.delete(u);
+    // Lo que el profesor enlazó en un módulo visible y comprado se puede abrir aunque su tema siga oculta.
     const ejerciciosModulo = new Set();
     const pdfsModulo = new Set();
     for (const p of cursos) {
@@ -354,7 +362,7 @@ export function crearApi({ archivo, llaveArchivo, llaveHex, cuentaInicial, prueb
     // De las tareas, solo los enunciados que el profesor ya le asignó.
     // Un PDF sale de la lista solo si en todos sus cursos está oculto, o lo está su sección de Recursos.
     const pdfOculto = (archivo) => cursos.length > 0 && cursos.every((p) => p.seccionesOcultas?.includes("recursos") || p.pdfsOcultos?.includes(archivo));
-    return { unidades, unidadesPdf, ejerciciosModulo, pdfsModulo, bloqueadas, pdfOculto, tareas: new Set(datosPara(s).tareas.flatMap((t) => t.ejercicios ?? [])) };
+    return { temas, temasPdf, ejerciciosModulo, pdfsModulo, bloqueadas, pdfOculto, tareas: new Set(datosPara(s).tareas.flatMap((t) => t.ejercicios ?? [])) };
   }
 
   // Guardar algo nunca le cambia su lugar en la lista.
@@ -788,10 +796,10 @@ export function crearApi({ archivo, llaveArchivo, llaveHex, cuentaInicial, prueb
       exigir(req);
       const acceso = accesoMaterial(req);
       const todo = leerEjercicios();
-      const unidad = [...todo.unidades, ...(todo.bancoTareas ?? [])].find((u) => u.ejercicios.some((e) => e.id === b.id));
-      const ejercicio = unidad?.ejercicios.find((e) => e.id === b.id);
+      const tema = [...todo.temas, ...(todo.bancoTareas ?? [])].find((u) => u.ejercicios.some((e) => e.id === b.id));
+      const ejercicio = tema?.ejercicios.find((e) => e.id === b.id);
       if (!ejercicio) throw new ErrorApi(404, "No encontrado.");
-      const permitido = acceso.todo || acceso.ejerciciosModulo?.has(b.id) || acceso.tareas?.has(b.id) || (b.id[0] === "u" && acceso.unidades?.has(unidad.unidad));
+      const permitido = acceso.todo || acceso.ejerciciosModulo?.has(b.id) || acceso.tareas?.has(b.id) || (b.id[0] === "u" && acceso.temas?.has(tema.tema));
       if (!permitido) throw new ErrorApi(403, "Este ejercicio no está disponible para ti.");
       const salidas = Array.isArray(b.salidas) ? b.salidas : [];
       return { casos: ejercicio.casos.map((c, i) => ({ bien: normalizarSalida(salidas[i]) === normalizarSalida(c.esperada) })) };

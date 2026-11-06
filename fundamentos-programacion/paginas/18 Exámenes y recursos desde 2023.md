@@ -51,7 +51,7 @@ Están en `Fundamentos de Programacion.rar`, no en línea. Los exámenes rotulad
 
 ### Funciones de las hojas de referencia que este material no trata
 
-Estas aparecen en las hojas de referencia de los exámenes y no en las Unidades 1 a 5:
+Estas aparecen en las hojas de referencia de los exámenes y no en los Temas 1 a 16:
 
 - [ ] **Cadenas:** `isalpha`, `isalnum`, `islower`, `isupper`, `capitalize` y `title`.
 - [ ] **Listas:** `insert` y `extend`.

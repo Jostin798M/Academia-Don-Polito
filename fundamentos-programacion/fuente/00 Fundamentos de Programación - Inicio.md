@@ -4,7 +4,7 @@ Material para preparar y dictar la materia Fundamentos de Programación (FIEC, E
 
 **Fuentes:** las diapositivas de los 16 temas de Academia Don Polito, que marcan el orden y el contenido; programacion.espol.edu.ec, consultada el 4 de noviembre de 2026; el sílabo CCPG1043; los exámenes del repositorio DSpace de ESPOL; tu archivo de la materia; y las ayudantías de John Carreño.
 
-> Cada apunte sale de las diapositivas de su tema. El código de los apuntes se ejecuta al generarlos, así que su salida es la real. Los ejercicios y las tareas conservan sus códigos, por ejemplo U1-04.
+> Cada apunte sale de las diapositivas de su tema. El código de los apuntes se ejecuta al generarlos, así que su salida es la real.
 
 ---
 
@@ -12,7 +12,7 @@ Material para preparar y dictar la materia Fundamentos de Programación (FIEC, E
 
 {{MAPA}}
 
-**Numeración:** los temas van del 1 al 16 en el orden de clase. Las unidades agrupan los temas para los permisos, los parciales, las tareas y los códigos de los ejercicios. Por eso el Tema 8 es de la Unidad 1 aunque se dicte después de los Temas 6 y 7, que son de la Unidad 2.
+**Numeración:** los temas van del 1 al 16 en el orden de clase. Cada tema tiene su publicación, su parcial, sus diapositivas, su apunte, sus ejercicios y su tarea.
 
 Cada tema es una página con su objetivo, sus apartados, ejemplos con salida real, los ejercicios que le corresponden y un resumen final. Además tiene sus diapositivas, su tarea y, salvo el Tema 15, su guía y su hoja de ejercicios.
 

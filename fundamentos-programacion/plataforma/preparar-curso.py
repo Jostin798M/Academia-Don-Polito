@@ -15,11 +15,11 @@ ECU = timezone(timedelta(hours=-5))
 ahora = datetime.now(ECU)
 iso = lambda x: x.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
 fin_dia = lambda dias: iso((ahora + timedelta(days=dias)).replace(hour=23, minute=59, second=0, microsecond=0))
-PARCIAL = {1: "p1", 2: "p1", 3: "p1", 4: "p2", 5: "p2"}
 
 curso["nombre"], curso["periodo"] = "Paralelo 1", "2026"
-curso["parcialUnidades"] = {}
-curso["unidades"] = {str(u): iso(ahora) for u in range(1, 6)}
+curso["parcialTemas"] = {}
+curso["temas"] = {str(t): iso(ahora) for t in range(1, 17)}
+curso.pop("unidades", None)
 curso["clases"] = [c for c in curso.get("clases", []) if "example.com" not in c.get("url", "")]
 curso["anuncios"] = [{"id": "bienvenida", "titulo": "Bienvenidos al curso", "texto": "En Módulos encontrarás cada tema con sus diapositivas, apunte y práctica. Sigue la Ruta para saber qué hacer a continuación. Cada apartado usa solo lo que ya se explicó antes.", "fecha": iso(ahora)}]
 # Tareas: una por tema. Conserva las que ya existen por su id.
@@ -60,10 +60,10 @@ s1 = simulacro("demo-e1", "Simulacro del primer parcial", "p1", [1, 12], 42)
 s2 = simulacro("simulacro-p2", "Simulacro del segundo parcial", "p2", [13, 16], 70)
 
 # Módulos: uno por tema, en orden de clase. La tarea de cada unidad va en su último tema.
-titulos = {e["id"]: e["titulo"] for u in pub["unidades"] for e in u["ejercicios"]}
+titulos = {e["id"]: e["titulo"] for u in pub["temas"] for e in u["ejercicios"]}
 modulos = []
 for t in temario["temas"]:
-    n, u = t["n"], t["unidad"]
+    n = t["n"]
     archivo = next(p["archivo"] for p in pub["pdfs"] if p["archivo"].startswith(f"Diapositivas Tema {n:02d} "))
     objetivo = re.search(r"\*\*Objetivo del tema:\*\* (.+)", next((RAIZ / "fuente").glob(f"{n:02d} Tema *.md")).read_text(encoding="utf8")).group(1)
     items = [{"id": f"t{n}-objetivo", "tipo": "texto", "titulo": "Texto", "texto": f"Objetivo: {objetivo} Empieza por las diapositivas, luego lee el apunte y practica."},
@@ -74,7 +74,7 @@ for t in temario["temas"]:
         pdf = next((p["archivo"] for p in pub["pdfs"] if p["grupo"] == grupo and p["titulo"].startswith(f"Tema {n:02d} ")), None)
         if pdf: items.insert(3, {"id": f"t{n}-{sufijo}", "tipo": "pdf", "titulo": f"{nombre} del Tema {n}", "archivo": pdf})
     items.append({"id": f"t{n}-tarea", "tipo": "tarea", "titulo": ids_tarea[n]["titulo"], "ref": ids_tarea[n]["id"]})
-    modulos.append({"id": f"tema-{n:02d}", "titulo": f"Tema {n}: {t['titulo']}", "publicado": True, "parcial": PARCIAL[u], "items": items})
+    modulos.append({"id": f"tema-{n:02d}", "titulo": f"Tema {n}: {t['titulo']}", "publicado": True, "parcial": t["parcial"], "items": items})
     if n in (12, 16):
         s = s1 if n == 12 else s2
         nombre = "primer" if n == 12 else "segundo"

@@ -32,7 +32,7 @@ try {
   const unidades = await page.locator(".rt-unidad > h2").allInnerTexts();
   check("la ruta muestra los 16 temas en orden", unidades.length === 16 && unidades.every((t, i) => t.includes(`Tema ${i + 1} `)), unidades.slice(0, 3).join(" | ").replace(/\n/g, " "));
   check("listas va después de condicionales y antes de bucles", unidades[5].includes("condicionales") && unidades[7].includes("Listas") && unidades[9].includes("Bucle for"));
-  check("el Tema 8 conserva su unidad", unidades[7].includes("Unidad 1"));
+  check("la ruta ya no habla de unidades", !(await page.locator(".rt").innerText()).includes("Unidad"));
   check("muestra los 74 apartados", (await page.locator(".rt-nodo:not(.rt-repaso)").count()) === 74);
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${OUT}/ruta-curso.png` });
@@ -58,7 +58,7 @@ try {
   const d = await leerEstado(page);
   const curso = d.datos.paralelos[0];
   curso.estudiantes = [{ correo: "uno@example.com", nombre: "Uno", parciales: ["p1"] }];
-  curso.unidades = { 1: new Date().toISOString(), 2: new Date().toISOString() };
+  curso.temas = Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].map((t) => [t, new Date().toISOString()]));
   // Como en la migración: el módulo solo trae el título de la página y el profesor la conecta al entrar.
   curso.modulos = [{ id: "tema-08", titulo: "Tema 8: Listas y tuplas", publicado: true, parcial: "p1", items: [{ id: "t8-apunte", tipo: "apunte", titulo: "Apunte del Tema 8", paginaTitulo: "Tema 8 · Listas y tuplas" }] }];
   await apiPruebas(page, "datos", d.datos);
@@ -101,12 +101,12 @@ try {
   await est.evaluate((c) => { location.hash = `#/curso/${c}/ruta`; }, curso.id);
   await est.waitForSelector(".rt-nodo");
   const estadoPdf = (a) => est.evaluate(async (x) => (await fetch(`/materia/pdfs/${encodeURIComponent(x)}`)).status, a);
-  check("abre las diapositivas de su parcial", (await estadoPdf("Diapositivas Tema 01 (Unidad 1) - Tipos de datos.pdf")) === 200);
-  check("el Tema 8 se abre con su unidad", (await estadoPdf("Diapositivas Tema 08 (Unidad 1) - Listas y tuplas.pdf")) === 200);
-  check("abre la hoja de su tema", (await estadoPdf("Hoja de ejercicios Tema 08 (Unidad 1) - Listas y tuplas.pdf")) === 200);
-  check("no abre la guía de otro parcial", (await estadoPdf("Guía Tema 13 (Unidad 4) - Diccionarios.pdf")) === 403);
-  check("no abre las de otro parcial", (await estadoPdf("Diapositivas Tema 13 (Unidad 4) - Diccionarios.pdf")) === 403);
-  check("no abre las de una unidad sin publicar", (await estadoPdf("Diapositivas Tema 12 (Unidad 3) - Funciones.pdf")) === 403);
+  check("abre las diapositivas de su parcial", (await estadoPdf("Diapositivas Tema 01 - Tipos de datos.pdf")) === 200);
+  check("abre las diapositivas de un tema publicado", (await estadoPdf("Diapositivas Tema 08 - Listas y tuplas.pdf")) === 200);
+  check("abre la hoja de su tema", (await estadoPdf("Hoja de ejercicios Tema 08 - Listas y tuplas.pdf")) === 200);
+  check("no abre la guía de otro parcial", (await estadoPdf("Guía Tema 13 - Diccionarios.pdf")) === 403);
+  check("no abre las de otro parcial", (await estadoPdf("Diapositivas Tema 13 - Diccionarios.pdf")) === 403);
+  check("no abre las de un tema sin publicar", (await estadoPdf("Diapositivas Tema 12 - Funciones.pdf")) === 403);
   await est.click(".rt-nodo:has-text('Tuplas')");
   await est.click(".hoja button:has-text('Leer el apartado 8.3')");
   await est.waitForSelector(".ap-destino", { timeout: 15000 });
@@ -125,10 +125,10 @@ try {
   check("con apunte y diapositivas se completa", (await tuplas.getAttribute("class")).includes("hecho") && (await tuplas.innerText()).includes("2 de 2 pasos"));
   const conEjercicios = est.locator(".rt-nodo:has-text('8.1')").first();
   check("abrir las diapositivas no basta si faltan ejercicios y apunte", !(await conEjercicios.getAttribute("class")).includes("hecho") && (await conEjercicios.innerText()).includes("1 de "), (await conEjercicios.innerText()).replace(/\n/g, " "));
-  const faltante = await est.evaluate(async () => { const m = await (await fetch("/materia/ejercicios.json")).json(); return JSON.stringify(m.unidades.map((u) => u.unidad)); });
-  check("el servidor sigue sin entregar lo no comprado", faltante === "[1,2]", faltante);
+  const faltante = await est.evaluate(async () => { const m = await (await fetch("/materia/ejercicios.json")).json(); return JSON.stringify(m.temas.map((u) => u.tema)); });
+  check("el servidor sigue sin entregar lo no comprado", faltante === "[1,2,3,4,5,6,7,8]", faltante);
   // Avance.
-  const deck2 = "visto:pdf:Diapositivas Tema 02 (Unidad 1) - Variables.pdf";
+  const deck2 = "visto:pdf:Diapositivas Tema 02 - Variables.pdf";
   await est.evaluate(([correo, d]) => localStorage.setItem(`bloques:practica:${correo}`, JSON.stringify({ "u1-01": { estado: "resuelto" } })), ["uno@example.com", deck2]);
   await est.reload();
   await est.waitForSelector(".rt-nodo");

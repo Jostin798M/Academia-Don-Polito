@@ -10,7 +10,7 @@ const curso: Paralelo = {
   nombre: "Paralelo 1",
   periodo: "2026",
   estudiantes: [{ correo: "x@example.com", nombre: "X" }],
-  unidades: { 1: "2026-01-01T00:00:00Z" },
+  temas: { 1: "2026-01-01T00:00:00Z" },
   anuncios: [{ id: "n", titulo: "t", texto: "x", fecha: "2026-01-01T00:00:00Z" }],
   clases: [{ id: "c", titulo: "t", url: "https://example.com" }],
   recursos: [{ id: "r", titulo: "t", url: "https://example.com" }],
@@ -63,7 +63,7 @@ describe("copiar un curso", () => {
     expect(copia.curso.estudiantes).toEqual([]);
     expect(copia.curso.anuncios).toEqual([]);
     expect(copia.curso.clases).toEqual([]);
-    expect(copia.curso.unidades).toEqual({});
+    expect(copia.curso.temas).toEqual({});
     expect(copia.curso.materia).toBe("Fundamentos");
     expect(copia.curso.modulos![0].publicado).toBe(false);
     expect(copia.curso.modulos![0].desde).toBeUndefined();

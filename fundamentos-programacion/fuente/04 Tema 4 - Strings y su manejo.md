@@ -2,7 +2,7 @@
 
 **Objetivo del tema:** limpiar, buscar y cortar texto.
 
-**Dónde está:** Unidad 1 (Variables y Tipos de Datos) · Primer parcial · 3 h de clase.
+**Dónde está:** Primer parcial · 3 h de clase.
 
 **Al terminar, puedes:**
 
@@ -105,7 +105,7 @@ print(limpio.replace(" ", ".") + "@espol.edu.ec")
 print(len(nombre), len(limpio))
 ```
 
-**Practica:** Limpiar un texto (fácil) está en la sección Ejercicios como U1-03.
+**Practica:** Limpiar un texto (fácil), en la sección Ejercicios.
 
 ## 4.3 Posiciones y rebanadas
 
@@ -142,7 +142,7 @@ print(materia[::-1])
 - **`materia[20]`:** Se lee como: Una posición que no existe · Resultado real: `IndexError`
 - **`materia[5:20]`:** Se lee como: Rebanada que se pasa del final · Resultado real: `'amacion'`
 
-**Practica también:** Partes de una palabra (U1-28), Preguntar sobre un código (U1-29), en la sección Ejercicios.
+**Practica también:** Partes de una palabra, Preguntar sobre un código, en la sección Ejercicios.
 
 ## 4.4 Caracteres especiales y práctica
 
