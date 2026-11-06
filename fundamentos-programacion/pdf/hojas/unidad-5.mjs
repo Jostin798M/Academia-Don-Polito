@@ -36,7 +36,7 @@ export const HOJA = {
   ],
   ejercicios: [
     {
-      nivel: "Fácil", tema: "5.1", titulo: "Crear un DataFrame",
+      nivel: "Fácil", tema: "16.1", titulo: "Crear un DataFrame",
       enunciado: "Crea un DataFrame con los nombres `Ana` y `Luis`, y las edades `19` y `20`. Muéstralo, junto con la edad de la fila 1.",
       solucion: `import pandas as pd
 
@@ -47,7 +47,7 @@ print(df.loc[1, "edad"])`,
       revisar: "Que las columnas se definan con listas del mismo tamaño.",
     },
     {
-      nivel: "Fácil", tema: "5.2 y 5.3", titulo: "Seleccionar columnas y filas",
+      nivel: "Fácil", tema: "16.2", titulo: "Seleccionar columnas y filas",
       enunciado: "Lee `notas.csv`. Muestra solo las columnas `nombre` y `final`, y después el nombre de la última fila usando `iloc`.",
       archivos: { "notas.csv": NOTAS },
       solucion: `${INICIO_NOTAS}
@@ -57,7 +57,7 @@ print(df.iloc[-1]["nombre"])`,
       revisar: "Dos pares de corchetes para varias columnas. `iloc[-1]` sigue funcionando si el archivo crece.",
     },
     {
-      nivel: "Fácil", tema: "5.3", titulo: "Columna calculada",
+      nivel: "Fácil", tema: "16.3", titulo: "Columna calculada",
       enunciado: "Lee `notas.csv` y agrega una columna `promedio` con el promedio del parcial y el final. Muestra el nombre y el promedio de cada estudiante.",
       archivos: { "notas.csv": NOTAS },
       solucion: `${INICIO_NOTAS}
@@ -67,7 +67,7 @@ print(df[["nombre", "promedio"]])`,
       revisar: "Operación vectorizada, sin bucles. Los paréntesis son necesarios para sumar antes de dividir.",
     },
     {
-      nivel: "Fácil", tema: "5.4", titulo: "Estadísticas básicas",
+      nivel: "Fácil", tema: "16.4", titulo: "Estadísticas básicas",
       enunciado: "Lee `notas.csv`. Muestra la media, el máximo y el mínimo de `final`, y cuántos estudiantes hay.",
       archivos: { "notas.csv": NOTAS },
       solucion: `${INICIO_NOTAS}
@@ -78,7 +78,7 @@ print(len(df))`,
       revisar: "Se acepta `df[\"nombre\"].count()` para la cantidad, aunque ignora los valores vacíos.",
     },
     {
-      nivel: "Intermedio", tema: "5.6", titulo: "Filtrar con dos condiciones",
+      nivel: "Intermedio", tema: "16.6", titulo: "Filtrar con dos condiciones",
       enunciado: "Lee `notas.csv`. Muestra quiénes tienen `final` de 6 o más y son de `Computacion`. Después, muestra quiénes tienen `parcial` menor que 6 o `final` menor que 6.",
       archivos: { "notas.csv": NOTAS },
       solucion: `${INICIO_NOTAS}
@@ -88,7 +88,7 @@ print(df[(df["parcial"] < 6) | (df["final"] < 6)])`,
       revisar: "`and` y `or` dan `ValueError` aquí. Sin paréntesis, `&` se evalúa antes que las comparaciones.",
     },
     {
-      nivel: "Intermedio", tema: "5.7", titulo: "Agrupar por categoría",
+      nivel: "Intermedio", tema: "16.9", titulo: "Agrupar por categoría",
       enunciado: "Lee `ventas.csv`. Muestra el total de `ingresos` por `ciudad`, y la ciudad con el mayor total.",
       archivos: { "ventas.csv": VENTAS },
       solucion: `import pandas as pd
@@ -101,7 +101,7 @@ print(totales.idxmax())`,
       revisar: "`idxmax` devuelve la etiqueta, y `max` el valor. Aquí se pide la ciudad.",
     },
     {
-      nivel: "Intermedio", tema: "5.7", titulo: "Ordenar y contar",
+      nivel: "Intermedio", tema: "16.8", titulo: "Ordenar y contar",
       enunciado: "Lee `ventas.csv`. Muestra las 3 filas con más `ventas`, de mayor a menor, y cuántas filas hay por `categoria`.",
       archivos: { "ventas.csv": VENTAS },
       solucion: `import pandas as pd
@@ -113,7 +113,7 @@ print(df["categoria"].value_counts())`,
       revisar: "Que ordene antes de usar `head`. `ascending=False` es el detalle que suele faltar.",
     },
     {
-      nivel: "Intermedio", tema: "5.6 y 5.7", titulo: "¿Qué imprime?",
+      nivel: "Intermedio", tema: "16.9", titulo: "¿Qué imprime?",
       enunciado: "Sin ejecutarlo, escribe lo que imprime este programa.",
       traza: true,
       solucion: `import pandas as pd
@@ -130,7 +130,7 @@ print(df.loc[1, "grupo"], df.iloc[2]["valor"])`,
       revisar: "`mask` reemplaza los valores que cumplen la condición: quedan 0, 10, 8 y 0.",
     },
     {
-      nivel: "Intermedio", tema: "5.6", titulo: "Reemplazar valores", exige: ["mask"],
+      nivel: "Intermedio", tema: "16.7", titulo: "Reemplazar valores", exige: ["mask"],
       enunciado: "Lee `notas.csv` y crea una columna `final_ajustado` donde las notas de `final` menores que 5 pasan a `0`, usando `mask`. Muestra el nombre, `final` y `final_ajustado`.",
       archivos: { "notas.csv": NOTAS },
       solucion: `${INICIO_NOTAS}
@@ -140,7 +140,7 @@ print(df[["nombre", "final", "final_ajustado"]])`,
       revisar: "`mask` no cambia la columna original: hay que guardar el resultado.",
     },
     {
-      nivel: "Avanzado", tema: "5.5 y 5.7", titulo: "Reporte en un archivo",
+      nivel: "Avanzado", tema: "16.5", titulo: "Reporte en un archivo",
       enunciado: "Lee `ventas.csv` y agrega `ingreso_por_cliente`, redondeado a dos decimales. Guarda en `reporte.csv`, sin índice, las columnas `ciudad`, `categoria` e `ingreso_por_cliente` de las filas con más de 80 `ventas`, de mayor a menor ingreso por cliente. Vuelve a leer el archivo y muéstralo.",
       archivos: { "ventas.csv": VENTAS },
       solucion: `import pandas as pd
@@ -156,7 +156,7 @@ print(pd.read_csv("reporte.csv"))`,
       revisar: "Sin `index=False` aparece la columna extra `Unnamed: 0` al leerlo. Debe ordenar antes de elegir las columnas o incluir la columna de orden.",
     },
     {
-      nivel: "Avanzado", tema: "5.7", titulo: "Resumen por carrera",
+      nivel: "Avanzado", tema: "16.9", titulo: "Resumen por carrera",
       enunciado: "Lee `notas.csv`, calcula `promedio` como en el ejercicio 3, y crea un resumen por `carrera` con el promedio de `promedio` y la cantidad de estudiantes. Ordénalo de mayor a menor promedio y muéstralo.",
       archivos: { "notas.csv": NOTAS },
       solucion: `${INICIO_NOTAS}
@@ -167,7 +167,7 @@ print(resumen.sort_values(by="media", ascending=False))`,
       revisar: "`agg` con nombres deja columnas legibles. También se aceptan dos `groupby` separados.",
     },
     {
-      nivel: "Avanzado", tema: "5.6 y 5.7", titulo: "Consultar una categoría",
+      nivel: "Avanzado", tema: "16.6", titulo: "Consultar una categoría",
       enunciado: "Lee `ventas.csv` y pide una categoría por teclado. Si existe, muestra sus filas ordenadas por `ingresos` de mayor a menor. Si no existe, muestra `Categoría no encontrada`.",
       archivos: { "ventas.csv": VENTAS },
       solucion: `import pandas as pd
@@ -184,7 +184,7 @@ else:
       revisar: "También vale `categoria in df[\"categoria\"].unique()`. Sin `.unique()` o `.values`, `in` busca en el índice y da un resultado incorrecto.",
     },
     {
-      nivel: "Avanzado", tema: "Toda la unidad", titulo: "Corregir un programa",
+      nivel: "Avanzado", tema: "16.9", titulo: "Corregir un programa",
       enunciado: "Este programa debe mostrar las filas de Quito con más de 100 ventas y el total de ventas de esa ciudad, pero tiene cuatro errores. Reescríbelo para que muestre solo la fila de `Ropa` en Quito y luego `Total: 200`. Explica cada corrección.",
       depurar: true,
       archivos: { "ventas.csv": VENTAS },
@@ -205,7 +205,7 @@ print("Total:", df[df["ciudad"] == "Quito"]["ventas"].sum())`,
       revisar: "Errores: falta la extensión del archivo; `and` en lugar de `&`; `.total` no existe y el total debe ser solo de Quito; y las dos últimas líneas no corresponden a la salida pedida. Aprovecha para explicar que `drop` sin guardar no cambia `df`.",
     },
     {
-      nivel: "Fácil", tema: "5.2 y 5.3", titulo: "Índices: posición con iloc",
+      nivel: "Fácil", tema: "16.2", titulo: "Índices: posición con iloc",
       enunciado: "Crea este DataFrame: `{\"nombre\": [\"Ana\", \"Luis\", \"Marta\", \"Pedro\"], \"nota\": [8, 5, 9, 6]}`. Con `.iloc` muestra la primera fila, la última fila, la nota de la tercera fila y las dos primeras filas.",
       solucion: `import pandas as pd
 
@@ -218,7 +218,7 @@ print(df.iloc[0:2])`,
       revisar: "`.iloc` trabaja con posiciones como una lista: la tercera fila es la 2 y el final del rango no se incluye.",
     },
     {
-      nivel: "Intermedio", tema: "5.2 y 5.3", titulo: "Índices: loc frente a iloc",
+      nivel: "Intermedio", tema: "16.2", titulo: "Índices: loc frente a iloc",
       enunciado: "Crea un DataFrame con `nota` igual a `[8, 5, 9, 6]` y con índice `[\"Ana\", \"Luis\", \"Marta\", \"Pedro\"]`. Muestra de Ana a Marta con `.loc` y luego con `.iloc`, de modo que ambos den las mismas filas. Después muestra la nota de Pedro de las dos formas.",
       solucion: `import pandas as pd
 
@@ -231,7 +231,7 @@ print(df.iloc[3, 0])`,
       revisar: "En `.loc` el final del rango se incluye; en `.iloc`, no. Por eso uno termina en `Marta` y el otro en 3.",
     },
     {
-      nivel: "Avanzado", tema: "5.3 y 5.7", titulo: "Índices: el mejor tras ordenar",
+      nivel: "Avanzado", tema: "16.8", titulo: "Índices: el mejor tras ordenar",
       enunciado: "Con `{\"producto\": [\"pan\", \"leche\", \"queso\", \"huevos\"], \"ventas\": [30, 80, 20, 50]}`, ordena de mayor a menor por ventas. Muestra con `.iloc` el producto más vendido y el tercero. Después, con `.loc` y la etiqueta original, muestra las ventas de la fila que al inicio era la 0.",
       solucion: `import pandas as pd
 

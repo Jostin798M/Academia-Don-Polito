@@ -59,7 +59,8 @@ export interface Materia {
   /** Unidades que el estudiante no compró: solo su nombre, sin contenido. */
   bloqueadas?: { unidad: number; titulo: string; parcial: string }[];
   /** Ruta del curso: el orden de los apartados, lo que enseña cada uno y sus ejercicios. */
-  ruta?: { unidades: { unidad: number; titulo: string; apartados: ApartadoRuta[] }[] };
+  /** Cada entrada es un tema: `unidad` decide el acceso y `tema` el orden de clase. */
+  ruta?: { unidades: { unidad: number; tema: number; titulo: string; apartados: ApartadoRuta[] }[] };
 }
 
 export const materiaAtom = createAtom<Materia | null>(null);

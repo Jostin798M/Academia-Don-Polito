@@ -13,7 +13,7 @@ export const HOJA = {
   ],
   ejercicios: [
     {
-      nivel: "Fácil", tema: "3.1", titulo: "Saludar",
+      nivel: "Fácil", tema: "12.2", titulo: "Saludar",
       enunciado: "Implementa la función `saludar(nombre)` que retorna el texto `Hola, ` seguido del nombre. La función no debe imprimir nada.",
       solucion: `def saludar(nombre):
     return f"Hola, {nombre}"`,
@@ -23,7 +23,7 @@ print(saludar("Luis").upper())`,
       revisar: "Que use `return` y no `print`: la segunda llamada solo funciona si la función devuelve el texto.",
     },
     {
-      nivel: "Fácil", tema: "3.1", titulo: "Área y perímetro",
+      nivel: "Fácil", tema: "12.2", titulo: "Área y perímetro",
       enunciado: "Implementa `area_rectangulo(base, altura)` y `perimetro_rectangulo(base, altura)`. Cada una retorna su resultado.",
       solucion: `def area_rectangulo(base, altura):
     return base * altura
@@ -35,7 +35,7 @@ print(perimetro_rectangulo(4, 3))`,
       revisar: "Que cada función haga una sola cosa y que los parámetros tengan nombres descriptivos.",
     },
     {
-      nivel: "Fácil", tema: "3.2", titulo: "Precio con descuento",
+      nivel: "Fácil", tema: "12.3", titulo: "Precio con descuento",
       enunciado: "Implementa `precio_final(precio, descuento=0.1)` que retorna el precio con el descuento aplicado, redondeado a dos decimales. Si no se indica el descuento, es del 10 %.",
       solucion: `def precio_final(precio, descuento=0.1):
     return round(precio * (1 - descuento), 2)`,
@@ -45,7 +45,7 @@ print(precio_final(descuento=0.5, precio=19.99))`,
       revisar: "Que el parámetro con valor por defecto vaya al final. La última llamada comprueba el uso de argumentos con nombre.",
     },
     {
-      nivel: "Fácil", tema: "3.5", titulo: "Función booleana",
+      nivel: "Fácil", tema: "12.6", titulo: "Función booleana",
       enunciado: "Implementa `aprobo(nota, minima=6)` que retorna `True` si la nota alcanza la mínima, y `False` en caso contrario. No uses `if`.",
       solucion: `def aprobo(nota, minima=6):
     return nota >= minima`,
@@ -55,7 +55,7 @@ print(aprobo(6.5, 7))`,
       revisar: "Una comparación ya produce un booleano: no hace falta un `if` para devolverlo.",
     },
     {
-      nivel: "Intermedio", tema: "3.3", titulo: "Resumen de notas",
+      nivel: "Intermedio", tema: "12.4", titulo: "Resumen de notas",
       enunciado: "Implementa `resumen(notas)` que recibe una lista de números y retorna tres valores: la menor nota, la mayor y el promedio redondeado a dos decimales.",
       solucion: `def resumen(notas):
     promedio = round(sum(notas) / len(notas), 2)
@@ -66,7 +66,7 @@ print(resumen([10, 8]))`,
       revisar: "La segunda llamada muestra que los valores múltiples llegan como una tupla.",
     },
     {
-      nivel: "Intermedio", tema: "3.3", titulo: "Separar un registro",
+      nivel: "Intermedio", tema: "12.4", titulo: "Separar un registro",
       enunciado: "Implementa `separar_registro(registro)` que recibe un texto con el formato `nombre;nota` y retorna el nombre en mayúsculas y la nota como número decimal.",
       solucion: `def separar_registro(registro):
     partes = registro.split(";")
@@ -76,7 +76,7 @@ print(nombre, nota + 1)`,
       revisar: "Que la nota se convierta dentro de la función: sumar 1 a un texto da error.",
     },
     {
-      nivel: "Intermedio", tema: "3.1", titulo: "¿Qué imprime?",
+      nivel: "Intermedio", tema: "12.2", titulo: "¿Qué imprime?",
       enunciado: "Sin ejecutarlo, escribe lo que imprime este programa. Fíjate en qué función retorna un valor y cuál solo imprime.",
       traza: true,
       solucion: `def doble_impreso(numero):
@@ -92,7 +92,7 @@ print(doble_retornado(b) + 1)`,
       revisar: "Una función sin `return` devuelve `None`. Por eso `a` vale `None`, y el 6 de `doble_impreso` aparece antes de la línea con `a` y `b`.",
     },
     {
-      nivel: "Intermedio", tema: "3.4", titulo: "Quitar una variable externa",
+      nivel: "Intermedio", tema: "12.5", titulo: "Quitar una variable externa",
       enunciado: "Este programa funciona, pero `calcular_total` depende de una variable externa. Reescríbelo para que todo llegue por parámetro y la salida siga siendo la misma.",
       refactor: true,
       dado: `tasa = 0.15
@@ -111,7 +111,7 @@ print(calcular_total(200, tasa_actual))`,
       revisar: "Con el parámetro, la función se puede probar sola y con cualquier tasa. El valor es solo un ejemplo.",
     },
     {
-      nivel: "Intermedio", tema: "3.6", titulo: "Revisar código de una IA",
+      nivel: "Intermedio", tema: "12.7", titulo: "Revisar código de una IA",
       enunciado: "Una IA generó esta función y dice que «funciona para cualquier cuenta». Encuentra una llamada con la que falle, explica por qué y anota qué le pedirías a la IA para mejorarla.",
       pregunta: true,
       dado: `def dividir_cuenta(total, personas):
@@ -123,7 +123,7 @@ print(dividir_cuenta(30, 0))`,
       revisar: "`dividir_cuenta(30, 0)` da `ZeroDivisionError`. Debe explicar el caso y pedir que se defina qué hacer cuando no hay personas. Aún no se ha visto `if`, así que aquí basta con detectar el problema.",
     },
     {
-      nivel: "Avanzado", tema: "3.3", titulo: "Separar una fecha",
+      nivel: "Avanzado", tema: "12.4", titulo: "Separar una fecha",
       enunciado: "Implementa `separar_fecha(fecha)` que recibe un texto `año-mes-día` y retorna los tres valores como enteros. Implementa también `fecha_latina(fecha)` que reutiliza la anterior y retorna el texto `día/mes/año`.",
       solucion: `def separar_fecha(fecha):
     partes = fecha.split("-")
@@ -137,7 +137,7 @@ print(fecha_latina("2026-03-27"))`,
       revisar: "Que `fecha_latina` llame a `separar_fecha` en lugar de repetir el código. Llamar a otra función propia no cuenta como variable externa.",
     },
     {
-      nivel: "Avanzado", tema: "3.2 y 3.3", titulo: "Factura en partes",
+      nivel: "Avanzado", tema: "12.4", titulo: "Factura en partes",
       enunciado: "Implementa `subtotal(precio, cantidad)`, `con_impuesto(valor, tasa=0.15)` y `factura(precio, cantidad, tasa=0.15)`. La última reutiliza las dos primeras y retorna el subtotal y el total, ambos redondeados a dos decimales.",
       solucion: `def subtotal(precio, cantidad):
     return precio * cantidad
@@ -153,7 +153,7 @@ print(factura(10.5, 3, 0))`,
       revisar: "Que `tasa` se pase de una función a otra: si `factura` no la entrega a `con_impuesto`, la segunda llamada da un resultado incorrecto.",
     },
     {
-      nivel: "Avanzado", tema: "3.1 y 3.3", titulo: "Generar un usuario",
+      nivel: "Avanzado", tema: "12.4", titulo: "Generar un usuario",
       enunciado: "Implementa `iniciales(nombre_completo)` que retorna las iniciales de un nombre de cuatro palabras, y `usuario(nombre_completo, anio)` que retorna esas iniciales en minúsculas seguidas de los dos últimos dígitos del año. El año llega como entero.",
       solucion: `def iniciales(nombre_completo):
     partes = nombre_completo.split()
@@ -166,7 +166,7 @@ print(usuario("Maria Fernanda Lopez Vera", 2008))`,
       revisar: "Que convierta el año a texto antes de cortarlo.",
     },
     {
-      nivel: "Avanzado", tema: "Toda la unidad", titulo: "Corregir un programa",
+      nivel: "Avanzado", tema: "12.7", titulo: "Corregir un programa",
       enunciado: "Este programa tiene cinco errores. Reescríbelo corregido para que muestre `8.0` y luego `8.0 True`. Explica cada corrección.",
       depurar: true,
       dado: `def promedio(a, b=0, c):
@@ -195,7 +195,7 @@ print(resultado, estado)`,
       revisar: "Errores: valor por defecto antes de un parámetro obligatorio, faltan los dos puntos, `print` en lugar de `return`, `Resultado` con mayúscula y `estado()` llamado como función.",
     },
     {
-      nivel: "Fácil", tema: "3.3", titulo: "Índices: primero y último",
+      nivel: "Fácil", tema: "12.4", titulo: "Índices: primero y último",
       enunciado: "Escribe la función `extremos(lista)`, que devuelve el primer y el último elemento de una lista, en ese orden. Prueba con `[4, 8, 15]` y con `[\"a\"]`, y muestra lo que devuelve cada llamada.",
       solucion: `def extremos(lista):
     return lista[0], lista[-1]
@@ -206,7 +206,7 @@ print(extremos(["a"]))`,
       revisar: "`-1` funciona con cualquier largo. No hace falta calcular `len(lista) - 1`.",
     },
     {
-      nivel: "Intermedio", tema: "3.1 y 3.3", titulo: "Índices: buscar una posición",
+      nivel: "Intermedio", tema: "12.4", titulo: "Índices: buscar una posición",
       enunciado: "Escribe `posicion_de(lista, valor)`, que devuelve la primera posición donde está `valor` o `-1` si no está. Hazlo recorriendo por índice, sin `index` ni `find`. Prueba con `[5, 3, 8, 3]` buscando `3` y `9`.",
       sinUsar: ["index", "find"],
       solucion: `def posicion_de(lista, valor):
@@ -224,7 +224,7 @@ print(posicion_de([5, 3, 8, 3], 9))`,
       revisar: "La condición revisa `i < len(lista)` antes de leer `lista[i]`, y el bucle termina al encontrarlo sin usar `break`.",
     },
     {
-      nivel: "Intermedio", tema: "3.3", titulo: "Índices: mayor y menor con posición",
+      nivel: "Intermedio", tema: "12.4", titulo: "Índices: mayor y menor con posición",
       enunciado: "Escribe `resumen(notas)`, que devuelve la posición de la nota mayor y la de la nota menor, sin `max`, `min` ni `index`. Si hay empate, vale la primera. Guarda el resultado en dos variables y muéstralas con `notas = [7, 10, 4, 10, 4]`.",
       sinUsar: ["max", "min", "index"],
       solucion: `def resumen(notas):
@@ -244,7 +244,7 @@ print(pos_mayor, pos_menor)`,
       revisar: "Guardar posiciones en lugar de valores permite saber dónde está cada nota y también cuánto vale.",
     },
     {
-      nivel: "Avanzado", tema: "3.1 y 3.3", titulo: "Índices: rotar a la derecha",
+      nivel: "Avanzado", tema: "12.4", titulo: "Índices: rotar a la derecha",
       enunciado: "Escribe `rotar(lista, k)`, que devuelve una lista nueva con los elementos movidos `k` posiciones a la derecha; los que se salen vuelven al inicio. `k` puede ser mayor que el largo. Hazlo calculando cada posición con `%`, sin rebanadas. Prueba con `[1, 2, 3, 4, 5]` y `k` igual a 2 y a 7.",
       solucion: `def rotar(lista, k):
     nueva = []

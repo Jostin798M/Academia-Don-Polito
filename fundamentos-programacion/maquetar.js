@@ -34,7 +34,7 @@ async function maquetarInicio(A, inicio, subpaginas) {
   const recursos = seccion("Recursos por añadir");
   const fuentes = parrafo("Fuentes:");
   const numeracion = parrafo("Numeración:");
-  const explicacion = parrafo("Cada unidad es una página");
+  const explicacion = parrafo("Cada tema es una página");
   const aviso = hijos().find((b) => b.type === "quote");
   const separador = hijos().find((b) => b.type === "divider");
   if (!aviso) throw new Error("Falta el aviso inicial");
@@ -48,8 +48,8 @@ async function maquetarInicio(A, inicio, subpaginas) {
   const datosUnidades = unidades.map(detalle);
   const documentos = docs.cuerpo.filter((b) => b.type === "bulleted_list");
   const datosDocs = documentos.map(detalle);
-  const nombresUnidades = unidades.map((b) => texto(b).split(":")[0]);
-  if (unidades.length !== 5 || documentos.length !== 4) throw new Error("Mapa o documentos con otro tamaño");
+  const nombresUnidades = unidades.map((b) => texto(b).split(" — ")[0]);
+  if (unidades.length !== 16 || documentos.length !== 4) throw new Error("Mapa o documentos con otro tamaño");
 
   const gris = { block_color: "gray" };
   const fila = (despuesDe) => {
@@ -69,10 +69,18 @@ async function maquetarInicio(A, inicio, subpaginas) {
   const destacado = A.insertAfter(aviso.id, "callout", { properties: { title: aviso.properties.title }, format: { callout_icon: "💡", block_color: "blue_background" } });
   const f1 = fila(destacado.id);
   mover(f1.a, mapa.titulo);
-  A.setTitle(mapa.titulo.id, [["Unidades"]]);
-  const suma = (patron) => datosUnidades.reduce((n, d) => n + Number(d.match(patron)[1]), 0);
-  nuevo(f1.a, "text", `5 unidades, ${suma(/(\d+) temas/)} temas y ${suma(/(\d+) ejercicios/)} ejercicios.`, gris);
-  nombresUnidades.forEach((n) => A.moveBlock(pagina(n).id, f1.a, "inside"));
+  A.setTitle(mapa.titulo.id, [["Temas"]]);
+  const suma = (patron) => unidades.reduce((n, b) => n + Number(texto(b).match(patron)[1]), 0);
+  nuevo(f1.a, "text", `16 temas, ${suma(/(\d+) apartados/)} apartados y ${suma(/(\d+) ejercicios/)} ejercicios.`, gris);
+  let parcialActual = "";
+  unidades.forEach((b, i) => {
+    const parcial = texto(b).split(" — ")[1].split(",")[0];
+    if (parcial !== parcialActual) {
+      nuevo(f1.a, "sub_sub_header", parcial);
+      parcialActual = parcial;
+    }
+    A.moveBlock(pagina(nombresUnidades[i]).id, f1.a, "inside");
+  });
   A.moveBlock(pagina("Banco de ejercicios").id, f1.a, "inside");
 
   mover(f1.b, docs.titulo);

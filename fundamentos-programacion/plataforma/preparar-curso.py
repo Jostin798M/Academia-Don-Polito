@@ -1,4 +1,4 @@
-# Deja listo el curso: un módulo por unidad con diapositivas, apunte, práctica y tarea, y simulacros por parcial.
+# Deja listo un curso local: un módulo por tema con diapositivas, apunte y práctica, tareas por unidad y simulacros por parcial.
 # Uso: python preparar-curso.py datos.json curso_id   Conserva estudiantes, parciales, entregas e intentos.
 import json, re, sys
 from datetime import datetime, timedelta, timezone
@@ -21,13 +21,7 @@ curso["nombre"], curso["periodo"] = "Paralelo 1", "2026"
 curso["parcialUnidades"] = {}
 curso["unidades"] = {str(u): iso(ahora) for u in range(1, 6)}
 curso["clases"] = [c for c in curso.get("clases", []) if "example.com" not in c.get("url", "")]
-curso["anuncios"] = [{"id": "bienvenida", "titulo": "Bienvenidos al curso", "texto": "En Módulos encontrarás cada unidad con sus diapositivas, apuntes, práctica y tarea. Sigue la Ruta para saber qué hacer a continuación. Cada apartado usa solo lo que ya se explicó antes.", "fecha": iso(ahora)}]
-apuntes_previos = {}
-for m in curso.get("modulos", []):
-    for i in m["items"]:
-        n = re.search(r"Unidad (\d)", i["titulo"])
-        if i["tipo"] == "apunte" and n: apuntes_previos[int(n.group(1))] = i
-
+curso["anuncios"] = [{"id": "bienvenida", "titulo": "Bienvenidos al curso", "texto": "En Módulos encontrarás cada tema con sus diapositivas, apunte y práctica. Sigue la Ruta para saber qué hacer a continuación. Cada apartado usa solo lo que ya se explicó antes.", "fecha": iso(ahora)}]
 # Tareas: una por unidad, con sus cuatro enunciados. Las existentes conservan su id y sus entregas.
 tareas_previas = {}
 for t in datos["tareas"]:
@@ -66,30 +60,25 @@ datos["examenes"] = [x for x in datos["examenes"] if x["paraleloId"] != curso_id
 s1 = simulacro("demo-e1", "Simulacro del primer parcial", "p1", [1, 2, 3], 42)
 s2 = simulacro("simulacro-p2", "Simulacro del segundo parcial", "p2", [4, 5], 70)
 
-# Módulos.
-OBJETIVOS = {}
-for f in (RAIZ / "fuente").glob("0[1-5]*.md"):
-    m = re.search(r"\*\*Objetivo de la unidad:\*\*\s*(.+)", f.read_text(encoding="utf8"))
-    if m: OBJETIVOS[int(f.name[1])] = m.group(1).strip()
+# Módulos: uno por tema, en orden de clase. La tarea de cada unidad va en su último tema.
+temario = json.loads((RAIZ / "fuente/temario.json").read_text(encoding="utf8"))
+titulos = {e["id"]: e["titulo"] for u in pub["unidades"] for e in u["ejercicios"]}
+ultimo = {t["unidad"]: t["n"] for t in temario["temas"]}
 modulos = []
-previos = {int(re.search(r"Unidad (\d)", m["titulo"]).group(1)): m for m in curso.get("modulos", []) if re.search(r"Unidad (\d)", m["titulo"])}
-for u in pub["unidades"]:
-    n = u["unidad"]
-    archivo = next(p["archivo"] for p in pub["pdfs"] if p["grupo"] == "Diapositivas" and f"Unidad {n} " in p["archivo"])
-    objetivo = OBJETIVOS.get(n, "")
-    items = [{"id": f"u{n}-objetivo", "tipo": "texto", "titulo": "Texto", "texto": f"Objetivo: {objetivo[0].lower() + objetivo[1:]} Empieza por las diapositivas, luego el apunte, practica y entrega la tarea."},
-             {"id": f"u{n}-diapositivas", "tipo": "pdf", "titulo": f"Diapositivas de la Unidad {n}", "archivo": archivo}]
-    apunte = apuntes_previos.get(n)
-    items.append(apunte if apunte else {"id": f"u{n}-apunte", "tipo": "apunte", "titulo": f"Apunte de la Unidad {n}"})
-    for nivel in ("Fácil", "Intermedio", "Avanzado"):
-        e = next((x for x in u["ejercicios"] if x["nivel"] == nivel and x["tipo"] == "codigo"), None)
-        if e: items.append({"id": f"u{n}-{e['id']}", "tipo": "ejercicio", "titulo": e["titulo"], "ref": e["id"]})
-    items.append({"id": f"u{n}-mas", "tipo": "texto", "titulo": "Texto", "texto": f"Hay {len(u['ejercicios'])} ejercicios de esta unidad en la sección Ejercicios."})
-    items.append({"id": f"u{n}-tarea", "tipo": "tarea", "titulo": ids_tarea[n]["titulo"], "ref": ids_tarea[n]["id"]})
-    modulos.append({"id": previos.get(n, {}).get("id", f"modulo-u{n}"), "titulo": f"Unidad {n}: {u['titulo']}", "publicado": True, "parcial": PARCIAL[n], "items": items})
-    if n in (3, 5):
-        s = s1 if n == 3 else s2
-        nombre = "primer" if n == 3 else "segundo"
+for t in temario["temas"]:
+    n, u = t["n"], t["unidad"]
+    archivo = next(p["archivo"] for p in pub["pdfs"] if p["archivo"].startswith(f"Diapositivas Tema {n:02d} "))
+    objetivo = re.search(r"\*\*Objetivo del tema:\*\* (.+)", next((RAIZ / "fuente").glob(f"{n:02d} Tema *.md")).read_text(encoding="utf8")).group(1)
+    items = [{"id": f"t{n}-objetivo", "tipo": "texto", "titulo": "Texto", "texto": f"Objetivo: {objetivo} Empieza por las diapositivas, luego lee el apunte y practica."},
+             {"id": f"t{n}-diapositivas", "tipo": "pdf", "titulo": f"Diapositivas del Tema {n}", "archivo": archivo},
+             {"id": f"t{n}-apunte", "tipo": "apunte", "titulo": f"Apunte del Tema {n}", "paginaTitulo": f"Tema {n} · {t['titulo']}"}]
+    items += [{"id": f"t{n}-{e}", "tipo": "ejercicio", "titulo": titulos[e], "ref": e} for a in t["apartados"] for e in a["ejercicios"]]
+    if ultimo[u] == n:
+        items.append({"id": f"u{u}-tarea", "tipo": "tarea", "titulo": ids_tarea[u]["titulo"], "ref": ids_tarea[u]["id"]})
+    modulos.append({"id": f"tema-{n:02d}", "titulo": f"Tema {n}: {t['titulo']}", "publicado": True, "parcial": PARCIAL[u], "items": items})
+    if n in (12, 16):
+        s = s1 if n == 12 else s2
+        nombre = "primer" if n == 12 else "segundo"
         modulos.append({"id": f"cierre-{nombre}", "titulo": f"Cierre del {nombre} parcial", "publicado": True, "parcial": s["parcial"], "items": [
             {"id": f"cierre-{nombre}-texto", "tipo": "texto", "titulo": "Texto", "texto": "Repasa lo que marcó tu Ruta y mide tu avance con este simulacro. Puedes intentarlo hasta tres veces."},
             {"id": f"cierre-{nombre}-examen", "tipo": "examen", "titulo": s["titulo"], "ref": s["id"]}]})

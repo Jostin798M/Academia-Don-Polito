@@ -1,18 +1,19 @@
+import { readFileSync } from "node:fs";
+
 // Icono y portada de cada página, por número de archivo. Las portadas son SVG propios:
 // un degradado con líneas de código de cada tema, sin imágenes externas.
 
+const COLORES = { 1: ["#1d4ed8", "#06b6d4"], 2: ["#1e40af", "#7c3aed"], 3: ["#6d28d9", "#2563eb"], 4: ["#047857", "#0ea5e9"], 5: ["#0f172a", "#2563eb"] };
+const { temas } = JSON.parse(readFileSync(new URL("./fuente/temario.json", import.meta.url), "utf8"));
+
 const PAGINAS = {
   "00": { icono: "🐍", colores: ["#0b3c6f", "#1f7a8c"], codigo: ['print("Fundamentos de Programación")', 'import pandas as pd', 'def resolver(problema):', 'for tema in curso:'] },
-  "01": { icono: "📦", colores: ["#1d4ed8", "#06b6d4"], codigo: ["edad = 18", 'nombre = "Ana"', "notas = [8, 9, 10]", "type(3.14)", 'f"Hola, {nombre}"'] },
-  "03": { icono: "🧩", colores: ["#6d28d9", "#db2777"], codigo: ["def area(base, altura):", "    return base * altura", "area(3, 4)", "def es_par(n):", "    return n % 2 == 0"] },
-  "02": { icono: "🔀", colores: ["#b45309", "#ef4444"], codigo: ["if nota >= 6:", "elif nota > 4:", "for x in lista:", "while n > 0:", "range(1, 10)"] },
-  "04": { icono: "📖", colores: ["#047857", "#14b8a6"], codigo: ['{"clave": "valor"}', 'd.get("edad", 0)', "for k, v in d.items():", '"nombre" in d', 'd["notas"] = [8, 9]'] },
-  "05": { icono: "📊", colores: ["#0f172a", "#2563eb"], codigo: ['pd.read_csv("datos.csv")', 'df.groupby("ciudad")', "np.array([1, 2, 3])", 'df[df["nota"] > 6]', 'df.to_csv("salida.csv")'] },
-  "06": { icono: "✍️", colores: ["#be123c", "#f97316"], codigo: ["# Fácil", "# Intermedio", "# Avanzado", "assert resultado == esperado", "print(solucion)"] },
-  "07": { icono: "📋", colores: ["#334155", "#64748b"], codigo: ["CCPG1043", "horas = 48", "ects = 5.8", 'objetivos = ["modelar", "depurar"]'] },
-  "08": { icono: "📝", colores: ["#7c2d12", "#ca8a04"], codigo: ["# Primera evaluación", "# Segunda evaluación", "# Tercera evaluación", "palabras = texto.split()", 'if valor.isdigit():'] },
-  "09": { icono: "🏆", colores: ["#4c1d95", "#f59e0b"], codigo: ['evento = "PyWeekend"', "horas = 48", "equipos.append(nuevo)", 'print("¡A programar!")'] },
-  "10": { icono: "🎥", colores: ["#134e4a", "#2563eb"], codigo: ["# Ayudantía 1", 'for video in lista:', 'df = pd.read_csv("ventas.csv")', "repaso = True"] },
+  ...Object.fromEntries(temas.map((t) => [String(t.n).padStart(2, "0"), { icono: t.icono, colores: COLORES[t.unidad], codigo: t.codigo }])),
+  "17": { icono: "📋", colores: ["#334155", "#64748b"], codigo: ["CCPG1043", "horas = 48", "temas = 16", 'objetivos = ["modelar", "depurar"]'] },
+  "18": { icono: "📝", colores: ["#7c2d12", "#ca8a04"], codigo: ["# Primera evaluación", "# Segunda evaluación", "# Tercera evaluación", "palabras = texto.split()", 'if valor.isdigit():'] },
+  "19": { icono: "🏆", colores: ["#4c1d95", "#f59e0b"], codigo: ['evento = "PyWeekend"', "horas = 48", "equipos.append(nuevo)", 'print("¡A programar!")'] },
+  "20": { icono: "🎥", colores: ["#134e4a", "#2563eb"], codigo: ["# Ayudantía 1", 'for video in lista:', 'df = pd.read_csv("ventas.csv")', "repaso = True"] },
+  "21": { icono: "✍️", colores: ["#be123c", "#f97316"], codigo: ["# Fácil", "# Intermedio", "# Avanzado", "assert resultado == esperado", "print(solucion)"] },
 };
 
 const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

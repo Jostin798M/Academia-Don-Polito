@@ -2,7 +2,7 @@
 export const INDICACION = "Reto de la Unidad 3. Toda función recibe sus datos por parámetro y no usa variables externas. Puedes usar condicionales y bucles. Estos ejercicios no están en la plataforma.";
 export const EJERCICIOS = [
   {
-    nivel: "Intermedio", tema: "3.5", titulo: "Primos en un rango",
+    nivel: "Intermedio", tema: "12.6", titulo: "Primos en un rango",
     enunciado: "Implementa la función booleana `es_primo(n)` y `primos_en_rango(inicio, fin)`, que la usa para retornar la lista de primos entre `inicio` y `fin`, ambos incluidos.",
     solucion: `def es_primo(n):
     divisor = 2
@@ -21,7 +21,7 @@ print(primos_en_rango(10, 30))`,
     revisar: "El 1 no es primo: por eso `n > 1`. Una función decide y la otra recorre.",
   },
   {
-    nivel: "Intermedio", tema: "3.3", titulo: "Simplificar una fracción",
+    nivel: "Intermedio", tema: "12.4", titulo: "Simplificar una fracción",
     enunciado: "Implementa `mcd(a, b)` con el algoritmo de Euclides: mientras `b` no sea 0, `a` pasa a ser `b`, y `b` el residuo de `a` entre `b`. Luego implementa `simplificar(numerador, denominador)`, que la usa y retorna los dos valores simplificados.",
     solucion: `def mcd(a, b):
     while b != 0:
@@ -37,7 +37,7 @@ print(simplificar(7, 13))`,
     revisar: "`a, b = b, a % b` asigna a la vez. En dos líneas separadas se perdería el valor de `a`.",
   },
   {
-    nivel: "Intermedio", tema: "3.2", titulo: "Cuota de un préstamo",
+    nivel: "Intermedio", tema: "12.3", titulo: "Cuota de un préstamo",
     enunciado: "Implementa `cuota(monto, meses=12, tasa_anual=0.12)`. El interés es simple: `monto * tasa_anual * meses / 12`. Retorna la cuota mensual redondeada a dos decimales, con el monto más el interés dividido para los meses.",
     solucion: `def cuota(monto, meses=12, tasa_anual=0.12):
     interes = monto * tasa_anual * meses / 12
@@ -48,7 +48,7 @@ print(cuota(1200, tasa_anual=0.24))`,
     revisar: "La tercera llamada usa un parámetro por nombre para saltarse `meses`.",
   },
   {
-    nivel: "Intermedio", tema: "3.5", titulo: "Validar un ISBN",
+    nivel: "Intermedio", tema: "12.6", titulo: "Validar un ISBN",
     enunciado: "Implementa `isbn_valido(codigo)` para un ISBN de 10 dígitos: se multiplica el primer dígito por 10, el segundo por 9 y así hasta el último por 1. Es válido si la suma es divisible para 11. Si no tiene 10 dígitos, retorna `False`.",
     solucion: `def isbn_valido(codigo):
     if len(codigo) != 10 or not codigo.isdigit():
@@ -63,7 +63,7 @@ print(isbn_valido("12345"))`,
     revisar: "`enumerate` da la posición, y el multiplicador es `10 - i`.",
   },
   {
-    nivel: "Avanzado", tema: "3.1 y 3.2", titulo: "Cifrado César",
+    nivel: "Avanzado", tema: "12.1 y 12.3", titulo: "Cifrado César",
     enunciado: "Implementa `cifrar(texto, clave=3)`, que desplaza cada letra minúscula `clave` lugares en `abcdefghijklmnopqrstuvwxyz`, volviendo al inicio al pasar la z, y deja igual lo demás. Implementa `descifrar(texto, clave=3)` usando `cifrar`.",
     solucion: `def cifrar(texto, clave=3):
     alfabeto = "abcdefghijklmnopqrstuvwxyz"
@@ -82,7 +82,7 @@ print(descifrar(cifrar("python 3", 10), 10))`,
     revisar: "`% 26` da la vuelta al alfabeto y también funciona con claves negativas: por eso `descifrar` es una línea.",
   },
   {
-    nivel: "Avanzado", tema: "3.3", titulo: "Informe de notas",
+    nivel: "Avanzado", tema: "12.4", titulo: "Informe de notas",
     enunciado: "Implementa `informe(notas, minima=6)` que retorna tres valores: el promedio redondeado a dos decimales, cuántas alcanzan la mínima y la mejor nota. Si la lista está vacía, retorna `0, 0, None`. No uses `max` ni `sum`.",
     sinUsar: ["max", "sum"],
     solucion: `def informe(notas, minima=6):
@@ -104,7 +104,7 @@ print(informe([]))`,
     revisar: "Sin la comprobación inicial, la lista vacía daría un error al leer `notas[0]`.",
   },
   {
-    nivel: "Avanzado", tema: "3.3", titulo: "Ordenar por burbuja",
+    nivel: "Avanzado", tema: "12.4", titulo: "Ordenar por burbuja",
     enunciado: "Implementa `ordenar(numeros)`, que retorna una lista nueva de menor a mayor sin cambiar la original, comparando pares vecinos e intercambiándolos. No uses `sort` ni `sorted`.",
     sinUsar: ["sort", "sorted"],
     solucion: `def ordenar(numeros):
@@ -121,7 +121,7 @@ print(ordenar([]))`,
     revisar: "`numeros[:]` crea la copia: sin ella, la lista original cambiaría.",
   },
   {
-    nivel: "Avanzado", tema: "3.3", titulo: "Búsqueda binaria",
+    nivel: "Avanzado", tema: "12.4", titulo: "Búsqueda binaria",
     enunciado: "Implementa `buscar(lista, valor)`, que recibe una lista ordenada y retorna la posición del valor o `-1` si no está. En cada paso mira el elemento del medio y descarta la mitad que no sirve. Sin `break` ni `index`.",
     sinUsar: ["index"],
     solucion: `def buscar(lista, valor):
@@ -143,7 +143,7 @@ print(buscar([], 1))`,
     revisar: "La condición dice cuándo termina, y el `inicio <= fin` final indica si se encontró.",
   },
   {
-    nivel: "Avanzado", tema: "3.1 y 3.3", titulo: "Reto de índices: ventana de mayor suma",
+    nivel: "Avanzado", tema: "12.1 y 12.4", titulo: "Reto de índices: ventana de mayor suma",
     enunciado: "Escribe `mejor_ventana(lista, k)`, que devuelve la posición inicial y la suma de los `k` elementos seguidos con la mayor suma. Si hay empate, gana la primera. Resuélvelo por índices, actualizando la suma sin volver a sumar toda la ventana. Prueba con `[2, 7, 1, 8, 2, 8]` y `k` igual a 2 y a 3.",
     solucion: `def mejor_ventana(lista, k):
     suma = sum(lista[:k])

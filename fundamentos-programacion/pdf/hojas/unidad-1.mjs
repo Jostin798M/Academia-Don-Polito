@@ -17,7 +17,7 @@ export const HOJA = {
   ],
   ejercicios: [
     {
-      nivel: "Fácil", tema: "1.1", titulo: "Ficha de estudiante",
+      nivel: "Fácil", tema: "2.1", titulo: "Ficha de estudiante",
       enunciado: "Crea cuatro variables con estos datos de una estudiante: nombre `Carla`, edad `20`, promedio `8.4` y becada `False`. Muestra cada valor junto a su tipo.",
       solucion: `nombre = "Carla"
 edad = 20
@@ -32,7 +32,7 @@ print(becada, type(becada))`,
       revisar: "Que `becada` sea un booleano y no el texto \"False\", y que los nombres sean descriptivos.",
     },
     {
-      nivel: "Fácil", tema: "1.3 y 1.4", titulo: "Total de una compra",
+      nivel: "Fácil", tema: "5.1", titulo: "Total de una compra",
       enunciado: "Pide por teclado el precio unitario y la cantidad de un producto. Muestra el total y el total con 10 % de descuento, ambos con dos decimales.",
       solucion: `precio = float(input("Precio unitario: "))
 cantidad = int(input("Cantidad: "))
@@ -46,7 +46,7 @@ print(f"Con 10% de descuento: {con_descuento:.2f}")`,
       revisar: "Que convierta ambas entradas. Si no convierte el precio, el error aparece al multiplicar o al dar formato.",
     },
     {
-      nivel: "Fácil", tema: "1.5", titulo: "Limpiar un texto",
+      nivel: "Fácil", tema: "4.2", titulo: "Limpiar un texto",
       enunciado: "A partir de `ciudad = \"   GuAyAqUiL   \"`, quita los espacios de los extremos y pasa el texto a minúsculas. Muestra el texto limpio, su versión en mayúsculas, su longitud, cuántas letras `a` tiene y el texto con cada `a` reemplazada por `4`.",
       solucion: `ciudad = "   GuAyAqUiL   "
 limpia = ciudad.strip().lower()
@@ -60,7 +60,7 @@ print(limpia.replace("a", "4"))`,
       revisar: "Que guarde el resultado de `strip` y `lower`: los métodos no cambian la cadena original.",
     },
     {
-      nivel: "Fácil", tema: "1.6", titulo: "Lista de notas",
+      nivel: "Fácil", tema: "8.1", titulo: "Lista de notas",
       enunciado: "Parte de `notas = [7, 9, 6, 10]`. Muestra la primera nota, la última y la cantidad de notas. Luego agrega un `8`, elimina el `6` y muestra la lista resultante y su promedio con un decimal.",
       solucion: `notas = [7, 9, 6, 10]
 
@@ -76,7 +76,7 @@ print(f"Promedio: {promedio:.1f}")`,
       revisar: "Que use `notas[-1]` o `len(notas) - 1`, y no una posición escrita a mano que deje de servir si cambia la lista.",
     },
     {
-      nivel: "Intermedio", tema: "1.4 y 1.6", titulo: "Cambiar el formato de una fecha",
+      nivel: "Intermedio", tema: "5.2", titulo: "Cambiar el formato de una fecha",
       enunciado: "Recibes por teclado una fecha con el formato `año-mes-día`. Muéstrala como `día/mes/año` y luego indica qué año será dentro de un año.",
       solucion: `fecha = input("Fecha: ")
 partes = fecha.split("-")
@@ -87,7 +87,7 @@ print("Año siguiente:", int(partes[0]) + 1)`,
       revisar: "Que el mes y el día conserven el cero inicial: por eso se muestran como texto y solo se convierte el año.",
     },
     {
-      nivel: "Intermedio", tema: "1.3, 1.4 y 1.6", titulo: "Procesar un registro",
+      nivel: "Intermedio", tema: "5.2", titulo: "Procesar un registro",
       enunciado: "Un sistema entrega cada registro con el formato `nombre;nota;ciudad`. Lee un registro por teclado y muestra una frase con los tres datos, con la nota a un decimal. Después muestra la nota con un punto adicional.",
       solucion: `registro = input("Registro: ")
 partes = registro.split(";")
@@ -102,7 +102,7 @@ print(f"Con un punto adicional: {nota + 1:.1f}")`,
       revisar: "Que convierta la nota antes de sumar y que separe con `;`.",
     },
     {
-      nivel: "Intermedio", tema: "1.5 y 1.7", titulo: "Contar una palabra exacta",
+      nivel: "Intermedio", tema: "8.2", titulo: "Contar una palabra exacta",
       enunciado: "Dada la frase `Cada pythonista aprende Python con calma. Python es simple, y aprender python es útil.`, quita los puntos y las comas, y pásala a minúsculas. Muestra cuántas palabras tiene y cuántas veces aparece exactamente la palabra `python`. La palabra `pythonista` no debe contarse.",
       solucion: `frase = "Cada pythonista aprende Python con calma. Python es simple, y aprender python es útil."
 
@@ -115,7 +115,7 @@ print(palabras.count("python"))`,
       revisar: "`limpia.count(\"python\")` da 4 porque también cuenta `pythonista`. Hay que contar en la lista de palabras.",
     },
     {
-      nivel: "Intermedio", tema: "1.5 y 1.6", titulo: "¿Qué imprime?",
+      nivel: "Intermedio", tema: "8.5", titulo: "¿Qué imprime?",
       enunciado: "Sin ejecutarlo, escribe lo que imprime este programa. Después compruébalo en tu computadora.",
       traza: true,
       solucion: `dato = "25"
@@ -133,7 +133,7 @@ print(numero / 2, repetido[1:3])`,
       revisar: "Puntos clave: `\"25\" * 2` repite el texto, `/` siempre da un decimal y el final de un corte no se incluye.",
     },
     {
-      nivel: "Intermedio", tema: "1.8", titulo: "Sorteo de exposiciones",
+      nivel: "Intermedio", tema: "8.4", titulo: "Sorteo de exposiciones",
       enunciado: "Usa `random.seed(10)` para que el resultado sea reproducible. Con la lista `Ana`, `Luis`, `Marta`, `Pedro` y `Sofía`, haz estas elecciones en este orden: dos personas distintas para exponer; un tema de la lista `listas`, `cadenas` y `f-strings`; y una duración entre 5 y 10 minutos. Muestra todo en una frase.",
       solucion: `import random
 
@@ -150,7 +150,7 @@ print(f"{elegidas[0]} y {elegidas[1]} exponen {tema} durante {minutos} minutos")
       revisar: "Que use `sample`, no `choices`: `choices` podría elegir dos veces a la misma persona. Si cambia el orden de las llamadas, el resultado será distinto aunque esté bien resuelto.",
     },
     {
-      nivel: "Avanzado", tema: "1.3, 1.4 y 1.6", titulo: "Generar un usuario",
+      nivel: "Avanzado", tema: "5.3", titulo: "Generar un usuario",
       enunciado: "Pide un nombre completo de cuatro palabras en minúsculas y un año de nacimiento. Genera un usuario con la inicial del primer nombre, el primer apellido y los dos últimos dígitos del año.",
       solucion: `nombre_completo = input("Nombre completo: ")
 anio = input("Año de nacimiento: ")
@@ -163,7 +163,7 @@ print(f"Usuario: {usuario}")`,
       revisar: "Que el año se trabaje como texto: con un entero no se puede usar `[-2:]`.",
     },
     {
-      nivel: "Avanzado", tema: "1.3, 1.4 y 1.6", titulo: "Renovar un código de producto",
+      nivel: "Avanzado", tema: "8.2", titulo: "Renovar un código de producto",
       enunciado: "Los productos tienen un código `CATEGORIA-serie-año`, por ejemplo `LAP-42-2026`. Lee un código y muestra la categoría en minúsculas, la serie y el año como números, y un código nuevo con la misma categoría, la serie aumentada en 1 y el año siguiente.",
       solucion: `codigo = input("Código: ")
 partes = codigo.split("-")
@@ -179,7 +179,7 @@ print(f"Código nuevo: {nuevo}")`,
       revisar: "Hay dos conversiones: a número para sumar y de vuelta a texto para `join`, que solo acepta cadenas.",
     },
     {
-      nivel: "Avanzado", tema: "1.3 y 1.6", titulo: "Mover elementos al inicio",
+      nivel: "Avanzado", tema: "8.1", titulo: "Mover elementos al inicio",
       enunciado: "Lee un entero `k` mayor que 0 y menor que el tamaño de `valores = [10, 20, 30, 40, 50]`. Crea una lista nueva con los últimos `k` elementos al inicio, sin cambiar la original, usando cortes. Muestra ambas listas.",
       solucion: `valores = [10, 20, 30, 40, 50]
 k = int(input("k: "))
@@ -192,7 +192,7 @@ print(valores)`,
       revisar: "`valores[-k:]` toma el final y `valores[:-k]` el resto. Verifica con más de un valor de `k`.",
     },
     {
-      nivel: "Avanzado", tema: "Toda la unidad", titulo: "Corregir un programa",
+      nivel: "Avanzado", tema: "8.5", titulo: "Corregir un programa",
       enunciado: "Este programa tiene cinco errores. Reescríbelo corregido para que muestre `Total: 37.50`, luego `10` y luego `Hola ANA`. Explica cada corrección. Cuidado: no todos los errores hacen que Python se detenga.",
       depurar: true,
       dado: `precio = "12.5"
@@ -224,7 +224,7 @@ print(f"Hola {nombre}")`,
       revisar: "Errores: `precio` es texto, `Cantidad` con mayúscula, `append` con corchetes, índice 4 fuera de rango y `upper()` sin guardar. El último no da error: solo se ve en la salida.",
     },
     {
-      nivel: "Fácil", tema: "1.5", titulo: "Índices: posiciones de una palabra",
+      nivel: "Fácil", tema: "5.1", titulo: "Índices: posiciones de una palabra",
       enunciado: "Pide una palabra por teclado. Muestra, cada uno en su línea: la primera letra, la última (con índice negativo), la penúltima, la letra del centro (posición `len(palabra) // 2`) y la palabra al revés.",
       solucion: `palabra = input("Palabra: ")
 print(palabra[0])
@@ -236,7 +236,7 @@ print(palabra[::-1])`,
       revisar: "Que use `-1` y `-2` en lugar de contar a mano, y `//` porque un índice debe ser entero.",
     },
     {
-      nivel: "Fácil", tema: "1.6", titulo: "Índices: leer y cambiar una lista",
+      nivel: "Fácil", tema: "8.1", titulo: "Índices: leer y cambiar una lista",
       enunciado: "A partir de `notas = [7, 9, 6, 10, 8]`: muestra la primera y la última nota; cambia la segunda nota por `5` y la última por `9`; muestra la lista resultante y la suma de las notas de las posiciones 1, 2 y 3 usando una rebanada.",
       solucion: `notas = [7, 9, 6, 10, 8]
 print(notas[0], notas[-1])
@@ -248,7 +248,7 @@ print(sum(notas[1:4]))`,
       revisar: "La segunda nota está en la posición 1. En `notas[1:4]` el 4 no se incluye.",
     },
     {
-      nivel: "Intermedio", tema: "1.6", titulo: "Índices: intercambiar posiciones",
+      nivel: "Intermedio", tema: "8.2", titulo: "Índices: intercambiar posiciones",
       enunciado: "Pide por teclado una lista de nombres separados por comas y dos posiciones `a` y `b`. Intercambia los elementos de esas posiciones y muestra la lista resultante unida con ` - `. Las posiciones siempre existen.",
       solucion: `nombres = input("Nombres: ").split(",")
 a = int(input("Posición a: "))
@@ -261,7 +261,7 @@ print(" - ".join(nombres))`,
       revisar: "Que convierta las posiciones a `int`. Sin la variable auxiliar se pierde uno de los dos valores.",
     },
     {
-      nivel: "Intermedio", tema: "1.5", titulo: "Índices: partes de una cédula",
+      nivel: "Intermedio", tema: "5.1", titulo: "Índices: partes de una cédula",
       enunciado: "Pide un número de cédula de 10 dígitos. Con índices y rebanadas muestra: `Provincia:` con los dos primeros dígitos, `Tercer dígito:`, `Secuencia:` con los dígitos de las posiciones 3 a 8, y `Verificador:` con el último. Usa rebanadas, no `split`.",
       solucion: `cedula = input("Cédula: ")
 print(f"Provincia: {cedula[:2]}")
@@ -272,7 +272,7 @@ print(f"Verificador: {cedula[-1]}")`,
       revisar: "El tercer dígito está en la posición 2. Para llegar hasta la posición 8, la rebanada termina en 9.",
     },
     {
-      nivel: "Avanzado", tema: "1.5 y 1.6", titulo: "Índices: rebanadas con salto",
+      nivel: "Avanzado", tema: "8.2", titulo: "Índices: rebanadas con salto",
       enunciado: "A partir de `dias = [\"lun\", \"mar\", \"mie\", \"jue\", \"vie\", \"sab\", \"dom\"]`, muestra con rebanadas: los días en posición par, los días en posición impar, los tres últimos, la lista al revés y, por último, una lista con el fin de semana seguido de los tres primeros días.",
       solucion: `dias = ["lun", "mar", "mie", "jue", "vie", "sab", "dom"]
 print(dias[::2])
@@ -284,7 +284,7 @@ print(dias[-2:] + dias[:3])`,
       revisar: "Una rebanada crea otra lista, por eso se pueden sumar. `dias` no cambia en ningún momento.",
     },
     {
-      nivel: "Avanzado", tema: "1.5 y 1.6", titulo: "Índices: ¿qué imprime?",
+      nivel: "Avanzado", tema: "8.2", titulo: "Índices: ¿qué imprime?",
       enunciado: "Sin ejecutarlo, escribe lo que imprime este programa. Sigue con cuidado qué posición ocupa cada elemento después de cada cambio.",
       traza: true,
       solucion: `datos = [10, 20, 30, 40, 50]

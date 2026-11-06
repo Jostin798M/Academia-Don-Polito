@@ -12,7 +12,7 @@ export const HOJA = {
   ],
   ejercicios: [
     {
-      nivel: "Fácil", tema: "4.1", titulo: "Inventario básico",
+      nivel: "Fácil", tema: "14.1", titulo: "Inventario básico",
       enunciado: "Crea un diccionario `stock` con `lapiz: 10` y `cuaderno: 4`. Muestra la cantidad de cuadernos, agrega `regla: 7`, cambia los lápices a `8` y recorre el diccionario mostrando cada producto con su cantidad.",
       solucion: `stock = {"lapiz": 10, "cuaderno": 4}
 print(stock["cuaderno"])
@@ -26,7 +26,7 @@ for producto, cantidad in stock.items():
       revisar: "Que recorra con `.items()` y use nombres descriptivos en vez de `k` y `v`.",
     },
     {
-      nivel: "Fácil", tema: "4.2", titulo: "Contar letras",
+      nivel: "Fácil", tema: "14.2", titulo: "Contar letras",
       enunciado: "Implementa `contar_letras(palabra)` que retorna un diccionario con cuántas veces aparece cada letra.",
       solucion: `def contar_letras(palabra):
     conteo = {}
@@ -37,7 +37,7 @@ for producto, cantidad in stock.items():
       revisar: "Se acepta también comprobar con `in` y empezar en 0. Sin eso, la primera suma da `KeyError`.",
     },
     {
-      nivel: "Fácil", tema: "4.1", titulo: "Consultar sin error",
+      nivel: "Fácil", tema: "13.2", titulo: "Consultar sin error",
       enunciado: "Implementa `precio_de(precios, producto)` que retorna el precio del producto, o `0` si no existe. Hazlo sin provocar un `KeyError`.",
       solucion: `def precio_de(precios, producto):
     return precios.get(producto, 0)`,
@@ -47,7 +47,7 @@ print(precio_de(precios, "queso"))`,
       revisar: "`.get` con valor por defecto evita el error. La versión con `in` también es correcta.",
     },
     {
-      nivel: "Fácil", tema: "4.1", titulo: "Sumar valores",
+      nivel: "Fácil", tema: "13.3", titulo: "Sumar valores",
       enunciado: "Implementa `total_ventas(ventas)` que recibe un diccionario `producto: cantidad` y retorna la suma de todas las cantidades.",
       solucion: `def total_ventas(ventas):
     return sum(ventas.values())`,
@@ -56,7 +56,7 @@ print(total_ventas({}))`,
       revisar: "También vale un `for` con acumulador. La segunda llamada comprueba el diccionario vacío.",
     },
     {
-      nivel: "Intermedio", tema: "4.3", titulo: "De un texto a un diccionario",
+      nivel: "Intermedio", tema: "14.4", titulo: "De un texto a un diccionario",
       enunciado: "Implementa `leer_notas(texto)` que recibe un texto `nombre:nota,nombre:nota` y retorna un diccionario con cada nombre y su nota como entero.",
       solucion: `def leer_notas(texto):
     notas = {}
@@ -68,7 +68,7 @@ print(total_ventas({}))`,
       revisar: "Hay dos separaciones, primero por coma y luego por dos puntos, y falta convertir la nota.",
     },
     {
-      nivel: "Intermedio", tema: "4.3", titulo: "Listas paralelas", sinUsar: ["zip"],
+      nivel: "Intermedio", tema: "14.4", titulo: "Listas paralelas", sinUsar: ["zip"],
       enunciado: "Implementa `unir_listas(nombres, edades)` que retorna un diccionario `nombre: edad` a partir de dos listas del mismo tamaño. Hazlo con un `for` e índices, sin `zip`.",
       solucion: `def unir_listas(nombres, edades):
     personas = {}
@@ -79,7 +79,7 @@ print(total_ventas({}))`,
       revisar: "Con `zip` sería una línea, pero aquí se practica recorrer listas paralelas, algo frecuente en los exámenes.",
     },
     {
-      nivel: "Intermedio", tema: "4.4", titulo: "Filtrar aprobados",
+      nivel: "Intermedio", tema: "14.5", titulo: "Filtrar aprobados",
       enunciado: "Implementa `aprobados(notas, minima=6)` que retorna un diccionario nuevo solo con quienes alcanzan la nota mínima. El original no debe cambiar.",
       solucion: `def aprobados(notas, minima=6):
     resultado = {}
@@ -94,7 +94,7 @@ print(notas)`,
       revisar: "Que cree un diccionario nuevo. Eliminar claves mientras se recorre el original da error.",
     },
     {
-      nivel: "Intermedio", tema: "4.1 y 4.2", titulo: "¿Qué imprime?",
+      nivel: "Intermedio", tema: "14.6", titulo: "¿Qué imprime?",
       enunciado: "Sin ejecutarlo, escribe lo que imprime este programa.",
       traza: true,
       solucion: `texto = "a1b22c"
@@ -112,7 +112,7 @@ print(tipos["digitos"], len(copia))`,
       revisar: "`copia = tipos` no crea una copia: es otro nombre para el mismo diccionario. El orden de las claves es el de inserción.",
     },
     {
-      nivel: "Intermedio", tema: "4.1", titulo: "Notas por estudiante",
+      nivel: "Intermedio", tema: "14.1", titulo: "Notas por estudiante",
       enunciado: "Escribe un programa que lea registros `nombre,nota` hasta que se escriba `FIN`. Guarda en un diccionario una lista con las notas de cada estudiante, con el nombre en mayúscula inicial sin importar cómo se escriba. Al final, muestra el diccionario.",
       solucion: `notas = {}
 registro = input("Registro: ")
@@ -128,7 +128,7 @@ print(notas)`,
       revisar: "Que normalice el nombre antes de buscarlo y cree la lista solo la primera vez.",
     },
     {
-      nivel: "Avanzado", tema: "4.5", titulo: "Invertir sin perder datos",
+      nivel: "Avanzado", tema: "14.6", titulo: "Invertir sin perder datos",
       enunciado: "Implementa `invertir(notas)` que recibe `nombre: nota` y retorna `nota: lista de nombres`, de modo que los valores repetidos no se pierdan.",
       solucion: `def invertir(notas):
     invertido = {}
@@ -141,7 +141,7 @@ print(notas)`,
       revisar: "`invertido[nota] = nombre` funcionaría sin error, pero borraría a `ana`.",
     },
     {
-      nivel: "Avanzado", tema: "4.2", titulo: "Producto más vendido", sinUsar: ["max"],
+      nivel: "Avanzado", tema: "14.2", titulo: "Producto más vendido", sinUsar: ["max"],
       enunciado: "Implementa `ventas_por_producto(registros)` que recibe una lista de textos `producto;cantidad` y retorna un diccionario con el total de cada producto. Implementa también `mas_vendido(ventas)` que retorna el producto con el mayor total y ese total, sin usar `max`. El diccionario no está vacío.",
       solucion: `def ventas_por_producto(registros):
     ventas = {}
@@ -164,7 +164,7 @@ print(mas_vendido(ventas))`,
       revisar: "Que acumule en lugar de sobrescribir: con `pan` repetido, el total debe ser 7.",
     },
     {
-      nivel: "Avanzado", tema: "4.1 y 4.4", titulo: "Votos por mesa",
+      nivel: "Avanzado", tema: "14.5", titulo: "Votos por mesa",
       enunciado: "Un diccionario guarda los votos de cada mesa: las claves son las mesas, y los valores, listas con los nombres votados. Implementa `votos_de(mesas, candidato)` que retorna un diccionario `mesa: cantidad de votos` del candidato, incluyendo las mesas donde tiene 0.",
       solucion: `def votos_de(mesas, candidato):
     resultado = {}
@@ -176,7 +176,7 @@ print(votos_de(mesas, "Ana"))`,
       revisar: "Debe incluir `M2` con 0: es el caso que suele olvidarse.",
     },
     {
-      nivel: "Avanzado", tema: "Toda la unidad", titulo: "Corregir un programa",
+      nivel: "Avanzado", tema: "14.6", titulo: "Corregir un programa",
       enunciado: "Este programa debe combinar dos diccionarios sin cambiar el primero, pero tiene cuatro errores. Reescríbelo para que muestre `{'ana': 8, 'luis': 9}`, `{'ana': 8, 'luis': 9, 'sofia': 7}` y `0`. Explica cada corrección. Cuidado: no todos hacen que Python se detenga.",
       depurar: true,
       dado: `notas = {"ana": 8, "luis": 9}
@@ -203,7 +203,7 @@ print(combinado.get("pedro", 0))`,
       revisar: "Errores: `combinado = notas` no copia; los diccionarios no tienen `add`; `pedro` da `KeyError`; y el `for` sin `.items()` no se puede desempaquetar, y debe quitarse porque no forma parte de la salida pedida.",
     },
     {
-      nivel: "Fácil", tema: "4.1", titulo: "Índices: una lista dentro de un diccionario",
+      nivel: "Fácil", tema: "13.3", titulo: "Índices: una lista dentro de un diccionario",
       enunciado: "A partir de `notas = {\"Ana\": [8, 9, 7], \"Luis\": [6, 5, 10]}`, muestra la primera nota de Ana y la última de Luis. Después cambia la segunda nota de Luis por `7` y muestra su lista.",
       solucion: `notas = {"Ana": [8, 9, 7], "Luis": [6, 5, 10]}
 print(notas["Ana"][0])
@@ -214,7 +214,7 @@ print(notas["Luis"])`,
       revisar: "Primero va la clave y después el índice: `notas[\"Luis\"][1]`.",
     },
     {
-      nivel: "Intermedio", tema: "4.1 y 4.2", titulo: "Índices: mejor nota de cada parcial",
+      nivel: "Intermedio", tema: "14.3", titulo: "Índices: mejor nota de cada parcial",
       enunciado: "`notas = {\"Ana\": [8, 9, 7], \"Luis\": [6, 10, 5], \"Marta\": [9, 7, 8]}` guarda tres parciales por estudiante. Crea una lista con la nota mayor de cada parcial, recorriendo las posiciones 0, 1 y 2, sin `max`. Muéstrala.",
       sinUsar: ["max"],
       solucion: `notas = {"Ana": [8, 9, 7], "Luis": [6, 10, 5], "Marta": [9, 7, 8]}
@@ -230,7 +230,7 @@ print(mejores)`,
       revisar: "El índice elige el parcial y el recorrido interno pasa por cada estudiante.",
     },
     {
-      nivel: "Avanzado", tema: "4.2 y 4.3", titulo: "Índices: posiciones de cada palabra",
+      nivel: "Avanzado", tema: "14.3", titulo: "Índices: posiciones de cada palabra",
       enunciado: "Pide una frase. Crea un diccionario cuya clave sea cada palabra, en minúsculas, y cuyo valor sea la lista de posiciones donde aparece dentro de la frase. Usa `range(len(palabras))`. Muestra el diccionario.",
       solucion: `palabras = input("Frase: ").lower().split()
 posiciones = {}

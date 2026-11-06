@@ -1,4 +1,4 @@
-// Genera la guía de una unidad para estudiantes, en PDF, a partir de `paginas/` (código con su salida real).
+// Genera la guía de una unidad para estudiantes, en PDF, con los temas de esa unidad en `paginas/` (código con su salida real).
 // Uso: node pdf/generar-guia.mjs 1      (antes: python construir.py si cambió la fuente)
 import { mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -16,28 +16,24 @@ const hljs = require("highlight.js");
 const n = Number(process.argv[2]);
 const ajustes = UNIDADES[n];
 if (!ajustes) throw new Error(`Sin ajustes para la unidad ${process.argv[2]}. Unidades: ${Object.keys(UNIDADES)}`);
-const archivo = readdirSync(join(RAIZ, "paginas")).find((f) => f.startsWith(`0${n} `));
-let md = readFileSync(join(RAIZ, "paginas", archivo), "utf8");
-
-// 1. Adaptar el texto.
-md = md.split(/^## Ejercicios$/m)[0]; // Los ejercicios tienen su propia hoja.
+const temario = JSON.parse(readFileSync(join(RAIZ, "fuente", "temario.json"), "utf8"));
+const unidad = temario.unidades[n];
+const temasGuia = temario.temas.filter((t) => t.unidad === n && !ajustes.sinTemas?.includes(t.n));
+const paginas = readdirSync(join(RAIZ, "paginas"));
+const objetivos = [];
+// 1. Unir los temas de la unidad. De cada página se conserva el título, el objetivo y el contenido.
+let md = temasGuia
+  .map((t) => {
+    const texto = readFileSync(join(RAIZ, "paginas", paginas.find((f) => f.startsWith(`${String(t.n).padStart(2, "0")} Tema `))), "utf8");
+    objetivos.push(/\*\*Objetivo del tema:\*\* (.+)/.exec(texto)[1]);
+    return texto.replace(/\*\*Dónde está:\*\*[\s\S]*?(?=\n## )/, "\n").replace(/\*\*Próximo tema:\*\*.*\n?/, "");
+  })
+  .join("\n");
 const unaVez = (viejo) => {
   const veces = md.split(viejo).length - 1;
   if (veces !== 1) throw new Error(`Se esperaba una vez (${veces}): ${viejo}`);
 };
-for (const s of ajustes.quitarSecciones ?? []) {
-  const cabecera = `## ${s}\n`;
-  unaVez(cabecera);
-  const desde = md.indexOf(cabecera);
-  const hasta = md.indexOf("\n## ", desde + cabecera.length);
-  md = md.slice(0, desde) + md.slice(hasta + 1);
-}
-for (const t of ajustes.quitar) { unaVez(t); md = md.replace(t, ""); }
 for (const [a, b] of ajustes.cambiar) { unaVez(a); md = md.replace(a, () => b); }
-if (ajustes.quitarSecciones) {
-  let k = 0;
-  md = md.replace(/^## (\d+)\.\d+ /gm, (_, u) => `## ${u}.${++k} `);
-}
 
 // 2. Pasar el Markdown a bloques.
 const bloques = [];
@@ -45,6 +41,13 @@ const lineas = md.split("\n");
 for (let i = 0; i < lineas.length; i++) {
   const l = lineas[i];
   if (!l.trim() || l.trim() === "---") continue;
+  if (l.startsWith("|")) {
+    const filas = [];
+    for (; lineas[i]?.startsWith("|"); i++) if (!/^\|( --- \|)+$/.test(lineas[i])) filas.push(lineas[i].slice(1, -1).split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, "|")));
+    i--;
+    bloques.push({ t: "tabla", filas });
+    continue;
+  }
   const cerca = l.match(/^```(\w*)/);
   if (cerca) {
     const cuerpo = [];
@@ -64,12 +67,10 @@ for (let i = 0; i < lineas.length; i++) {
   bloques.push({ t: "p", texto: l });
 }
 
-const titulo = bloques.find((b) => b.t === "h1").texto.split(" · ")[1];
-const objetivoB = bloques.find((b) => b.t === "p" && b.texto.startsWith("**Objetivo de la unidad:**"));
-const objetivo = objetivoB.texto.replace("**Objetivo de la unidad:**", "").trim();
-const iLogros = bloques.findIndex((b) => b.t === "p" && b.texto.startsWith("**Al terminar, el estudiante puede:**"));
-const logros = bloques[iLogros + 1].items;
-const temas = bloques.filter((b) => b.t === "h2");
+const titulo = unidad.titulo;
+const objetivo = ajustes.objetivo ?? unidad.objetivo;
+const logros = objetivos;
+const temas = temasGuia.map((t) => ({ texto: `Tema ${t.n}. ${t.titulo}` }));
 
 // 3. Generar el cuerpo: las respuestas y la solución del reto se guardan para el final.
 const codigo = (b) => {
@@ -83,11 +84,17 @@ let destino = cuerpo;
 let nPregunta = 0;
 
 const empieza = (b, t) => b.t === "p" && b.texto.startsWith(t);
-const principio = iLogros + 2;
-for (let i = principio; i < bloques.length; i++) {
+for (let i = 0; i < bloques.length; i++) {
   const b = bloques[i];
   const sig = bloques[i + 1];
-  if (b.t === "h2") {
+  if (b.t === "h1") {
+    destino = cuerpo;
+    cuerpo.push(`<h1 class="seccion">${enLinea(b.texto)}</h1>`);
+  } else if (b.t === "h3") {
+    cuerpo.push(`<h3>${enLinea(b.texto)}</h3>`);
+  } else if (b.t === "tabla") {
+    cuerpo.push(`<table class="tabla"><thead><tr>${b.filas[0].map((c) => `<th>${enLinea(c)}</th>`).join("")}</tr></thead><tbody>${b.filas.slice(1).map((f) => `<tr>${f.map((c) => `<td>${enLinea(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`);
+  } else if (b.t === "h2") {
     destino = cuerpo;
     temaActual = b.texto;
     cuerpo.push(`<h2>${enLinea(b.texto)}</h2>`);
@@ -136,7 +143,7 @@ for (let i = principio; i < bloques.length; i++) {
 
 // 4. Documento.
 const [c1, c2] = ajustes.colores;
-const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Guía de la Unidad ${n}: ${esc(titulo)}</title><meta name="author" content="${MARCA}"><style>${css(c1, c2)}</style></head><body>
+const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Guía de la Unidad ${n}: ${esc(titulo)}</title><meta name="author" content="${MARCA}"><style>${css(c1, c2)}.tabla{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:.92em}.tabla th,.tabla td{border:1px solid #d7dde8;padding:5px 8px;text-align:left;vertical-align:top}.tabla th{background:#f1f5fb}</style></head><body>
 <header class="portada">
   <div class="marca">${MARCA}</div>
   <div class="materia">${MATERIA} · Guía de la Unidad ${n}</div>
@@ -156,7 +163,7 @@ ${respuestas.length ? `<section class="respuestas"><h1 class="seccion">Respuesta
 </body></html>`;
 
 // Control final: nada para el profesor, nada de NumPy y ningún Markdown sin convertir.
-const visible = html.replace(/<style>[\s\S]*?<\/style>/, "").replace(/<[^>]+>/g, " ");
+const visible = html.replace(/<style>[\s\S]*?<\/style>/, "").replace(/<(code|pre)[^>]*>[\s\S]*?<\/\1>/g, " ").replace(/<[^>]+>/g, " ");
 const prohibido = visible.match(/web del curso|de la web|en clase|para la clase|el estudiante|los estudiantes|para el aula|respuesta esperada|numpy|\bnp\.|\bvectore?s?\b|\*\*/i);
 if (prohibido) throw new Error(`Texto no apto para la guía: «${prohibido[0]}» … ${visible.slice(Math.max(0, prohibido.index - 60), prohibido.index + 60)}`);
 

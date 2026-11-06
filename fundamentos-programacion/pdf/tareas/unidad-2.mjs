@@ -1,7 +1,7 @@
 // Tareas de la Unidad 2. Programas directos, sin funciones propias.
 export const TAREAS = [
   {
-    nivel: "Fácil", tema: "2.1", titulo: "Tarifa de bus",
+    nivel: "Fácil", tema: "6.2", titulo: "Tarifa de bus",
     enunciado: "Pide una edad y muestra la tarifa: `0.15` para menores de 12 o mayores de 64, y `0.30` para los demás.",
     solucion: `edad = int(input("Edad: "))
 if edad < 12 or edad > 64:
@@ -13,7 +13,7 @@ print(tarifa)`,
     revisar: "Los límites: 64 paga completo y 65 no.",
   },
   {
-    nivel: "Intermedio", tema: "2.2", titulo: "Promedio sin extremos",
+    nivel: "Intermedio", tema: "10.1", titulo: "Promedio sin extremos",
     enunciado: "Pide notas separadas por comas, por ejemplo `7,9,4,8`. Muestra el promedio sin contar la mayor ni la menor, con dos decimales. Hay al menos tres notas.",
     solucion: `texto = input("Notas: ")
 notas = []
@@ -25,7 +25,7 @@ print(f"{suma / (len(notas) - 2):.2f}")`,
     revisar: "Hay que dividir para `len(notas) - 2`, no para el total de notas.",
   },
   {
-    nivel: "Intermedio", tema: "2.7", titulo: "Cajero automático",
+    nivel: "Intermedio", tema: "11.1", titulo: "Cajero automático",
     enunciado: "El saldo inicial es 100. Pide retiros hasta que se escriba `0`. Si un retiro supera el saldo, muestra `Saldo insuficiente` y no lo descuentes. Al final muestra `Saldo: ` y lo que queda.",
     solucion: `saldo = 100
 retiro = int(input("Retiro: "))
@@ -40,7 +40,7 @@ print(f"Saldo: {saldo}")`,
     revisar: "La lectura al final de cada vuelta: sin ella, el bucle no termina.",
   },
   {
-    nivel: "Avanzado", tema: "2.3", titulo: "Control de asistencia",
+    nivel: "Avanzado", tema: "10.5", titulo: "Control de asistencia",
     enunciado: "Pide un registro de asistencia con letras, por ejemplo `PPFPF`, donde `P` es presente y `F` es falta. Muestra el porcentaje de asistencia sin decimales, la mayor cantidad de faltas seguidas y `Aprobado` si la asistencia llega a 70, o `Reprobado` si no. Cada dato va en su propia línea.",
     solucion: `registro = input("Registro: ")
 presentes = 0

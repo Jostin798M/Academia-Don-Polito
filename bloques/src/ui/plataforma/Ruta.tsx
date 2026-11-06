@@ -1,4 +1,4 @@
-// Ruta del curso: un mapa de lo que se aprende, en qué orden y qué falta. Cada apartado se abre para ver sus ejercicios.
+// Ruta del curso: los 16 temas en orden de clase. Cada apartado se abre para ver qué aprende y sus ejercicios.
 import { useState } from "react";
 import { Icon } from "../icons";
 import { materiaAtom, progresoAtom, type ApartadoRuta } from "../practica/modelo";
@@ -20,7 +20,7 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
   const materia = useAtom(materiaAtom);
   const progreso = useAtom(progresoAtom);
   const datos = useAtom(datosAtom);
-  const [abierto, setAbierto] = useState<{ a: ApartadoRuta; unidad: number; estado: Estado } | null>(null);
+  const [abierto, setAbierto] = useState<{ a: ApartadoRuta; unidad: number; tema: number; estado: Estado } | null>(null);
   const [repaso, setRepaso] = useState<number | null>(null);
   if (!materia?.ruta) return null;
   const titulos = new Map(materia.unidades.flatMap((u) => u.ejercicios).map((e) => [e.id, e.titulo]));
@@ -59,11 +59,12 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
     };
   };
   const refuerzo = repaso === null ? null : refuerzoDe(repaso);
-  // El apunte de la unidad en sus módulos: el estudiante solo recibe los módulos que puede abrir.
-  const apunteDe = (unidad: number) => {
-    const patron = new RegExp(`Unidad ${unidad}\\b`);
+  // El apunte del tema en sus módulos: el estudiante solo recibe los módulos que puede abrir.
+  const apunteDe = (tema: number) => {
+    const patron = new RegExp(`Tema ${tema}\\b`);
     return (curso.modulos ?? []).filter((m) => profesor || m.publicado).flatMap((m) => m.items).find((i) => i.tipo === "apunte" && patron.test(i.paginaTitulo ?? i.titulo));
   };
+  const diapositivasDe = (tema: number) => materia.pdfs.find((p) => p.grupo === "Diapositivas" && p.archivo.startsWith(`Diapositivas Tema ${String(tema).padStart(2, "0")} `) && (profesor || !curso.pdfsOcultos?.includes(p.archivo)));
   const guiaDe = (unidad: number) => materia.pdfs.find((p) => p.grupo === "Guías" && new RegExp(`Unidad ${unidad}\\b`).test(p.archivo) && (profesor || !curso.pdfsOcultos?.includes(p.archivo)));
 
   return (
@@ -81,14 +82,16 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
         <p className="muted">Cada apartado solo usa lo que ya se explicó antes. Toca uno para ver qué aprendes y practicarlo.</p>
       </section>
 
-      {materia.ruta.unidades.map((u) => {
+      {materia.ruta.unidades.map((u, posicion, temas) => {
         const parcial = nombreParcial(parcialDeUnidad(curso, u.unidad));
+        // El repaso de la unidad va al terminar su último tema.
+        const cierraUnidad = !temas.slice(posicion + 1).some((t) => t.unidad === u.unidad);
         const candado = !profesor && bloqueadas.has(u.unidad);
         return (
-          <section key={u.unidad} className={`rt-unidad${candado ? " bloqueada" : ""}`}>
+          <section key={u.tema} className={`rt-unidad${candado ? " bloqueada" : ""}`}>
             <h2>
               <small>
-                Unidad {u.unidad} · {parcial}
+                Tema {u.tema} · Unidad {u.unidad} · {parcial}
               </small>
               {u.titulo}
             </h2>
@@ -101,7 +104,7 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
                     <span className={`rt-punto ${estado}`} aria-hidden="true">
                       {estado === "hecho" ? <Icon.check size={13} /> : estado === "bloqueado" || estado === "oculto" ? <Candado /> : null}
                     </span>
-                    <button className={`rt-nodo ${estado}`} aria-haspopup="dialog" onClick={() => setAbierto({ a, unidad: u.unidad, estado })}>
+                    <button className={`rt-nodo ${estado}`} aria-haspopup="dialog" onClick={() => setAbierto({ a, unidad: u.unidad, tema: u.tema, estado })}>
                       <span className="rt-num">{a.id}</span>
                       <strong>{a.titulo}</strong>
                       {estado === "siguiente" && <span className="rt-sigue">Sigue aquí</span>}
@@ -115,7 +118,8 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
                   </li>
                 );
               })}
-              {accesible(u.unidad) &&
+              {cierraUnidad &&
+                accesible(u.unidad) &&
                 (() => {
                   const r = refuerzoDe(u.unidad);
                   const partes = [r.pdfs.length && "Guía y hoja en PDF", r.tareas.length && (r.tareas.length === 1 ? "1 tarea" : `${r.tareas.length} tareas`), r.simulacros.length && (r.simulacros.length === 1 ? "1 simulacro" : `${r.simulacros.length} simulacros`)].filter(Boolean);
@@ -196,7 +200,7 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
       {abierto && (
         <Hoja
           titulo={abierto.a.titulo}
-          subtitulo={`Unidad ${abierto.unidad} · apartado ${abierto.a.id}`}
+          subtitulo={`Tema ${abierto.tema} · apartado ${abierto.a.id}`}
           cerrar={() => setAbierto(null)}
           pie={(salir) => (
             <button type="button" className="btn ghost" onClick={salir}>
@@ -221,15 +225,15 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
               </p>
             </div>
           )}
-          {abierto.estado !== "bloqueado" && (apunteDe(abierto.unidad) || (abierto.estado !== "oculto" && guiaDe(abierto.unidad))) && (
+          {abierto.estado !== "bloqueado" && (apunteDe(abierto.tema) || (abierto.estado !== "oculto" && (diapositivasDe(abierto.tema) || guiaDe(abierto.unidad)))) && (
             <div>
               <h3 className="hoja-seccion">Estudia este apartado</h3>
               <ul className="rt-ejercicios">
-                {apunteDe(abierto.unidad) && (
+                {apunteDe(abierto.tema) && (
                   <li>
                     <button
                       onClick={() => {
-                        const item = apunteDe(abierto.unidad)!;
+                        const item = apunteDe(abierto.tema)!;
                         apartadoDestinoAtom.set(abierto.a.id);
                         setAbierto(null);
                         navegarCurso(curso.id, "modulos", item.id);
@@ -237,6 +241,14 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
                     >
                       <span>Leer el apartado {abierto.a.id} en el apunte</span>
                     </button>
+                  </li>
+                )}
+                {abierto.estado !== "oculto" && diapositivasDe(abierto.tema) && (
+                  <li>
+                    <a href={`/materia/pdfs/${encodeURIComponent(diapositivasDe(abierto.tema)!.archivo)}`} target="_blank" rel="noreferrer">
+                      <span>Diapositivas del tema</span>
+                      <small className="muted">PDF</small>
+                    </a>
                   </li>
                 )}
                 {abierto.estado !== "oculto" && guiaDe(abierto.unidad) && (

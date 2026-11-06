@@ -30,10 +30,10 @@ try {
   await page.click(".sb-curso-seccion:has-text('Ruta')");
   await page.waitForSelector(".rt-nodo");
   const unidades = await page.locator(".rt-unidad > h2").allInnerTexts();
-  check("control va antes de funciones", unidades[1].includes("Estructuras de Control") && unidades[2].includes("Funciones"), unidades.join(" | ").replace(/\n/g, " "));
-  check("muestra los 37 apartados", (await page.locator(".rt-nodo:not(.rt-repaso)").count()) === 37);
-  const orden1 = await page.locator(".rt-unidad").first().locator(".rt-nodo:not(.rt-repaso) strong").allInnerTexts();
-  check("los f-strings van antes que las cadenas", orden1.indexOf("f-strings y formato") < orden1.indexOf("Manipulaciones de strings"), orden1.join(" > "));
+  check("la ruta muestra los 16 temas en orden", unidades.length === 16 && unidades.every((t, i) => t.includes(`Tema ${i + 1} `)), unidades.slice(0, 3).join(" | ").replace(/\n/g, " "));
+  check("listas va después de condicionales y antes de bucles", unidades[5].includes("condicionales") && unidades[7].includes("Listas") && unidades[9].includes("Bucle for"));
+  check("el Tema 8 conserva su unidad", unidades[7].includes("Unidad 1"));
+  check("muestra los 74 apartados", (await page.locator(".rt-nodo:not(.rt-repaso)").count()) === 74);
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${OUT}/ruta-curso.png` });
   const repasos = page.locator(".rt-repaso");
@@ -45,10 +45,10 @@ try {
   await page.screenshot({ path: `${OUT}/ruta-refuerzo.png` });
   await page.click(".hoja-pie button:has-text('Cerrar')");
   await page.waitForSelector(".hoja", { state: "detached" });
-  await page.click(".rt-nodo:has-text('Definir una lista')");
+  await page.click(".rt-nodo:has-text('Separar con split')");
   await page.waitForSelector(".hoja");
   const hoja = await page.locator(".hoja").innerText();
-  check("el apartado indica qué se aprende y qué practicar", hoja.includes("Listas") && hoja.includes(".split()") && hoja.includes("Cambiar el formato de una fecha"), hoja.slice(0, 150).replace(/\n/g, " | "));
+  check("el apartado indica qué se aprende y qué practicar", hoja.includes("Tema 5 · apartado 5.2") && hoja.includes("split()") && hoja.includes("Cambiar el formato de una fecha") && hoja.includes("Diapositivas del tema"), hoja.slice(0, 150).replace(/\n/g, " | "));
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${OUT}/ruta-apartado.png` });
   await page.click(".rt-ejercicios button:has-text('Cambiar el formato de una fecha')");
@@ -59,7 +59,17 @@ try {
   const curso = d.datos.paralelos[0];
   curso.estudiantes = [{ correo: "uno@example.com", nombre: "Uno", parciales: ["p1"] }];
   curso.unidades = { 1: new Date().toISOString(), 2: new Date().toISOString() };
+  // Como en la migración: el módulo solo trae el título de la página y el profesor la conecta al entrar.
+  curso.modulos = [{ id: "tema-08", titulo: "Tema 8: Listas y tuplas", publicado: true, parcial: "p1", items: [{ id: "t8-apunte", tipo: "apunte", titulo: "Apunte del Tema 8", paginaTitulo: "Tema 8 · Listas y tuplas" }] }];
   await apiPruebas(page, "datos", d.datos);
+  await page.reload();
+  let conectado;
+  for (let i = 0; i < 40; i++) {
+    conectado = (await leerEstado(page)).datos.paralelos[0].modulos[0].items[0];
+    if (conectado.paginaId) break;
+    await page.waitForTimeout(500);
+  }
+  check("el profesor conecta el apunte por su título", !!conectado.paginaId, conectado.paginaTitulo);
   await apiPruebas(page, "clave", { correo: "uno@example.com", clave: "Clave-Segura-1" });
   const est = await nueva();
   await est.goto(URL_B);
@@ -71,8 +81,8 @@ try {
   await est.evaluate((c) => { location.hash = `#/curso/${c}/ruta`; }, curso.id);
   await est.waitForSelector(".rt-nodo");
   await est.waitForTimeout(300);
-  check("marca dónde seguir", (await est.locator(".rt-nodo.siguiente").count()) === 1 && (await est.locator(".rt-nodo.siguiente").innerText()).includes("Variables en Python"));
-  check("lo que no compró sale bloqueado", (await est.locator(".rt-unidad.bloqueada").count()) === 2 && (await est.locator(".rt-nodo.bloqueado").count()) > 0);
+  check("marca dónde seguir", (await est.locator(".rt-nodo.siguiente").count()) === 1 && (await est.locator(".rt-nodo.siguiente").innerText()).includes("Qué es una variable"));
+  check("lo que no compró sale bloqueado", (await est.locator(".rt-unidad.bloqueada").count()) === 4 && (await est.locator(".rt-nodo.bloqueado").count()) > 0);
   check("lo no publicado sale oculto", (await est.locator(".rt-nodo.oculto").count()) > 0, String(await est.locator(".rt-nodo.oculto").count()));
   await est.screenshot({ path: `${OUT}/ruta-estudiante.png` });
   await est.locator(".rt-nodo.bloqueado").first().click();
@@ -80,14 +90,26 @@ try {
   check("un apartado bloqueado no muestra ejercicios", (await est.locator(".rt-ejercicios").count()) === 0 && (await est.locator(".hoja").innerText()).includes("segundo parcial"));
   await est.click(".hoja-cerrar");
   await est.waitForSelector(".hoja", { state: "detached" });
+  const estadoPdf = (a) => est.evaluate(async (x) => (await fetch(`/materia/pdfs/${encodeURIComponent(x)}`)).status, a);
+  check("abre las diapositivas de su parcial", (await estadoPdf("Diapositivas Tema 01 (Unidad 1) - Tipos de datos.pdf")) === 200);
+  check("el Tema 8 se abre con su unidad", (await estadoPdf("Diapositivas Tema 08 (Unidad 1) - Listas y tuplas.pdf")) === 200);
+  check("no abre las de otro parcial", (await estadoPdf("Diapositivas Tema 13 (Unidad 4) - Diccionarios.pdf")) === 403);
+  check("no abre las de una unidad sin publicar", (await estadoPdf("Diapositivas Tema 12 (Unidad 3) - Funciones.pdf")) === 403);
+  await est.click(".rt-nodo:has-text('Tuplas')");
+  await est.click(".hoja button:has-text('Leer el apartado 8.3')");
+  await est.waitForSelector(".ap-destino", { timeout: 15000 });
+  check("la ruta lleva al apartado del apunte del tema", (await est.locator(".ap-destino").innerText()).startsWith("8.3 Tuplas"));
+  await est.screenshot({ path: `${OUT}/ruta-apunte-tema.png` });
+  await est.evaluate((c) => { location.hash = `#/curso/${c}/ruta`; }, curso.id);
+  await est.waitForSelector(".rt-nodo");
   const faltante = await est.evaluate(async () => { const m = await (await fetch("/materia/ejercicios.json")).json(); return JSON.stringify(m.unidades.map((u) => u.unidad)); });
-  check("el servidor sigue sin entregar lo no comprado", faltante === "[1,2,3]", faltante);
+  check("el servidor sigue sin entregar lo no comprado", faltante === "[1,2]", faltante);
   // Avance.
   await est.evaluate((correo) => localStorage.setItem(`bloques:practica:${correo}`, JSON.stringify({ "u1-01": { estado: "resuelto" } })), "uno@example.com");
   await est.reload();
   await est.waitForSelector(".rt-nodo");
   await est.waitForTimeout(400);
-  check("el avance marca lo resuelto y mueve el siguiente paso", (await est.locator(".rt-nodo.hecho").first().innerText()).includes("Variables en Python") && !(await est.locator(".rt-nodo.siguiente").innerText()).includes("Variables en Python"));
+  check("el avance marca lo resuelto y mueve el siguiente paso", (await est.locator(".rt-nodo.hecho").first().innerText()).includes("Qué es una variable") && !(await est.locator(".rt-nodo.siguiente").innerText()).includes("Qué es una variable"));
   check("el resumen cuenta lo resuelto", (await est.locator(".rt-resumen strong").innerText()).startsWith("1 de"));
   await est.screenshot({ path: `${OUT}/ruta-avance.png` });
   // Teléfono.

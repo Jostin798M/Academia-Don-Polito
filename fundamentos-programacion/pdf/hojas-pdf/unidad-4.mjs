@@ -2,7 +2,7 @@
 export const INDICACION = "Reto de la Unidad 4. Usa diccionarios de un solo nivel; como máximo, una lista simple como valor. No uses `break`, `continue` ni `pass`. Estos ejercicios no están en la plataforma.";
 export const EJERCICIOS = [
   {
-    nivel: "Intermedio", tema: "4.1", titulo: "Actualizar un inventario",
+    nivel: "Intermedio", tema: "13.3", titulo: "Actualizar un inventario",
     enunciado: "Implementa `vender(inventario, ventas)`. `inventario` va de producto a unidades, y `ventas` es una lista de textos `producto:cantidad`. Descuenta lo vendido solo si alcanza. Retorna un diccionario nuevo y la lista de ventas que no se pudieron hacer. No cambies el original.",
     solucion: `def vender(inventario, ventas):
     nuevo = dict(inventario)
@@ -22,7 +22,7 @@ print(base)`,
     revisar: "`dict(inventario)` evita cambiar el original, y `.get` cubre el producto que no existe.",
   },
   {
-    nivel: "Intermedio", tema: "4.3", titulo: "Promedios por estudiante",
+    nivel: "Intermedio", tema: "14.4", titulo: "Promedios por estudiante",
     enunciado: "Implementa `promedios(registros)`. `registros` es una lista de textos `nombre:nota`, y un estudiante puede aparecer varias veces. Retorna un diccionario de nombre a promedio redondeado a dos decimales.",
     solucion: `def promedios(registros):
     notas = {}
@@ -39,7 +39,7 @@ print(base)`,
     revisar: "Dos etapas: agrupar en listas y luego calcular. Es el patrón de muchos problemas de datos.",
   },
   {
-    nivel: "Intermedio", tema: "4.2", titulo: "Palabra más repetida",
+    nivel: "Intermedio", tema: "14.2", titulo: "Palabra más repetida",
     enunciado: "Implementa `mas_repetida(texto)`, que retorna la palabra más frecuente, sin distinguir mayúsculas. Si hay empate, gana la primera en orden alfabético. No uses `max`.",
     sinUsar: ["max"],
     solucion: `def mas_repetida(texto):
@@ -59,7 +59,7 @@ print(mas_repetida(""))`,
     revisar: "Las cadenas se comparan en orden alfabético con `<`: así se resuelve el empate.",
   },
   {
-    nivel: "Intermedio", tema: "4.3", titulo: "Grupos de anagramas",
+    nivel: "Intermedio", tema: "14.4", titulo: "Grupos de anagramas",
     enunciado: "Implementa `anagramas(palabras)`, que agrupa las palabras formadas por las mismas letras. La clave es la palabra con sus letras ordenadas, y el valor, una lista con las palabras en el orden original.",
     solucion: `def anagramas(palabras):
     grupos = {}
@@ -73,7 +73,7 @@ print(mas_repetida(""))`,
     revisar: "La clave es lo que tienen en común: `sorted` da la lista de letras y `join` la vuelve texto.",
   },
   {
-    nivel: "Avanzado", tema: "4.4", titulo: "Combinar dos carritos",
+    nivel: "Avanzado", tema: "14.5", titulo: "Combinar dos carritos",
     enunciado: "Implementa `combinar(a, b)`, que recibe dos diccionarios de producto a cantidad y retorna uno nuevo con las cantidades sumadas. Luego implementa `solo_en_uno(a, b)`, que retorna la lista de productos que están en un solo carrito, en orden alfabético.",
     solucion: `def combinar(a, b):
     total = dict(a)
@@ -95,7 +95,7 @@ print(x)`,
     revisar: "`!=` entre dos booleanos indica que solo uno es verdadero.",
   },
   {
-    nivel: "Avanzado", tema: "4.4", titulo: "Mejores de la clase",
+    nivel: "Avanzado", tema: "14.5", titulo: "Mejores de la clase",
     enunciado: "Implementa `mejores(notas, n)`, que recibe un diccionario de nombre a nota y retorna una lista con los `n` nombres de mejor nota, de mayor a menor. En un empate, primero el nombre que va antes en el alfabeto. No cambies el original y no uses `sorted` ni `max`.",
     sinUsar: ["sorted", "max"],
     solucion: `def mejores(notas, n):
@@ -118,7 +118,7 @@ print(len(datos))`,
     revisar: "En cada vuelta se elige el mejor y se elimina de la copia. Pedir más de los que hay no debe fallar.",
   },
   {
-    nivel: "Avanzado", tema: "4.2", titulo: "Saldar cuentas",
+    nivel: "Avanzado", tema: "14.2", titulo: "Saldar cuentas",
     enunciado: "Implementa `saldos(pagos)`. `pagos` es una lista de textos `ana>luis:20`, que significa que Ana le pagó 20 a Luis. Retorna un diccionario con el saldo de cada persona: lo que recibió menos lo que pagó.",
     solucion: `def saldos(pagos):
     saldo = {}
@@ -134,7 +134,7 @@ print(saldos([]))`,
     revisar: "La suma de todos los saldos siempre es 0: es una buena forma de comprobar el resultado.",
   },
   {
-    nivel: "Avanzado", tema: "4.5", titulo: "Materias en común",
+    nivel: "Avanzado", tema: "14.6", titulo: "Materias en común",
     enunciado: "Implementa `por_materia(inscritos)`. `inscritos` va de estudiante a su lista de materias. Retorna un diccionario invertido, de materia a lista de estudiantes, y luego `compartidas(inscritos)`, que usa la primera y retorna las materias con dos o más estudiantes.",
     solucion: `def por_materia(inscritos):
     materias = {}
@@ -157,7 +157,7 @@ print(compartidas(datos))`,
     revisar: "Es invertir un diccionario cuando los valores son listas: un elemento por cada vuelta del `for` interno.",
   },
   {
-    nivel: "Avanzado", tema: "4.1 y 4.2", titulo: "Reto de índices: ganador por ronda",
+    nivel: "Avanzado", tema: "13.3 y 14.2", titulo: "Reto de índices: ganador por ronda",
     enunciado: "`puntos = {\"Ana\": [3, 7, 5], \"Luis\": [6, 2, 5], \"Marta\": [4, 9, 1]}` guarda los puntos de cada jugador en tres rondas. Crea un diccionario con el número de rondas ganadas por cada jugador. En una ronda con empate, gana el primero del diccionario. Muéstralo.",
     solucion: `puntos = {"Ana": [3, 7, 5], "Luis": [6, 2, 5], "Marta": [4, 9, 1]}
 ganadas = {}
