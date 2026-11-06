@@ -1,7 +1,7 @@
 // Ruta del curso: los 16 temas en orden de clase. Cada apartado se abre para ver qué aprende y sus ejercicios.
 import { useState } from "react";
 import { Icon } from "../icons";
-import { materiaAtom, progresoAtom, type ApartadoRuta } from "../practica/modelo";
+import { actualizarProgreso, materiaAtom, progresoAtom, type ApartadoRuta } from "../practica/modelo";
 import { apartadoDestinoAtom, navegarCurso, navegarPractica, useAtom } from "../state";
 import { datosAtom } from "./almacen";
 import { Hoja } from "./Hoja";
@@ -28,19 +28,25 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
   const bloqueadas = new Set((materia.bloqueadas ?? []).map((b) => b.unidad));
   const accesible = (unidad: number) => profesor || (!bloqueadas.has(unidad) && unidadVisible(curso, unidad));
 
-  // Lo siguiente es el primer apartado disponible con ejercicios sin resolver.
+  // Un apartado sin ejercicios se completa al estudiarlo; con ejercicios, al resolverlos todos.
+  const claveEstudiado = (a: ApartadoRuta) => `apartado:${a.id}`;
+  const estudiado = (a: ApartadoRuta) => progreso[claveEstudiado(a)]?.estado === "resuelto";
+  const completo = (a: ApartadoRuta) => (a.ejercicios.length > 0 ? a.ejercicios.every(hecho) : estudiado(a));
+  const marcarEstudiado = (a: ApartadoRuta, si: boolean) => actualizarProgreso(claveEstudiado(a), { estado: si ? "resuelto" : undefined });
+
+  // Lo siguiente es el primer apartado disponible sin completar, tenga o no ejercicios.
   let siguiente: string | null = null;
   for (const u of materia.ruta.unidades) {
     if (!accesible(u.unidad)) continue;
     for (const a of u.apartados) {
-      if (!siguiente && a.ejercicios.some((e) => !hecho(e))) siguiente = a.id;
+      if (!siguiente && !completo(a)) siguiente = a.id;
     }
   }
   const estadoDe = (unidad: number, a: ApartadoRuta): Estado => {
     if (!profesor && bloqueadas.has(unidad)) return "bloqueado";
     if (!accesible(unidad)) return "oculto";
     if (a.id === siguiente) return "siguiente";
-    return a.ejercicios.length > 0 && a.ejercicios.every(hecho) ? "hecho" : "pendiente";
+    return completo(a) ? "hecho" : "pendiente";
   };
   const disponibles = materia.ruta.unidades.filter((u) => accesible(u.unidad)).flatMap((u) => u.apartados.flatMap((a) => a.ejercicios));
   const resueltos = disponibles.filter(hecho).length;
@@ -234,6 +240,7 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
                     <button
                       onClick={() => {
                         const item = apunteDe(abierto.tema)!;
+                        if (!abierto.a.ejercicios.length) marcarEstudiado(abierto.a, true);
                         apartadoDestinoAtom.set(abierto.a.id);
                         setAbierto(null);
                         navegarCurso(curso.id, "modulos", item.id);
@@ -265,7 +272,14 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
           {abierto.estado !== "bloqueado" && abierto.estado !== "oculto" && (
             <div>
               <h3 className="hoja-seccion">Practica</h3>
-              {abierto.a.ejercicios.length === 0 && <p className="muted">Este apartado no tiene ejercicios propios.</p>}
+              {abierto.a.ejercicios.length === 0 && (
+                <>
+                  <p className="muted">Este apartado no tiene ejercicios propios: se completa al estudiarlo.</p>
+                  <button type="button" className="btn ghost rt-estudiado" onClick={() => marcarEstudiado(abierto.a, !estudiado(abierto.a))}>
+                    {estudiado(abierto.a) ? "Quitar la marca de estudiado" : "Marcar como estudiado"}
+                  </button>
+                </>
+              )}
               <ul className="rt-ejercicios">
                 {abierto.a.ejercicios.map((id) => (
                   <li key={id}>

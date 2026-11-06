@@ -81,7 +81,12 @@ try {
   await est.evaluate((c) => { location.hash = `#/curso/${c}/ruta`; }, curso.id);
   await est.waitForSelector(".rt-nodo");
   await est.waitForTimeout(300);
-  check("marca dónde seguir", (await est.locator(".rt-nodo.siguiente").count()) === 1 && (await est.locator(".rt-nodo.siguiente").innerText()).includes("Qué es una variable"));
+  check("marca dónde seguir", (await est.locator(".rt-nodo.siguiente").count()) === 1 && (await est.locator(".rt-nodo.siguiente").innerText()).includes("Clasificación y tipos básicos"));
+  await est.click(".rt-nodo:has-text('Clasificación y tipos básicos')");
+  await est.click(".rt-estudiado");
+  await est.click(".hoja-cerrar");
+  await est.waitForSelector(".hoja", { state: "detached" });
+  check("marcar como estudiado avanza al apartado 1.2", (await est.locator(".rt-nodo.siguiente").innerText()).includes("Números y operadores") && (await est.locator(".rt-nodo.hecho").first().innerText()).includes("Clasificación"));
   check("lo que no compró sale bloqueado", (await est.locator(".rt-unidad.bloqueada").count()) === 4 && (await est.locator(".rt-nodo.bloqueado").count()) > 0);
   check("lo no publicado sale oculto", (await est.locator(".rt-nodo.oculto").count()) > 0, String(await est.locator(".rt-nodo.oculto").count()));
   await est.screenshot({ path: `${OUT}/ruta-estudiante.png` });
@@ -109,7 +114,7 @@ try {
   await est.reload();
   await est.waitForSelector(".rt-nodo");
   await est.waitForTimeout(400);
-  check("el avance marca lo resuelto y mueve el siguiente paso", (await est.locator(".rt-nodo.hecho").first().innerText()).includes("Qué es una variable") && !(await est.locator(".rt-nodo.siguiente").innerText()).includes("Qué es una variable"));
+  check("el avance marca lo resuelto y mueve el siguiente paso", (await est.locator(".rt-nodo.hecho").count()) === 1 && (await est.locator(".rt-resumen strong").innerText()).startsWith("1 de") && (await est.locator(".rt-nodo.siguiente").innerText()).includes("Clasificación"));
   check("el resumen cuenta lo resuelto", (await est.locator(".rt-resumen strong").innerText()).startsWith("1 de"));
   await est.screenshot({ path: `${OUT}/ruta-avance.png` });
   // Teléfono.
