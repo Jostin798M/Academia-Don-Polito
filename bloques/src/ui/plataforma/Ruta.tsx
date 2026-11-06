@@ -1,11 +1,11 @@
-// Ruta del curso: los 16 temas en orden de clase. Cada apartado se abre para ver qué aprende y sus ejercicios.
+// Ruta del curso: los 16 temas en orden de clase. Un apartado se completa cuando se hace todo lo que pide: leer, abrir y resolver.
 import { useState } from "react";
 import { Icon } from "../icons";
-import { actualizarProgreso, materiaAtom, progresoAtom, type ApartadoRuta } from "../practica/modelo";
+import { claveApunte, clavePdf, materiaAtom, progresoAtom, type ApartadoRuta } from "../practica/modelo";
 import { apartadoDestinoAtom, navegarCurso, navegarPractica, useAtom } from "../state";
-import { datosAtom } from "./almacen";
+import { datosAtom, sesionAtom } from "./almacen";
 import { Hoja } from "./Hoja";
-import { nombreParcial, parcialDeUnidad, unidadVisible, type Paralelo } from "./modelo";
+import { estadoTarea, nombreParcial, notaTarea, parcialDeUnidad, unidadVisible, type Paralelo } from "./modelo";
 
 const Candado = () => (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -20,7 +20,7 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
   const materia = useAtom(materiaAtom);
   const progreso = useAtom(progresoAtom);
   const datos = useAtom(datosAtom);
-  const [abierto, setAbierto] = useState<{ a: ApartadoRuta; unidad: number; tema: number; estado: Estado } | null>(null);
+  const [abierto, setAbierto] = useState<{ id: string; unidad: number; tema: number } | null>(null);
   const [repaso, setRepaso] = useState<{ tema: number; unidad: number } | null>(null);
   if (!materia?.ruta) return null;
   const titulos = new Map(materia.unidades.flatMap((u) => u.ejercicios).map((e) => [e.id, e.titulo]));
@@ -28,37 +28,28 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
   const bloqueadas = new Set((materia.bloqueadas ?? []).map((b) => b.unidad));
   const accesible = (unidad: number) => profesor || (!bloqueadas.has(unidad) && unidadVisible(curso, unidad));
 
-  // Un apartado sin ejercicios se completa al estudiarlo; con ejercicios, al resolverlos todos.
-  const claveEstudiado = (a: ApartadoRuta) => `apartado:${a.id}`;
-  const estudiado = (a: ApartadoRuta) => progreso[claveEstudiado(a)]?.estado === "resuelto";
-  const completo = (a: ApartadoRuta) => (a.ejercicios.length > 0 ? a.ejercicios.every(hecho) : estudiado(a));
-  const marcarEstudiado = (a: ApartadoRuta, si: boolean) => {
-    if (si) return actualizarProgreso(claveEstudiado(a), { estado: "resuelto" });
-    // actualizarProgreso nunca revierte un «resuelto»: quitar la marca es borrar la entrada.
-    progresoAtom.set(({ [claveEstudiado(a)]: _quitado, ...resto }) => resto);
-  };
-
-  // Lo siguiente es el primer apartado disponible sin completar, tenga o no ejercicios.
-  let siguiente: string | null = null;
-  for (const u of materia.ruta.unidades) {
-    if (!accesible(u.unidad)) continue;
-    for (const a of u.apartados) {
-      if (!siguiente && !completo(a)) siguiente = a.id;
-    }
-  }
-  const estadoDe = (unidad: number, a: ApartadoRuta): Estado => {
-    if (!profesor && bloqueadas.has(unidad)) return "bloqueado";
-    if (!accesible(unidad)) return "oculto";
-    if (a.id === siguiente) return "siguiente";
-    return completo(a) ? "hecho" : "pendiente";
-  };
-  const disponibles = materia.ruta.unidades.filter((u) => accesible(u.unidad)).flatMap((u) => u.apartados.flatMap((a) => a.ejercicios));
-  const resueltos = disponibles.filter(hecho).length;
-
-  // Lo que refuerza cada tema además de sus ejercicios: solo lo que este curso tiene publicado.
   const ocultaSeccion = (x: string) => !profesor && !!curso.seccionesOcultas?.includes(x);
   const dos = (n: number) => String(n).padStart(2, "0");
   const pdfDe = (grupo: string, tema: number) => materia.pdfs.find((p) => p.grupo === grupo && p.titulo.startsWith(`Tema ${dos(tema)} `) && (profesor || !curso.pdfsOcultos?.includes(p.archivo)));
+  // El apunte del tema en sus módulos: el estudiante solo recibe los módulos que puede abrir.
+  const apunteDe = (tema: number) => {
+    const patron = new RegExp(`Tema ${tema}\\b`);
+    return (curso.modulos ?? []).filter((m) => profesor || m.publicado).flatMap((m) => m.items).find((i) => i.tipo === "apunte" && patron.test(i.paginaTitulo ?? i.titulo));
+  };
+  const diapositivasDe = (tema: number) => pdfDe("Diapositivas", tema);
+  const visto = (clave: string) => progreso[clave]?.estado === "resuelto";
+
+  // Pasos de un apartado: solo cuenta lo que este estudiante puede abrir.
+  const pasosDe = (tema: number, a: ApartadoRuta) => {
+    const pasos: { clave: string; hecho: boolean }[] = [];
+    if (apunteDe(tema)) pasos.push({ clave: claveApunte(a.id), hecho: visto(claveApunte(a.id)) });
+    const diapositivas = diapositivasDe(tema);
+    if (diapositivas) pasos.push({ clave: clavePdf(diapositivas.archivo), hecho: visto(clavePdf(diapositivas.archivo)) });
+    for (const e of a.ejercicios) pasos.push({ clave: e, hecho: hecho(e) });
+    return pasos;
+  };
+
+  // Lo que refuerza cada tema además de sus ejercicios: solo lo que este curso tiene publicado.
   const refuerzoDe = (tema: number, unidad: number) => {
     const parcial = parcialDeUnidad(curso, unidad);
     // Los simulacros van al final del último tema de cada parcial.
@@ -70,28 +61,66 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
       simulacros: ocultaSeccion("examenes") || !ultimoDelParcial ? [] : datos.examenes.filter((x) => x.paraleloId === curso.id && x.tipo === "practica" && x.publicado && !x.oculto && x.parcial === parcial),
     };
   };
-  const refuerzo = repaso === null ? null : refuerzoDe(repaso.tema, repaso.unidad);
-  // El apunte del tema en sus módulos: el estudiante solo recibe los módulos que puede abrir.
-  const apunteDe = (tema: number) => {
-    const patron = new RegExp(`Tema ${tema}\\b`);
-    return (curso.modulos ?? []).filter((m) => profesor || m.publicado).flatMap((m) => m.items).find((i) => i.tipo === "apunte" && patron.test(i.paginaTitulo ?? i.titulo));
+  const correo = sesionAtom.get().correo ?? "";
+  const tareaHecha = (t: (typeof datos.tareas)[number]) => notaTarea(datos, t, correo).entregados === t.ejercicios.length;
+  const simulacroHecho = (id: string) => datos.intentos.some((i) => i.examenId === id && i.correo === correo && !!i.enviado);
+  // Una tarea o un simulacro que ya no se puede hacer no impide completar el repaso.
+  const pasosRepaso = (tema: number, unidad: number) => {
+    const r = refuerzoDe(tema, unidad);
+    const ahora = new Date();
+    return [
+      ...r.pdfs.map((p) => ({ clave: clavePdf(p.archivo), hecho: visto(clavePdf(p.archivo)) })),
+      ...r.tareas.filter((t) => tareaHecha(t) || estadoTarea(t) === "abierta").map((t) => ({ clave: `tarea:${t.id}`, hecho: tareaHecha(t) })),
+      ...r.simulacros.filter((x) => simulacroHecho(x.id) || ((!x.abre || new Date(x.abre) <= ahora) && (!x.cierra || ahora <= new Date(x.cierra)))).map((x) => ({ clave: `simulacro:${x.id}`, hecho: simulacroHecho(x.id) })),
+    ];
   };
-  const diapositivasDe = (tema: number) => pdfDe("Diapositivas", tema);
-  const guiaDe = (tema: number) => pdfDe("Guías", tema);
+  const claveRepaso = (tema: number) => `repaso:${tema}`;
+
+  // Lo siguiente es el primer paso sin completar, en orden de clase. Lo que aún no tiene pasos no detiene el camino.
+  let siguiente: string | null = null;
+  const unicos = new Map<string, boolean>();
+  for (const u of materia.ruta.unidades) {
+    if (!accesible(u.unidad)) continue;
+    for (const a of u.apartados) {
+      const pasos = pasosDe(u.tema, a);
+      for (const p of pasos) unicos.set(p.clave, p.hecho);
+      if (!siguiente && pasos.some((p) => !p.hecho)) siguiente = a.id;
+    }
+    const repasoTema = pasosRepaso(u.tema, u.unidad);
+    for (const p of repasoTema) unicos.set(p.clave, p.hecho);
+    if (!siguiente && repasoTema.some((p) => !p.hecho)) siguiente = claveRepaso(u.tema);
+  }
+  const estadoDe = (unidad: number, id: string, pasos: { hecho: boolean }[]): Estado => {
+    if (!profesor && bloqueadas.has(unidad)) return "bloqueado";
+    if (!accesible(unidad)) return "oculto";
+    if (id === siguiente) return "siguiente";
+    return pasos.length > 0 && pasos.every((p) => p.hecho) ? "hecho" : "pendiente";
+  };
+  const totalPasos = unicos.size;
+  const pasosHechos = [...unicos.values()].filter(Boolean).length;
+  const refuerzo = repaso === null ? null : refuerzoDe(repaso.tema, repaso.unidad);
+  const abiertoApartado = abierto ? materia.ruta.unidades.find((u) => u.tema === abierto.tema)?.apartados.find((a) => a.id === abierto.id) : undefined;
+  const abiertoPasos = abierto && abiertoApartado ? pasosDe(abierto.tema, abiertoApartado) : [];
+  const abiertoEstado: Estado = abierto ? estadoDe(abierto.unidad, abierto.id, abiertoPasos) : "pendiente";
+  const Marca = ({ si }: { si: boolean }) => (
+    <span className={`rt-marca${si ? " hecho" : ""}`} aria-label={si ? "Hecho" : "Pendiente"}>
+      {si ? <Icon.check size={12} /> : null}
+    </span>
+  );
 
   return (
     <div className="rt">
       <section className="rt-resumen">
         <div>
           <strong>
-            {resueltos} de {disponibles.length}
+            {pasosHechos} de {totalPasos}
           </strong>
-          <span className="muted"> ejercicios resueltos</span>
+          <span className="muted"> pasos completados</span>
         </div>
-        <span className="rt-barra" role="progressbar" aria-valuemin={0} aria-valuemax={disponibles.length} aria-valuenow={resueltos} aria-label="Avance del curso">
-          <span style={{ transform: `scaleX(${disponibles.length ? resueltos / disponibles.length : 0})` }} />
+        <span className="rt-barra" role="progressbar" aria-valuemin={0} aria-valuemax={totalPasos} aria-valuenow={pasosHechos} aria-label="Avance del curso">
+          <span style={{ transform: `scaleX(${totalPasos ? pasosHechos / totalPasos : 0})` }} />
         </span>
-        <p className="muted">Cada apartado solo usa lo que ya se explicó antes. Toca uno para ver qué aprendes y practicarlo.</p>
+        <p className="muted">Un apartado se completa al hacer todo lo que pide: leer el apunte, abrir las diapositivas y resolver sus ejercicios.</p>
       </section>
 
       {materia.ruta.unidades.map((u) => {
@@ -107,21 +136,22 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
             </h2>
             <ol className="rt-camino">
               {u.apartados.map((a, i) => {
-                const estado = estadoDe(u.unidad, a);
-                const hechos = a.ejercicios.filter(hecho).length;
+                const pasos = pasosDe(u.tema, a);
+                const estado = estadoDe(u.unidad, a.id, pasos);
+                const hechos = pasos.filter((p) => p.hecho).length;
                 return (
                   <li key={a.id} className={`rt-fila ${i % 2 ? "der" : "izq"}`}>
                     <span className={`rt-punto ${estado}`} aria-hidden="true">
                       {estado === "hecho" ? <Icon.check size={13} /> : estado === "bloqueado" || estado === "oculto" ? <Candado /> : null}
                     </span>
-                    <button className={`rt-nodo ${estado}`} aria-haspopup="dialog" onClick={() => setAbierto({ a, unidad: u.unidad, tema: u.tema, estado })}>
+                    <button className={`rt-nodo ${estado}`} aria-haspopup="dialog" onClick={() => setAbierto({ id: a.id, unidad: u.unidad, tema: u.tema })}>
                       <span className="rt-num">{a.id}</span>
                       <strong>{a.titulo}</strong>
                       {estado === "siguiente" && <span className="rt-sigue">Sigue aquí</span>}
                       {a.aprendes.length > 0 && <small className="rt-temas">{a.aprendes.slice(0, 4).join(" · ")}</small>}
-                      {a.ejercicios.length > 0 && estado !== "bloqueado" && estado !== "oculto" && (
+                      {pasos.length > 0 && estado !== "bloqueado" && estado !== "oculto" && (
                         <small className="rt-cuenta">
-                          {hechos} de {a.ejercicios.length} ejercicios
+                          {hechos} de {pasos.length} pasos
                         </small>
                       )}
                     </button>
@@ -133,13 +163,23 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
                   const r = refuerzoDe(u.tema, u.unidad);
                   const partes = [r.pdfs.length && (r.pdfs.length > 1 ? "Guía y hoja en PDF" : "Material en PDF"), r.tareas.length && (r.tareas.length === 1 ? "1 tarea" : `${r.tareas.length} tareas`), r.simulacros.length && (r.simulacros.length === 1 ? "1 simulacro" : `${r.simulacros.length} simulacros`)].filter(Boolean);
                   if (!partes.length) return null;
+                  const pasos = pasosRepaso(u.tema, u.unidad);
+                  const estado = estadoDe(u.unidad, claveRepaso(u.tema), pasos);
                   return (
                     <li className={`rt-fila ${u.apartados.length % 2 ? "der" : "izq"}`}>
-                      <span className="rt-punto pendiente" aria-hidden="true" />
-                      <button className="rt-nodo rt-repaso" aria-haspopup="dialog" onClick={() => setRepaso({ tema: u.tema, unidad: u.unidad })}>
+                      <span className={`rt-punto ${estado}`} aria-hidden="true">
+                        {estado === "hecho" ? <Icon.check size={13} /> : null}
+                      </span>
+                      <button className={`rt-nodo rt-repaso ${estado}`} aria-haspopup="dialog" onClick={() => setRepaso({ tema: u.tema, unidad: u.unidad })}>
                         <span className="rt-num">Repaso</span>
                         <strong>Refuerza el Tema {u.tema}</strong>
+                        {estado === "siguiente" && <span className="rt-sigue">Sigue aquí</span>}
                         <small className="rt-temas">{partes.join(" · ")}</small>
+                        {pasos.length > 0 && (
+                          <small className="rt-cuenta">
+                            {pasos.filter((p) => p.hecho).length} de {pasos.length} pasos
+                          </small>
+                        )}
                       </button>
                     </li>
                   );
@@ -152,7 +192,7 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
       {refuerzo && (
         <Hoja
           titulo={`Refuerza el Tema ${repaso!.tema}`}
-          subtitulo="Material y evaluaciones de práctica de este tema"
+          subtitulo="Para completarlo: abre el material, entrega la tarea y, si aparece, haz el simulacro"
           cerrar={() => setRepaso(null)}
           pie={(salir) => (
             <button type="button" className="btn ghost" onClick={salir}>
@@ -167,6 +207,7 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
                 {refuerzo.pdfs.map((p) => (
                   <li key={p.archivo}>
                     <a href={`/materia/pdfs/${encodeURIComponent(p.archivo)}`} target="_blank" rel="noreferrer">
+                      <Marca si={visto(clavePdf(p.archivo))} />
                       <span>{p.grupo === "Guías" ? "Guía del tema" : "Hoja de ejercicios"}</span>
                       <small className="muted">PDF</small>
                     </a>
@@ -182,6 +223,7 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
                 {refuerzo.tareas.map((t) => (
                   <li key={t.id}>
                     <button onClick={() => navegarCurso(curso.id, "tareas")}>
+                      <Marca si={tareaHecha(t)} />
                       <span>{t.titulo}</span>
                     </button>
                   </li>
@@ -196,6 +238,7 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
                 {refuerzo.simulacros.map((x) => (
                   <li key={x.id}>
                     <button onClick={() => navegarCurso(curso.id, "examenes")}>
+                      <Marca si={simulacroHecho(x.id)} />
                       <span>{x.titulo}</span>
                     </button>
                   </li>
@@ -206,10 +249,10 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
         </Hoja>
       )}
 
-      {abierto && (
+      {abierto && abiertoApartado && (
         <Hoja
-          titulo={abierto.a.titulo}
-          subtitulo={`Tema ${abierto.tema} · apartado ${abierto.a.id}`}
+          titulo={abiertoApartado.titulo}
+          subtitulo={`Tema ${abierto.tema} · apartado ${abierto.id}${abiertoPasos.length ? ` · ${abiertoPasos.filter((p) => p.hecho).length} de ${abiertoPasos.length} pasos` : ""}`}
           cerrar={() => setAbierto(null)}
           pie={(salir) => (
             <button type="button" className="btn ghost" onClick={salir}>
@@ -217,24 +260,24 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
             </button>
           )}
         >
-          {abierto.estado === "bloqueado" && (
+          {abiertoEstado === "bloqueado" && (
             <p className="pa-bloqueado">
               <Candado />
               Incluido en el {nombreParcial(parcialDeUnidad(curso, abierto.unidad)).toLowerCase()}. Escríbele a tu profesor para adquirirlo.
             </p>
           )}
-          {abierto.estado === "oculto" && <p className="pa-bloqueado">Esta unidad aún no está publicada.</p>}
-          {abierto.a.aprendes.length > 0 && (
+          {abiertoEstado === "oculto" && <p className="pa-bloqueado">Esta unidad aún no está publicada.</p>}
+          {abiertoApartado.aprendes.length > 0 && (
             <div>
               <h3 className="hoja-seccion">Aprendes</h3>
               <p className="rt-chips">
-                {abierto.a.aprendes.map((c) => (
+                {abiertoApartado.aprendes.map((c) => (
                   <span key={c}>{c}</span>
                 ))}
               </p>
             </div>
           )}
-          {abierto.estado !== "bloqueado" && (apunteDe(abierto.tema) || (abierto.estado !== "oculto" && (diapositivasDe(abierto.tema) || guiaDe(abierto.tema)))) && (
+          {abiertoEstado !== "bloqueado" && (apunteDe(abierto.tema) || (abiertoEstado !== "oculto" && diapositivasDe(abierto.tema))) && (
             <div>
               <h3 className="hoja-seccion">Estudia este apartado</h3>
               <ul className="rt-ejercicios">
@@ -243,28 +286,21 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
                     <button
                       onClick={() => {
                         const item = apunteDe(abierto.tema)!;
-                        if (!abierto.a.ejercicios.length) marcarEstudiado(abierto.a, true);
-                        apartadoDestinoAtom.set(abierto.a.id);
+                        apartadoDestinoAtom.set(abierto.id);
                         setAbierto(null);
                         navegarCurso(curso.id, "modulos", item.id);
                       }}
                     >
-                      <span>Leer el apartado {abierto.a.id} en el apunte</span>
+                      <Marca si={visto(claveApunte(abierto.id))} />
+                      <span>Leer el apartado {abierto.id} en el apunte</span>
                     </button>
                   </li>
                 )}
-                {abierto.estado !== "oculto" && diapositivasDe(abierto.tema) && (
+                {abiertoEstado !== "oculto" && diapositivasDe(abierto.tema) && (
                   <li>
                     <a href={`/materia/pdfs/${encodeURIComponent(diapositivasDe(abierto.tema)!.archivo)}`} target="_blank" rel="noreferrer">
-                      <span>Diapositivas del tema</span>
-                      <small className="muted">PDF</small>
-                    </a>
-                  </li>
-                )}
-                {abierto.estado !== "oculto" && guiaDe(abierto.tema) && (
-                  <li>
-                    <a href={`/materia/pdfs/${encodeURIComponent(guiaDe(abierto.tema)!.archivo)}`} target="_blank" rel="noreferrer">
-                      <span>Guía del tema</span>
+                      <Marca si={visto(clavePdf(diapositivasDe(abierto.tema)!.archivo))} />
+                      <span>Abrir las diapositivas del tema</span>
                       <small className="muted">PDF</small>
                     </a>
                   </li>
@@ -272,19 +308,12 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
               </ul>
             </div>
           )}
-          {abierto.estado !== "bloqueado" && abierto.estado !== "oculto" && (
+          {abiertoEstado !== "bloqueado" && abiertoEstado !== "oculto" && (
             <div>
               <h3 className="hoja-seccion">Practica</h3>
-              {abierto.a.ejercicios.length === 0 && (
-                <>
-                  <p className="muted">Este apartado no tiene ejercicios propios: se completa al estudiarlo.</p>
-                  <button type="button" className="btn ghost rt-estudiado" onClick={() => marcarEstudiado(abierto.a, !estudiado(abierto.a))}>
-                    {estudiado(abierto.a) ? "Quitar la marca de estudiado" : "Marcar como estudiado"}
-                  </button>
-                </>
-              )}
+              {abiertoApartado.ejercicios.length === 0 && <p className="muted">Este apartado no tiene ejercicios propios.</p>}
               <ul className="rt-ejercicios">
-                {abierto.a.ejercicios.map((id) => (
+                {abiertoApartado.ejercicios.map((id) => (
                   <li key={id}>
                     <button
                       onClick={() => {
@@ -292,9 +321,7 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
                         navegarPractica(id);
                       }}
                     >
-                      <span className={`rt-marca${hecho(id) ? " hecho" : ""}`} aria-hidden="true">
-                        {hecho(id) ? <Icon.check size={12} /> : null}
-                      </span>
+                      <Marca si={hecho(id)} />
                       <span>{titulos.get(id) ?? id}</span>
                       {hecho(id) && <small className="muted">Resuelto</small>}
                     </button>

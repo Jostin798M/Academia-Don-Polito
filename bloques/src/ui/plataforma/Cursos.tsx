@@ -7,7 +7,7 @@ import { EsqueletoApunte, EsqueletoCurso, NoEncontrada } from "./Paginas";
 import { Selector } from "../Selector";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ListaUnidades } from "../practica/Practica";
-import { pdfsPorTema, temaDeEjercicio } from "../practica/modelo";
+import { claveApunte, marcarVisto, pdfsPorTema, temaDeEjercicio } from "../practica/modelo";
 import { materiaAtom } from "../practica/modelo";
 import { apartadoDestinoAtom, isNarrow, navegarBuzon, navegacionProtegida, navegarCurso, navegarExamen, navegarPractica, navegarUsuarios, routeAtom, soloLecturaAtom, toast, useAtom } from "../state";
 import { conDatos, datosAtom, nuevoId, recargarDatos, sesionAtom } from "./almacen";
@@ -1280,6 +1280,23 @@ function VistaApunte({ curso, itemId, profesor }: { curso: Paralelo; itemId: str
       quitar?.();
     };
   }, [paginaId, profesor, curso.id, itemId]);
+
+  // Un apartado cuenta como leído cuando su título sigue en la parte visible unos segundos, llegue desde donde llegue.
+  useEffect(() => {
+    const vueltas = new Map<string, number>();
+    const reloj = setInterval(() => {
+      for (const h of contenedor.current?.querySelectorAll<HTMLElement>(".b-h1, .b-h2, .b-h3") ?? []) {
+        const id = /^(\d+\.\d+) /.exec(h.textContent?.trim() ?? "")?.[1];
+        if (!id) continue;
+        const r = h.getBoundingClientRect();
+        const enVista = r.bottom > 0 && r.top < innerHeight * 0.6;
+        const n = enVista ? (vueltas.get(id) ?? 0) + 1 : 0;
+        vueltas.set(id, n);
+        if (n >= 3) marcarVisto(claveApunte(id));
+      }
+    }, 800);
+    return () => clearInterval(reloj);
+  }, []);
 
   // Viene de la ruta: lleva al apartado en cuanto el apunte termina de pintarse.
   const apartado = useAtom(apartadoDestinoAtom);

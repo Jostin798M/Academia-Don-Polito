@@ -163,3 +163,25 @@ export function pdfsPorTema(pdfs: PdfPublicado[]): { tema: number; titulo: strin
   }
   return [...grupos.values()].sort((a, b) => (a.tema || 99) - (b.tema || 99));
 }
+
+// ---- Lo que el estudiante abrió y leyó, para completar la ruta ----
+
+export const claveApunte = (apartado: string) => `visto:apunte:${apartado}`;
+export const clavePdf = (archivo: string) => `visto:pdf:${archivo}`;
+export function marcarVisto(clave: string) {
+  if (progresoAtom.get()[clave]?.estado !== "resuelto") actualizarProgreso(clave, { estado: "resuelto" });
+}
+
+// Un PDF se puede abrir desde la ruta, los módulos o los recursos: cuenta desde cualquiera, también con el botón central.
+if (typeof document !== "undefined") {
+  for (const tipo of ["click", "auxclick"]) {
+    document.addEventListener(
+      tipo,
+      (ev) => {
+        const enlace = (ev.target as Element | null)?.closest?.('a[href^="/materia/pdfs/"]');
+        if (enlace) marcarVisto(clavePdf(decodeURIComponent(enlace.getAttribute("href")!.slice("/materia/pdfs/".length))));
+      },
+      true,
+    );
+  }
+}
