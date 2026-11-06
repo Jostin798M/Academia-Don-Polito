@@ -1,0 +1,144 @@
+=== Intermedio | 4.3 | Iniciales con find
+Con `nombre = "Ana Pérez"`, muestra sus iniciales `AP`. Usa `find` para localizar el espacio: el programa debe servir con cualquier nombre y apellido.
+--- sol
+nombre = "Ana Pérez"
+espacio = nombre.find(" ")
+print(nombre[0] + nombre[espacio + 1])
+--- rev
+No se vale escribir la posición 4 a mano.
+
+=== Intermedio | 4.3 | Partes de un correo
+Con `correo = "jmora@espol.edu.ec"`, muestra por líneas el usuario, el dominio completo y la última parte del dominio (`ec`). `rfind` busca desde el final.
+--- sol
+correo = "jmora@espol.edu.ec"
+arroba = correo.find("@")
+print(correo[:arroba])
+print(correo[arroba + 1:])
+print(correo[correo.rfind(".") + 1:])
+--- rev
+Las rebanadas se calculan con la posición encontrada.
+
+=== Intermedio | 4.3 | Datos de una cédula
+Con `cedula = "0912345678"`, muestra la provincia (dos primeros dígitos), el tercer dígito, los seis siguientes y el último, cada uno en una línea.
+--- sol
+cedula = "0912345678"
+print(cedula[:2])
+print(cedula[2])
+print(cedula[3:9])
+print(cedula[-1])
+--- rev
+Debe distinguir un índice de una rebanada, y que el final de la rebanada no se incluye.
+
+=== Intermedio | 4.3 | Fecha al revés
+Con `fecha = "2026-11-06"`, muestra `06/11/2026` usando solo rebanadas.
+--- sol
+fecha = "2026-11-06"
+print(fecha[8:] + "/" + fecha[5:7] + "/" + fecha[:4])
+--- rev
+Que cuente bien las posiciones, incluidos los guiones.
+
+=== Intermedio | 4.2 | Contar vocales
+Con `frase = "Programar es Resolver Problemas"`, muestra cuántas vocales tiene sin bucles, sin importar mayúsculas. Calcula también cuántas letras no son vocales ni espacios.
+--- sol
+frase = "Programar es Resolver Problemas".lower()
+vocales = frase.count("a") + frase.count("e") + frase.count("i") + frase.count("o") + frase.count("u")
+print(vocales)
+print(len(frase) - vocales - frase.count(" "))
+--- rev
+Normalizar primero evita contar por separado mayúsculas y minúsculas.
+
+=== Avanzado | 4.3 | Rebanadas de cabeza
+Sin ejecutarlo, escribe lo que imprime cada línea.
+--- sol
+s = "programar"
+print(s[2:5])
+print(s[:-3])
+print(s[::2])
+print(s[::-1][:3])
+print(s[-1] * 3)
+print(s[100:] + "|")
+print(s[5:2])
+print(s[1::3])
+print(s[-3:].upper())
+--- rev
+Una rebanada nunca da error de índice: si no hay elementos, devuelve texto vacío.
+--- flags
+traza
+
+=== Avanzado | 4.3 | Cambiar una letra
+Este programa falla. Corrígelo para que el texto final sea `Python`.
+--- dado
+texto = "python"
+texto[0] = "P"
+print(texto)
+--- sol
+texto = "python"
+texto = "P" + texto[1:]
+print(texto)
+--- rev
+Las cadenas son inmutables: se construye otra y se reasigna.
+--- flags
+depurar
+
+=== Avanzado | 4.2 | Los métodos no cambian el original
+Este programa no falla, pero no hace lo que se quiere: debe mostrar `ana`. Encuentra el error y corrígelo.
+--- dado
+nombre = "  ANA "
+nombre.strip()
+nombre.lower()
+print(nombre)
+--- rev
+Los métodos de texto devuelven una cadena nueva; hay que guardarla: `nombre = nombre.strip().lower()`.
+--- flags
+pregunta
+
+=== Avanzado | 4.2 | Normalizar un código
+Con `codigo = "  fp-2026 / par 03  "`, muestra `FP2026PAR03`: sin espacios, sin guiones, sin barras y en mayúsculas, en una sola expresión encadenada.
+--- sol
+codigo = "  fp-2026 / par 03  "
+print(codigo.replace(" ", "").replace("-", "").replace("/", "").upper())
+--- rev
+Encadenar funciona porque cada método devuelve una cadena nueva.
+
+=== Avanzado | 4.4 | Boleta con tabuladores
+Sin ejecutarlo, explica cuántas líneas muestra este programa y qué contiene cada una. Observa el uso de `\n`, `\t` y de la barra doble.
+--- sol
+print("Ruta:\tC:\\temas\\nuevo")
+print("A\nB\n")
+print("Fin", end="\n\n")
+print(len("a\tb\n"))
+--- rev
+`\\` muestra una sola barra, así `\n` no se interpreta dentro de la ruta. `\t` y `\n` cuentan como un carácter.
+--- flags
+traza
+
+=== Desafío | 4.3 | Variable en camelCase
+Con `titulo = "promedio de notas finales"`, muestra `promedioDeNotasFinales`, sin bucles.
+--- sol
+titulo = "promedio de notas finales"
+pegado = titulo.title().replace(" ", "")
+print(pegado[0].lower() + pegado[1:])
+--- rev
+`title` pone todas las iniciales en mayúscula: la primera se corrige al final.
+
+=== Desafío | 4.3 | Cifrado por intercalado
+Con `mensaje = "PROGRAMAR"`, cifra así: primero todas las letras en posiciones pares y luego las impares. Muestra el cifrado. Después, con `len` y rebanadas, muestra cuáles son las dos mitades del cifrado.
+--- sol
+mensaje = "PROGRAMAR"
+cifrado = mensaje[::2] + mensaje[1::2]
+print(cifrado)
+corte = (len(mensaje) + 1) // 2
+print(cifrado[:corte])
+print(cifrado[corte:])
+--- rev
+Con largo impar, la mitad de pares tiene una letra más: de ahí `(len + 1) // 2`.
+
+=== Desafío | 4.3 | Del correo a la lista de clase
+Con `correo = "jostin.mora@espol.edu.ec"`, muestra `Mora, Jostin` sin escribir esos nombres. Debe servir con cualquier correo de la forma `nombre.apellido@dominio`.
+--- sol
+correo = "jostin.mora@espol.edu.ec"
+usuario = correo[:correo.find("@")]
+punto = usuario.find(".")
+print(usuario[punto + 1:].capitalize() + ", " + usuario[:punto].capitalize())
+--- rev
+Primero se reduce al usuario: el dominio también contiene puntos.

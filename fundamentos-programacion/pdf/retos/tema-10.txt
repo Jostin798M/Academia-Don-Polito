@@ -1,0 +1,163 @@
+=== Intermedio | 10.4 | Resumen de un paralelo
+Pide notas separadas por espacios. Con un solo `for`, sin `sum`, `max` ni `len`, muestra promedio, cantidad de aprobados (7 o más) y nota más alta.
+--- sol
+notas = input("Notas: ").split()
+suma = 0
+cantidad = 0
+aprobados = 0
+mayor = float(notas[0])
+for n in notas:
+    nota = float(n)
+    suma += nota
+    cantidad += 1
+    if nota >= 7:
+        aprobados += 1
+    if nota > mayor:
+        mayor = nota
+print(f"{suma / cantidad:.2f}", aprobados, mayor)
+--- casos
+7 5.5 9 8
+3 2
+--- rev
+El mayor parte del primer valor, no de 0: con notas negativas 0 fallaría.
+
+=== Intermedio | 10.3 | Todas las posiciones
+Pide una frase y una letra. Con `enumerate`, muestra las posiciones en que aparece, sin distinguir mayúsculas, y `No aparece` si ninguna.
+--- sol
+frase = input("Frase: ").lower()
+letra = input("Letra: ").lower()
+posiciones = []
+for i, c in enumerate(frase):
+    if c == letra:
+        posiciones.append(i)
+if len(posiciones) == 0:
+    print("No aparece")
+else:
+    print(posiciones)
+--- casos
+Banana | A
+Banana | z
+--- rev
+La lista vacía indica que no se encontró, sin banderas.
+
+=== Intermedio | 10.8 | Comprensiones
+Con `notas = [4, 8, 6, 9, 3, 7]`, en una línea cada una: lista con las aprobadas (7 o más); lista con todas aumentadas 10 % y redondeadas; lista con `A` o `R` para cada una; y la suma de las aprobadas.
+--- sol
+notas = [4, 8, 6, 9, 3, 7]
+print([n for n in notas if n >= 7])
+print([round(n * 1.1) for n in notas])
+print(["A" if n >= 7 else "R" for n in notas])
+print(sum([n for n in notas if n >= 7]))
+--- rev
+El `if` al final filtra; el ternario al inicio transforma todos.
+--- flags
+permitir=comprehension
+
+=== Avanzado | 10.5 | Vueltas dentro de vueltas
+Sin ejecutarlo, escribe lo que imprime este programa.
+--- sol
+total = 0
+for i in range(1, 4):
+    for j in range(i):
+        total += j
+        print(i, j, total)
+print("Final", total)
+--- rev
+El bucle interno se reinicia en cada vuelta externa y su tamaño depende de `i`.
+--- flags
+traza
+
+=== Avanzado | 10.5 | Tabla de doble entrada
+Pide `n`. Muestra la tabla de multiplicar de `n` por `n` con encabezado de fila y columna, alineada en anchos de 4.
+--- sol
+n = int(input("n: "))
+print(f"{'':>4}", end="")
+for c in range(1, n + 1):
+    print(f"{c:>4}", end="")
+print()
+for f in range(1, n + 1):
+    print(f"{f:>4}", end="")
+    for c in range(1, n + 1):
+        print(f"{f * c:>4}", end="")
+    print()
+--- casos
+4
+--- rev
+Debe saltar de línea después de cada fila.
+
+=== Avanzado | 10.7 | Sin repetidos ni orden cambiado
+Pide palabras separadas por espacios. Muestra las palabras sin repetir, en su orden de aparición, sin `set`. Después, las palabras que estaban repetidas.
+--- sol
+palabras = input("Palabras: ").lower().split()
+unicas = []
+repetidas = []
+for p in palabras:
+    if p not in unicas:
+        unicas.append(p)
+    elif p not in repetidas:
+        repetidas.append(p)
+print(unicas)
+print(repetidas)
+--- casos
+sol Luna sol mar LUNA sol
+uno dos
+--- rev
+`set` perdería el orden, y además hay que no repetir dentro de `repetidas`.
+
+=== Avanzado | 10.4 | Saldo acumulado
+Con `movimientos = [100, -30, -50, 200, -300]`, muestra el saldo después de cada movimiento en una lista nueva, el saldo más bajo que hubo y en qué movimiento (empezando en 1) el saldo quedó negativo por primera vez, o 0 si no pasó.
+--- sol
+movimientos = [100, -30, -50, 200, -300]
+saldos = []
+saldo = 0
+primero = 0
+for i, m in enumerate(movimientos, 1):
+    saldo += m
+    saldos.append(saldo)
+    if saldo < 0 and primero == 0:
+        primero = i
+print(saldos)
+print(min(saldos))
+print(primero)
+--- rev
+`primero == 0` evita que se sobrescriba, sin usar `break`.
+
+=== Desafío | 10.6 | Racha más larga
+Pide una lista de notas separada por espacios. Muestra la mayor cantidad de aprobadas seguidas (7 o más) y la posición donde empieza esa racha, o `-1` si no hay aprobadas.
+--- sol
+notas = input("Notas: ").split()
+actual = 0
+mejor = 0
+inicio = -1
+for i, n in enumerate(notas):
+    if float(n) >= 7:
+        actual += 1
+        if actual > mejor:
+            mejor = actual
+            inicio = i - actual + 1
+    else:
+        actual = 0
+print(mejor, inicio)
+--- casos
+8 9 4 7 7 7 2
+3 2
+9 9
+--- rev
+El mejor se actualiza dentro del `if`: si la racha termina con la lista, también cuenta.
+
+=== Desafío | 10.5 | Triángulo de Pascal
+Pide `n` y muestra las `n` primeras filas del triángulo de Pascal, cada una como lista. Cada fila se construye a partir de la anterior.
+--- sol
+n = int(input("n: "))
+fila = [1]
+for numero_fila in range(n):
+    print(fila)
+    nueva = [1]
+    for j in range(len(fila) - 1):
+        nueva.append(fila[j] + fila[j + 1])
+    nueva.append(1)
+    fila = nueva
+--- casos
+6
+--- rev
+El rango del índice interno va hasta `len - 1` para no salirse con `j + 1`.

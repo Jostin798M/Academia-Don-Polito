@@ -1,0 +1,270 @@
+=== Intermedio | 7.4 | Ternario sin rodeos
+Pide un entero. En una sola línea con ternario guarda `par` o `impar`. En otra, guarda `positivo` o `no positivo`. Muestra `7 es impar y positivo`.
+--- sol
+n = int(input("n: "))
+paridad = "par" if n % 2 == 0 else "impar"
+signo = "positivo" if n > 0 else "no positivo"
+print(f"{n} es {paridad} y {signo}")
+--- casos
+7
+-4
+--- rev
+El ternario elige un valor; no sustituye a un `if` con varias acciones.
+
+=== Intermedio | 7.2 | Pedir sin romperse
+Pide una edad. Si el texto no son solo dígitos, muestra `Edad inválida`, sin convertir. Si lo es y está entre 0 y 120, muestra si es mayor de edad. Si no, `Fuera de rango`.
+--- sol
+texto = input("Edad: ").strip()
+if not texto.isdigit():
+    print("Edad inválida")
+else:
+    edad = int(texto)
+    if edad > 120:
+        print("Fuera de rango")
+    elif edad >= 18:
+        print("Mayor de edad")
+    else:
+        print("Menor de edad")
+--- casos
+19
+doce
+150
+15
+--- rev
+El orden protege: `int` solo se ejecuta después de validar.
+
+=== Intermedio | 7.1 | Contraseña fuerte
+Pide una contraseña. Es fuerte si tiene 8 o más caracteres, tiene una letra y un dígito al menos (no es solo letras ni solo dígitos) y no contiene espacios. Muestra `Fuerte` o el primer motivo por el que falla.
+--- sol
+clave = input("Clave: ")
+if len(clave) < 8:
+    print("Muy corta")
+elif " " in clave:
+    print("Tiene espacios")
+elif clave.isalpha() or clave.isdigit():
+    print("Mezcla letras y dígitos")
+else:
+    print("Fuerte")
+--- casos
+abc1
+abc def 12
+abcdefghij
+12345678
+clave2026
+--- rev
+Una cadena de `elif` da un motivo por vez, en orden.
+
+=== Intermedio | 7.4 | Días con match
+Pide un número de día (1 a 7). Con `match` muestra `Laborable` para 1 a 5, `Sábado` para 6, `Domingo` para 7 y `No existe` en otro caso. Usa `|` para agrupar.
+--- sol
+dia = int(input("Día: "))
+match dia:
+    case 1 | 2 | 3 | 4 | 5:
+        print("Laborable")
+    case 6:
+        print("Sábado")
+    case 7:
+        print("Domingo")
+    case _:
+        print("No existe")
+--- casos
+3
+6
+7
+9
+--- rev
+`case _` es el equivalente a `else`.
+
+=== Avanzado | 7.3 | Entrada de cine
+La entrada cuesta 6. Pide edad y día (`martes` u otro). Los menores de 12 pagan la mitad; los de 65 o más, el 40 %. Los martes, quien no tiene otro descuento paga 4, y quien lo tiene recibe 1 dólar menos adicional. Muestra el precio con dos decimales.
+--- sol
+edad = int(input("Edad: "))
+dia = input("Día: ").strip().lower()
+if edad < 12:
+    precio = 3
+    if dia == "martes":
+        precio -= 1
+elif edad >= 65:
+    precio = 6 * 0.4
+    if dia == "martes":
+        precio -= 1
+else:
+    if dia == "martes":
+        precio = 4
+    else:
+        precio = 6
+print(f"${precio:.2f}")
+--- casos
+8 | jueves
+8 | martes
+70 | martes
+30 | Martes
+30 | lunes
+--- rev
+Anidar evita repetir la misma comparación en cada condición larga.
+
+=== Avanzado | 7.2 | Validar una fecha
+Pide una fecha `dd/mm/aaaa`. Comprueba, en este orden: que tenga tres partes, que todas sean dígitos, que el mes esté entre 1 y 12, y que el día exista para ese mes (sin bisiestos: febrero tiene 28). Muestra `Válida` o qué falla.
+--- sol
+partes = input("Fecha: ").split("/")
+if len(partes) != 3:
+    print("Formato incorrecto")
+elif not (partes[0].isdigit() and partes[1].isdigit() and partes[2].isdigit()):
+    print("Solo dígitos")
+else:
+    dia = int(partes[0])
+    mes = int(partes[1])
+    if mes < 1 or mes > 12:
+        print("Mes inválido")
+    else:
+        if mes == 2:
+            ultimo = 28
+        elif mes == 4 or mes == 6 or mes == 9 or mes == 11:
+            ultimo = 30
+        else:
+            ultimo = 31
+        if 1 <= dia <= ultimo:
+            print("Válida")
+        else:
+            print("Día inválido")
+--- casos
+6-11-2026
+ab/11/2026
+6/13/2026
+31/4/2026
+31/12/2026
+--- rev
+Cada comprobación protege a la siguiente: si no hay tres partes, `partes[2]` fallaría.
+
+=== Avanzado | 7.2 | Placa de vehículo
+Pide una placa con formato `ABC-1234`. Es válida si tiene 8 caracteres, tres letras, un guion y cuatro dígitos. Se acepta en minúsculas: muéstrala en mayúsculas si es válida y, si no, `Placa inválida`.
+--- sol
+placa = input("Placa: ").strip().upper()
+if len(placa) == 8 and placa[:3].isalpha() and placa[3] == "-" and placa[4:].isdigit():
+    print(placa)
+else:
+    print("Placa inválida")
+--- casos
+gba-1234
+GBA1234
+GB1-2345
+GBA-12A4
+--- rev
+`and` se detiene en el primer falso: la longitud va primero para proteger `placa[3]`.
+
+=== Avanzado | 7.2 | Cédula por partes
+Pide una cédula. Es aceptable si tiene 10 dígitos, si los dos primeros forman una provincia entre 01 y 24, y si el tercero es menor que 6. Muestra `Aceptable, provincia N` o el primer motivo de rechazo.
+--- sol
+c = input("Cédula: ").strip()
+if len(c) != 10 or not c.isdigit():
+    print("Debe tener 10 dígitos")
+elif not 1 <= int(c[:2]) <= 24:
+    print("Provincia inválida")
+elif int(c[2]) >= 6:
+    print("Tercer dígito inválido")
+else:
+    print(f"Aceptable, provincia {int(c[:2])}")
+--- casos
+12345
+0912345678
+3012345678
+0972345678
+--- rev
+Convertir solo después de comprobar que son dígitos.
+
+=== Avanzado | 7.4 | Ternarios encadenados
+Sin ejecutarlo, escribe lo que imprime este programa. Después reescribe la tercera línea con `if` y `elif`.
+--- sol
+x = 7
+y = "alto" if x > 10 else "medio" if x > 5 else "bajo"
+z = x if x % 2 == 0 else x + 1
+print(y, z)
+vacio = ""
+print(vacio or "sin nombre")
+print("ana" and "luis")
+print(0 or None)
+print(len(vacio) == 0 and "vacío")
+--- rev
+`or` y `and` devuelven uno de sus valores, no necesariamente un `bool`.
+--- flags
+traza
+
+=== Desafío | 7.2 | De 12 a 24 horas
+Pide una hora como `7:05 PM`. Valida que la hora esté entre 1 y 12, los minutos entre 0 y 59 y que termine en AM o PM. Muéstrala en formato de 24 horas con dos cifras: `19:05`. Recuerda que 12 AM es 00 y 12 PM es 12.
+--- sol
+p = input("Hora: ").strip().upper().split()
+if len(p) != 2 or (p[1] != "AM" and p[1] != "PM") or p[0].count(":") != 1:
+    print("Formato inválido")
+else:
+    h, m = p[0].split(":")
+    if not (h.isdigit() and m.isdigit()):
+        print("Formato inválido")
+    elif not (1 <= int(h) <= 12 and 0 <= int(m) <= 59):
+        print("Fuera de rango")
+    else:
+        hora = int(h) % 12
+        if p[1] == "PM":
+            hora += 12
+        print(f"{hora:02d}:{int(m):02d}")
+--- casos
+7:05 PM
+12:00 am
+12:30 PM
+13:00 PM
+7.05 PM
+--- rev
+`% 12` resuelve de una vez el caso especial de las 12.
+
+=== Desafío | 7.4 | Costo de envío
+Pide peso (kg), zona (`local`, `nacional`, `exterior`) y si es urgente (`s` o `n`). Con `match` obtén la tarifa por kilo: 1, 2.5 y 8. Si la zona no existe, muestra `Zona inválida` sin calcular nada. Sobre 10 kg, los kilos excedentes cuestan la mitad. Urgente suma 50 % excepto al exterior, que suma 10 dólares. Usa un ternario para el recargo local y muestra con dos decimales.
+--- sol
+peso = float(input("Peso: "))
+zona = input("Zona: ").strip().lower()
+urgente = input("Urgente: ").strip().lower() == "s"
+match zona:
+    case "local":
+        tarifa = 1
+    case "nacional":
+        tarifa = 2.5
+    case "exterior":
+        tarifa = 8
+    case _:
+        tarifa = 0
+if tarifa == 0:
+    print("Zona inválida")
+else:
+    costo = peso * tarifa if peso <= 10 else 10 * tarifa + (peso - 10) * tarifa / 2
+    if urgente:
+        costo = costo + 10 if zona == "exterior" else costo * 1.5
+    print(f"${costo:.2f}")
+--- casos
+4 | local | n
+12 | nacional | s
+12 | exterior | s
+3 | luna | s
+--- rev
+Una variable con valor imposible permite no repetir el cálculo en cada `case`.
+
+=== Desafío | 7.3 | Inscripción con requisitos
+Pide créditos aprobados, promedio y si debe matrícula (`s` o `n`). Si debe, muestra `Regulariza tu matrícula` sin más. Con menos de 30 créditos puede tomar 15 si su promedio es 8 o más, y 12 si no. Con 30 o más puede tomar 20 si su promedio es 7 o más, y 15 si no. Sobre 9 de promedio, siempre recibe 3 más. Muestra el máximo de créditos.
+--- sol
+aprobados = int(input("Aprobados: "))
+promedio = float(input("Promedio: "))
+debe = input("¿Debe? ").strip().lower()
+if debe == "s":
+    print("Regulariza tu matrícula")
+else:
+    if aprobados < 30:
+        maximo = 15 if promedio >= 8 else 12
+    else:
+        maximo = 20 if promedio >= 7 else 15
+    if promedio > 9:
+        maximo += 3
+    print(maximo)
+--- casos
+10 | 9.5 | s
+10 | 8 | n
+40 | 6.5 | n
+40 | 9.5 | n
+--- rev
+El bono va fuera de la anidación: si se copia en cada rama, seguro se olvida una.

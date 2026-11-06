@@ -23,6 +23,34 @@
 
 ## 8.1 Definir y modificar listas
 
+### Una lista cambia, y eso lo cambia todo
+
+Hasta ahora ningún dato cambiaba: los números y los textos solo se reemplazan. La lista es el primer tipo **mutable**: el mismo objeto puede modificarse. Eso la hace útil y también crea el error más famoso de este tema.
+
+**Dos nombres, una sola lista.** `b = a` no copia nada. Crea otra etiqueta para la misma lista: lo que hagas por un nombre se ve por el otro. Para tener una copia independiente se necesita pedirla.
+
+```python
+a = [1, 2]
+b = a
+c = a[:]
+b.append(3)
+print(a, b, c)
+print(a is b, a is c)
+```
+
+**Lo que modifica y lo que devuelve.** Esta es la pregunta que debes hacerte con cada método. `append`, `insert`, `remove`, `sort` y `reverse` cambian la lista y devuelven `None`. `sorted`, en cambio, crea una lista nueva y deja la original. Por eso `lista = lista.sort()` es un error clásico: pierdes tu lista y te queda `None`.
+
+```python
+notas = [7, 3, 9]
+print(sorted(notas), notas)
+resultado = notas.sort()
+print(resultado, notas)
+```
+
+**`pop` hace las dos cosas:** quita y además devuelve lo que quitó, para poder usarlo. `remove` busca un valor y quita el primero que encuentra; falla si no existe.
+
+**Posiciones que se mueven.** Al insertar o quitar, todo lo que está a la derecha cambia de posición. Si guardaste un índice antes, puede que ya no señale al mismo elemento.
+
 **Trabajar con índices.** Cada elemento tiene dos posiciones: desde el inicio, empezando en `0`, y desde el final, empezando en `-1`.
 
 ```text
@@ -159,6 +187,30 @@ Con `a = [1, 2]`, `b = [3, 4]` y `n = [5, 8, 2, 9]`.
 
 ## 8.2 split, join y buscar
 
+### De texto a lista y de vuelta
+
+Muchos programas siguen el mismo recorrido: reciben una línea de texto, la convierten en lista con `split`, trabajan con la lista y arman un texto con `join`. `join` se escribe al revés de lo que uno esperaría: el método es del **separador**, y recibe una lista de textos.
+
+```python
+texto = "marta,luis,ana"
+nombres = texto.split(",")
+nombres.sort()
+print(" - ".join(nombres))
+```
+
+Si la lista tiene números, `join` da error: solo une textos.
+
+**Tres preguntas distintas.** `x in lista` pregunta si está; `lista.index(x)` pregunta dónde está, y falla si no está; `lista.count(x)` pregunta cuántas veces. Antes de usar `index`, asegúrate de que el dato existe.
+
+```python
+dias = ["lun", "mar", "lun"]
+print("mar" in dias, "dom" in dias)
+print(dias.index("lun"), dias.count("lun"))
+print(dias.index("lun", 1))
+```
+
+**Lo que se comparte con el texto.** `len`, índices, rebanadas e `in` funcionan igual en listas y en cadenas: ambas son secuencias. Lo que aprendiste en cadenas ya lo sabes aquí. La diferencia es que `lista[0] = x` funciona, pero `texto[0] = x` no.
+
 ### split convierte texto en lista y join hace lo contrario
 
 `split` pasa de texto a lista y `join` hace el camino inverso: `"ana.perez@espol.edu.ec"` con `.split("@")` da `['ana.perez', 'espol.edu.ec']`, y `" | ".join(...)` da `"ana.perez | espol.edu.ec"`.
@@ -186,6 +238,32 @@ Lista de ejemplo: `colores = ["rojo", "azul", "verde", "azul"]`. Para evitar el 
 **Practica también:** Índices: rebanadas con salto, Índices: ¿qué imprime?, Renovar un código de producto, Índices: intercambiar posiciones, en la sección Ejercicios.
 
 ## 8.3 Tuplas
+
+### Tuplas: datos que van juntos
+
+Una tupla parece una lista que no se puede modificar, pero la diferencia más útil es de intención. Una lista guarda **muchos datos del mismo tipo**, como las notas de un paralelo. Una tupla agrupa **varios datos sobre una misma cosa**, como un punto `(x, y)` o una fecha `(6, 11, 2026)`. Su inmutabilidad garantiza que nada la altere por accidente.
+
+**Desempaquetar.** Es la forma natural de usarla, y es lo que sucede en un intercambio `a, b = b, a`.
+
+```python
+punto = (3, 4)
+x, y = punto
+print(x, y)
+print((x ** 2 + y ** 2) ** 0.5)
+```
+
+**La coma es la que crea la tupla, no los paréntesis.** `(5)` es solo el número 5, y `(5,)` es una tupla con un elemento.
+
+```python
+print(type((5)), type((5,)))
+```
+
+**Comparar tuplas.** Se comparan elemento por elemento, y el primero que difiere decide. Eso permite ordenar por varios criterios poniendo primero el más importante.
+
+```python
+print((8, "Ana") > (7, "Zoe"))
+print((8, "Ana") < (8, "Zoe"))
+```
 
 ### Una tupla es como una lista que no se puede modificar
 
@@ -218,6 +296,22 @@ lugar[1] = 2027
 
 ## 8.4 Valores aleatorios
 
+### El azar de una computadora
+
+Los números de `random` no son realmente azarosos: salen de una fórmula que, partiendo de un valor inicial llamado **semilla**, produce una secuencia que parece aleatoria. Si fijas la semilla, obtienes siempre la misma secuencia. Esto es muy útil para probar: un programa con azar se puede repetir.
+
+```python
+import random
+random.seed(7)
+print(random.randint(1, 6), random.randint(1, 6))
+random.seed(7)
+print(random.randint(1, 6), random.randint(1, 6))
+```
+
+**Qué función usar.** `randint(a, b)` incluye ambos extremos, a diferencia de `range`. `choice` elige uno de una lista, sin cambiarla. `shuffle` desordena la lista original y devuelve `None`. `sample` elige varios sin repetir y devuelve una lista nueva.
+
+**`import`** trae herramientas que no se cargan siempre, para que los programas no usen memoria en lo que no necesitan. Se escribe una vez al inicio, y luego se usa `random.nombre`.
+
 ### import trae herramientas que no vienen cargadas
 
 **Qué es seed:** `random.seed(7)` fija la secuencia: el mismo programa da siempre el mismo resultado. Por eso la plataforma puede corregir ejercicios con azar.
@@ -246,6 +340,25 @@ print(nombres)
 **Practica:** Sorteo de exposiciones (intermedio), en la sección Ejercicios.
 
 ## 8.5 Repaso con traza y depuración
+
+### Cómo depurar con listas
+
+Cuando un programa con listas falla, casi siempre ocurre alguno de estos tres errores:
+
+- **`IndexError`:** el último índice válido es `len(lista) - 1`. Una lista de 5 no tiene posición 5.
+- **`None` donde esperabas una lista:** guardaste el resultado de un método que modifica, como `sort` o `append`.
+- **Una lista cambió sola:** en realidad dos nombres apuntan a ella.
+
+**Para hacer la traza,** dibuja la lista con sus índices y actualízala con cada línea. Cuando algo se inserta o se quita, escribe de nuevo las posiciones.
+
+```python
+pila = [10, 20, 30]
+pila.insert(1, 15)
+print(pila)
+quitado = pila.pop(0)
+print(quitado, pila)
+print(pila[len(pila) // 2])
+```
 
 **Practica:** ¿Qué imprime? (intermedio), en la sección Ejercicios.
 

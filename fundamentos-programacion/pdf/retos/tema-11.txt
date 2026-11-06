@@ -1,0 +1,251 @@
+=== Intermedio | 11.1 | Nota válida o nada
+Pide una nota entre 0 y 10 hasta que sea válida, aceptando también texto no numérico sin que el programa se rompa. Muestra `Inválida` tras cada error y la nota final. Basta aceptar enteros.
+--- sol
+texto = input("Nota: ")
+while not (texto.isdigit() and int(texto) <= 10):
+    print("Inválida")
+    texto = input("Nota: ")
+print(int(texto))
+--- casos
+abc | 15 | 8
+10
+--- rev
+`and` se detiene si no son dígitos: así no intenta convertir `abc`.
+
+=== Intermedio | 11.2 | Centinela con resumen
+Pide números hasta que se escriba `fin`. Muestra cuántos fueron, su suma, su promedio y el mayor. Si no se escribió ninguno, muestra `Sin datos`.
+--- sol
+cantidad = 0
+suma = 0
+mayor = 0
+texto = input("Número: ")
+while texto != "fin":
+    n = float(texto)
+    if cantidad == 0 or n > mayor:
+        mayor = n
+    cantidad += 1
+    suma += n
+    texto = input("Número: ")
+if cantidad == 0:
+    print("Sin datos")
+else:
+    print(cantidad, suma, f"{suma / cantidad:.2f}", mayor)
+--- casos
+-5 | -2 | fin
+4 | 9 | 2 | fin
+fin
+--- rev
+Debe funcionar con solo negativos y evitar dividir para cero.
+
+=== Intermedio | 11.3 | Tres intentos
+La clave es `espol2026`. Da tres intentos. Muestra cuántos quedan después de cada error y, al final, `Acceso concedido` o `Cuenta bloqueada`. Sin `break` ni banderas.
+--- sol
+clave = input("Clave: ")
+intentos = 1
+while clave != "espol2026" and intentos < 3:
+    print(f"Quedan {3 - intentos}")
+    clave = input("Clave: ")
+    intentos += 1
+if clave == "espol2026":
+    print("Acceso concedido")
+else:
+    print("Cuenta bloqueada")
+--- casos
+espol2026
+a | b | c
+a | espol2026
+--- rev
+Las dos razones para terminar van en la condición. Al salir se pregunta cuál fue.
+
+=== Intermedio | 11.4 | Bucle que no termina
+Este bucle nunca termina. Explica por qué y da dos correcciones distintas.
+--- dado
+i = 1
+while i != 10:
+    print(i)
+    i += 2
+--- rev
+`i` toma valores impares y nunca es 10. Se puede usar `i < 10` o empezar en 2. Comparar con `!=` en un bucle es peligroso si el paso puede saltarse el valor.
+--- flags
+pregunta
+
+=== Avanzado | 11.3 | Búsqueda sin break
+Pide una lista de notas y muestra la posición y el valor de la primera menor que 5, sin revisar las siguientes. Muestra también cuántas revisó. Si no hay, `Todas superan`.
+--- sol
+notas = input("Notas: ").split()
+i = 0
+while i < len(notas) and float(notas[i]) >= 5:
+    i += 1
+if i < len(notas):
+    print(i, notas[i])
+    print("Revisadas:", i + 1)
+else:
+    print("Todas superan")
+    print("Revisadas:", i)
+--- casos
+8 7 3 9 2
+6 7
+--- rev
+El orden en la condición evita el error de índice: primero el límite.
+
+=== Avanzado | 11.2 | Menú de una cuenta
+Parte de saldo 0. El menú acepta `d` depositar, `r` retirar, `s` salir. Pide los montos. No se puede retirar más de lo disponible (`Fondos insuficientes`). Opción inválida: `No existe`. Usa `match` y al salir muestra el saldo y cuántas operaciones tuvieron éxito.
+--- sol
+saldo = 0
+operaciones = 0
+opcion = input("Opción: ")
+while opcion != "s":
+    match opcion:
+        case "d":
+            saldo += float(input("Monto: "))
+            operaciones += 1
+        case "r":
+            monto = float(input("Monto: "))
+            if monto > saldo:
+                print("Fondos insuficientes")
+            else:
+                saldo -= monto
+                operaciones += 1
+        case _:
+            print("No existe")
+    opcion = input("Opción: ")
+print(saldo, operaciones)
+--- casos
+d | 100 | r | 150 | r | 30 | x | s
+s
+--- rev
+La lectura de la opción va al final del cuerpo, igual que la primera antes del bucle.
+
+=== Avanzado | 11.1 | Decimal a binario
+Pide un entero no negativo y muestra su representación binaria como texto, con divisiones sucesivas entre 2, sin `bin`. Con 0 muestra `0`.
+--- sol
+n = int(input("n: "))
+binario = str(n % 2)
+n = n // 2
+while n > 0:
+    binario = str(n % 2) + binario
+    n = n // 2
+print(binario)
+--- casos
+13
+0
+256
+--- rev
+Cada resto se pone a la izquierda. Tratar la primera cifra aparte resuelve el caso de 0.
+
+=== Avanzado | 11.1 | Raíz por aproximación
+Calcula la raíz cuadrada de un número positivo sin `**`, con el método de Newton: empieza con `x = n` y repite `x = (x + n / x) / 2` hasta que `x` por `x` difiera de `n` en menos de 0.0001. Muestra la raíz con cuatro decimales y las vueltas.
+--- sol
+n = float(input("n: "))
+x = n
+vueltas = 0
+while abs(x * x - n) >= 0.0001:
+    x = (x + n / x) / 2
+    vueltas += 1
+print(f"{x:.4f}", vueltas)
+--- casos
+2
+144
+1
+--- rev
+Con decimales nunca se compara con `==`, sino con un margen de error.
+
+=== Avanzado | 11.3 | Traza con dos salidas
+Sin ejecutarlo, escribe lo que imprime este programa.
+--- sol
+datos = [3, 8, 2, 9, 4]
+i = 0
+suma = 0
+while i < len(datos) and suma < 12:
+    suma += datos[i]
+    i += 1
+print(i, suma)
+j = len(datos) - 1
+while j >= 0 and datos[j] != 8:
+    j -= 1
+print(j)
+--- rev
+La condición se revisa solo al iniciar cada vuelta, no a la mitad.
+--- flags
+traza
+
+=== Desafío | 11.2 | Inventario en una sesión
+Parte de dos listas paralelas vacías, productos y cantidades. Lee comandos hasta `fin`: `+ pan 3` suma, `- pan 2` resta (si no hay suficiente o el producto no existe, muestra `No alcanza`). Al terminar, muestra cada producto con existencias mayores que 0, una por línea.
+--- sol
+productos = []
+cantidades = []
+linea = input("Comando: ")
+while linea != "fin":
+    p = linea.split()
+    nombre = p[1]
+    cantidad = int(p[2])
+    if p[0] == "+":
+        if nombre in productos:
+            cantidades[productos.index(nombre)] += cantidad
+        else:
+            productos.append(nombre)
+            cantidades.append(cantidad)
+    elif nombre in productos and cantidades[productos.index(nombre)] >= cantidad:
+        cantidades[productos.index(nombre)] -= cantidad
+    else:
+        print("No alcanza")
+    linea = input("Comando: ")
+for i in range(len(productos)):
+    if cantidades[i] > 0:
+        print(productos[i], cantidades[i])
+--- casos
++ pan 3 | + sal 1 | - pan 5 | - sal 1 | + pan 2 | - arroz 1 | fin
+--- rev
+Las dos listas deben conservar la misma posición para cada producto.
+
+=== Desafío | 11.1 | Cédula con dígito verificador
+Pide una cédula y muestra `Válida` o `Inválida`. Debe tener 10 dígitos. Las 9 primeras cifras se multiplican alternando por 2 y 1 (si el producto pasa de 9, se le resta 9) y se suman. El verificador es lo que le falta a esa suma para llegar a la siguiente decena (0 si ya es decena), y debe ser igual a la cifra 10.
+--- sol
+cedula = input("Cédula: ")
+if len(cedula) == 10 and cedula.isdigit():
+    suma = 0
+    i = 0
+    while i < 9:
+        valor = int(cedula[i]) * (2 - i % 2)
+        if valor > 9:
+            valor -= 9
+        suma += valor
+        i += 1
+    verificador = (10 - suma % 10) % 10
+    print("Válida" if verificador == int(cedula[9]) else "Inválida")
+else:
+    print("Inválida")
+--- casos
+0926687856
+0926687850
+123
+--- rev
+`(10 - suma % 10) % 10` resuelve el caso de una suma que ya es decena, y `2 - i % 2` da la alternancia.
+
+=== Desafío | 11.1 | Adivina con pistas
+El número secreto se calcula con `secreto = 37`. Lee intentos hasta acertar. Después de cada uno, muestra `Sube` o `Baja`, y si el intento cayó fuera del intervalo que las pistas ya descartaron, muestra además `Ya lo sabías`. Al final, muestra cuántos intentos usó.
+--- sol
+secreto = 37
+minimo = 1
+maximo = 100
+intentos = 1
+n = int(input("Intento: "))
+while n != secreto:
+    if n < minimo or n > maximo:
+        print("Ya lo sabías")
+    if n < secreto:
+        print("Sube")
+        if n >= minimo:
+            minimo = n + 1
+    else:
+        print("Baja")
+        if n <= maximo:
+            maximo = n - 1
+    n = int(input("Intento: "))
+    intentos += 1
+print(intentos)
+--- casos
+50 | 60 | 20 | 37
+37
+--- rev
+Dos variables recuerdan lo que ya se descartó; es la idea de la búsqueda binaria.

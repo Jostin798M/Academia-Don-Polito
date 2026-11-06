@@ -1,0 +1,146 @@
+=== Intermedio | 1.2 | Segundos a reloj
+Un cronómetro marcó 7384 segundos. Sin crear variables, muestra en líneas separadas cuántas horas completas son, cuántos minutos completos quedan y cuántos segundos sobran.
+--- sol
+print(7384 // 3600)
+print(7384 % 3600 // 60)
+print(7384 % 60)
+--- rev
+Primero se quita lo que ya se contó con `%` y después se divide con `//`.
+
+=== Intermedio | 1.2 | Separar cifras
+Para el número 4827, muestra por líneas: la cifra de las unidades, la de las decenas, la de las centenas y la de los millares. Usa solo `//` y `%`.
+--- sol
+print(4827 % 10)
+print(4827 // 10 % 10)
+print(4827 // 100 % 10)
+print(4827 // 1000)
+--- rev
+`//` corre la cifra hasta las unidades y `% 10` la aísla.
+
+=== Intermedio | 1.2 | Fórmula con paréntesis
+Calcula en una sola expresión el valor de (3 + 4²) dividido entre (2 · 5), y después la raíz cuadrada de 144 usando el operador de potencia.
+--- sol
+print((3 + 4 ** 2) / (2 * 5))
+print(144 ** 0.5)
+--- rev
+Los paréntesis son obligatorios en el denominador, y la raíz cuadrada es una potencia de 0.5.
+
+=== Intermedio | 1.3 | Cartel con repetición
+Muestra un cartel de cuatro líneas: una fila de 27 signos `=`, el texto `Fundamentos de Programación`, otra fila igual y la longitud del título. La longitud debe salir de `len`, no escrita a mano.
+--- sol
+print("=" * 27)
+print("Fundamentos de Programación")
+print("=" * 27)
+print(len("Fundamentos de Programación"))
+--- rev
+Que repita con `*` y cuente con `len`.
+
+=== Intermedio | 1.3 | ¿Verdadero o falso?
+Sin ejecutarlo, escribe lo que imprime cada línea y explica por qué.
+--- sol
+print(bool(0))
+print(bool(0.0))
+print(bool(""))
+print(bool(" "))
+print(bool("0"))
+print(bool(-1))
+print(bool(None))
+--- rev
+Solo son falsos el cero, el texto vacío y `None`. Un espacio o el texto `"0"` no están vacíos.
+--- flags
+traza
+
+=== Avanzado | 1.2 | Negativos y prioridad
+Sin ejecutarlo, escribe lo que imprime cada línea. La última es la más traicionera.
+--- sol
+print(7 // 2)
+print(-7 // 2)
+print(-7 % 2)
+print(7 % -2)
+print(2 * 3 ** 2)
+print(2 ** 3 ** 2)
+print(-2 ** 2)
+--- rev
+`//` redondea hacia abajo, el resto toma el signo del divisor, la potencia va de derecha a izquierda y se resuelve antes que el signo menos.
+--- flags
+traza
+
+=== Avanzado | 1.4 | ¿De qué tipo es?
+Sin ejecutarlo, escribe el tipo que muestra cada línea.
+--- sol
+print(type(3 + 2.0))
+print(type(4 / 2))
+print(type(4 // 2))
+print(type(4.0 // 2))
+print(type("4" * 2))
+print(type(True + True))
+print(type(2 ** -1))
+--- rev
+`/` siempre da `float`; `//` conserva `float` si un operando lo es; `True + True` es entero; una potencia negativa da `float`.
+--- flags
+traza
+
+=== Avanzado | 1.2 | Truncar sin round
+Muestra 3.14159 con solo dos decimales, recortando y sin redondear, usando únicamente `*`, `//` y `/`. Haz lo mismo con 2.719.
+--- sol
+print(3.14159 * 100 // 1 / 100)
+print(2.719 * 100 // 1 / 100)
+--- rev
+Multiplicar corre los decimales, `// 1` elimina lo que sobra y dividir los devuelve. 2.719 debe dar 2.71, no 2.72.
+
+=== Avanzado | 1.2 | Aritmética de reloj
+Son las 22 horas de un miércoles (día 3 de la semana, contando lunes como 1). Un proceso tarda 100 horas. Muestra la hora en que termina, cuántos días completos pasan y el número del día en que termina.
+--- sol
+print((22 + 100) % 24)
+print((22 + 100) // 24)
+print((3 + (22 + 100) // 24 - 1) % 7 + 1)
+--- rev
+El módulo da la vuelta al reloj. Restar y sumar 1 permite trabajar con días de 1 a 7.
+
+=== Avanzado | 1.4 | Corrige las mezclas
+Este programa falla. Corrígelo sin cambiar los valores numéricos para que muestre `Nota: 8`.
+--- dado
+print("Nota: " + 8)
+--- sol
+print("Nota:", 8)
+--- rev
+`+` no une texto con números; separando con coma, `print` muestra cada valor.
+--- flags
+depurar
+
+=== Avanzado | 1.2 | La suma que no da
+Observa este programa. ¿Por qué la primera línea no muestra `0.3`? ¿Cómo mostrarías el resultado correctamente?
+--- dado
+print(0.1 + 0.2)
+print(round(0.1 + 0.2, 2))
+--- rev
+Un `float` se guarda en binario y 0.1 no tiene representación exacta, así que aparece un error pequeño. Se presenta con `round` y nunca se debe esperar exactitud total con decimales.
+--- flags
+pregunta
+
+=== Desafío | 1.2 | Invertir un número
+Sin usar texto, muestra el número 472 con sus cifras al revés, como un solo entero: 274.
+--- sol
+print(472 % 10 * 100 + 472 // 10 % 10 * 10 + 472 // 100)
+--- rev
+Se separa cada cifra y se multiplica por su nueva posición.
+
+=== Desafío | 1.2 | Cajero sin bucles
+Un cajero entrega 1873 dólares con billetes de 100, 50, 20, 10, 5 y 1, usando siempre el billete más grande posible. Muestra, en una línea por billete, cuántos entrega. Usa únicamente `//` y `%`.
+--- sol
+print(1873 // 100)
+print(1873 % 100 // 50)
+print(1873 % 100 % 50 // 20)
+print(1873 % 100 % 50 % 20 // 10)
+print(1873 % 100 % 50 % 20 % 10 // 5)
+print(1873 % 100 % 50 % 20 % 10 % 5)
+--- rev
+Cada línea parte de lo que queda después de todos los billetes mayores.
+
+=== Desafío | 1.3 | Cuenta con booleanos
+En un paralelo aprobaron tres de cinco personas: `True, False, True, True, False`. Sin escribir el 3 ni el 5 como resultado, muestra cuántas aprobaron y su porcentaje sumando los valores y dividiendo.
+--- sol
+print(True + False + True + True + False)
+print((True + False + True + True + False) / 5 * 100)
+--- rev
+`True` vale 1 y `False` vale 0 al operar. Es la base para contar condiciones más adelante.

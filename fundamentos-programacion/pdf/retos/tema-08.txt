@@ -1,0 +1,123 @@
+=== Avanzado | 8.1 | Mediana impar
+Crea `notas = [7, 3, 9, 5, 8]`. Muestra la mediana: el valor central de la lista ordenada. No modifiques la lista original y muéstrala al final para comprobarlo.
+--- sol
+notas = [7, 3, 9, 5, 8]
+ordenadas = sorted(notas)
+print(ordenadas[len(ordenadas) // 2])
+print(notas)
+--- rev
+`sorted` crea otra lista; `sort` habría cambiado el original.
+
+=== Avanzado | 8.1 | Promedio sin extremos
+En un concurso se descartan la nota más alta y la más baja. Con `jurado = [8.5, 9.75, 7, 9, 8.25]`, muestra el promedio de las restantes con dos decimales, sin usar `remove`.
+--- sol
+jurado = [8.5, 9.75, 7, 9, 8.25]
+promedio = (sum(jurado) - max(jurado) - min(jurado)) / (len(jurado) - 2)
+print(f"{promedio:.2f}")
+--- rev
+Con `sum`, `max` y `min` no hace falta tocar la lista.
+
+=== Avanzado | 8.1 | Dos nombres, una lista
+Sin ejecutarlo, escribe lo que imprime este programa.
+--- sol
+a = [1, 2]
+b = a
+b.append(3)
+c = a[:]
+c.append(4)
+d = sorted(c, reverse=True)
+d[0] = 99
+print(a)
+print(b)
+print(c)
+print(d)
+print(a is b, a is c)
+--- rev
+`b` es otro nombre para la misma lista. Una rebanada y `sorted` crean listas nuevas.
+--- flags
+traza
+
+=== Avanzado | 8.2 | Limpiar una lista escrita
+Crea `texto = "marta, Luis ,ANA , pedro"`. Convierte todo a minúsculas, quita los espacios, sepáralo en una lista, ordénala alfabéticamente y muéstrala unida con ` - `. Muestra después en qué posición quedó `luis` y cuántos nombres hay.
+--- sol
+texto = "marta, Luis ,ANA , pedro"
+nombres = texto.lower().replace(" ", "").split(",")
+nombres.sort()
+print(" - ".join(nombres))
+print(nombres.index("luis"))
+print(len(nombres))
+--- rev
+Es la cadena completa de pasos texto, lista, texto.
+
+=== Avanzado | 8.3 | La tupla no cambia
+Este programa falla. Corrígelo para que el punto final sea `(5, 2)`, sin convertirlo en lista.
+--- dado
+punto = (3, 2)
+punto[0] = 5
+print(punto)
+--- sol
+punto = (3, 2)
+x, y = punto
+punto = (x + 2, y)
+print(punto)
+--- rev
+Una tupla no se modifica: se desempaqueta y se crea otra.
+--- flags
+depurar
+
+=== Desafío | 8.1 | Mediana de verdad
+Pide números separados por espacios. Muestra la mediana: si la cantidad es impar, el valor central; si es par, el promedio de los dos centrales. `sorted(lista, key=float)` ordena textos según su valor numérico.
+--- sol
+p = input("Números: ").split()
+n = sorted(p, key=float)
+m = len(n) // 2
+if len(n) % 2 == 1:
+    print(float(n[m]))
+else:
+    print((float(n[m - 1]) + float(n[m])) / 2)
+--- casos
+5 1 9
+10 2 8 4
+--- rev
+Se ordena por valor numérico: como texto, `"10"` iría antes que `"2"`. `key=float` indica cómo comparar sin cambiar los elementos.
+--- flags
+permitir=if
+
+=== Desafío | 8.2 | Segunda aparición
+Crea `dias = ["lun", "mar", "lun", "jue", "mar", "lun"]`. Pide un día. Si no aparece muestra `No está`; si aparece una vez, `Solo una vez`; si más, la posición de su segunda aparición. `index` acepta como segundo valor desde dónde buscar.
+--- sol
+dias = ["lun", "mar", "lun", "jue", "mar", "lun"]
+dia = input("Día: ")
+veces = dias.count(dia)
+if veces == 0:
+    print("No está")
+elif veces == 1:
+    print("Solo una vez")
+else:
+    print(dias.index(dia, dias.index(dia) + 1))
+--- casos
+mar
+jue
+dom
+--- rev
+`index` falla si el valor no existe: `count` protege el acceso.
+--- flags
+permitir=if
+
+=== Desafío | 8.1 | Deshacer con una pila
+Un editor guarda sus acciones en una lista. Parte de `historial = []`. Agrega `escribir`, `borrar` y `pegar`. Deshaz la última guardándola en `deshecha`, y agrega `copiar`. Muestra el historial, lo deshecho, cuál es la acción más reciente y la cantidad de acciones. Después rehaz lo deshecho y muestra el historial final.
+--- sol
+historial = []
+historial.append("escribir")
+historial.append("borrar")
+historial.append("pegar")
+deshecha = historial.pop()
+historial.append("copiar")
+print(historial)
+print(deshecha)
+print(historial[-1])
+print(len(historial))
+historial.append(deshecha)
+print(historial)
+--- rev
+`append` y `pop` sin índice forman una pila: lo último que entra es lo primero que sale.

@@ -1,4 +1,48 @@
 // Ejercicios de las hojas en PDF para los temas que tenían pocos. Sin NumPy, por decisión del curso.
+import { readdirSync, readFileSync } from "node:fs";
+
+// Formato de pdf/retos/tema-NN.txt: «=== Nivel | apartado | Título», el enunciado y las secciones
+// «--- sol», «--- dado», «--- llamadas», «--- casos» (una línea por caso; entradas separadas por « | »), «--- rev» y «--- flags».
+const EMPLEADOS = `nombre,area,ciudad,sueldo,anios,evaluacion
+Ana,Sistemas,Guayaquil,1500,5,9
+Luis,Ventas,Quito,900,2,7
+Sofia,Sistemas,Quito,1800,8,8
+Pedro,Ventas,Guayaquil,1100,4,5
+Marta,Finanzas,Cuenca,1300,6,9
+Jorge,Finanzas,Guayaquil,950,1,6
+Eva,Ventas,Cuenca,1000,3,8
+Raul,Sistemas,Guayaquil,1200,2,6
+`;
+const INICIO_CSV = `import pandas as pd\n\ndf = pd.read_csv("empleados.csv")\n`;
+const CARPETA = new URL("../retos/", import.meta.url);
+
+function leerRetos(archivo) {
+  return readFileSync(new URL(archivo, CARPETA), "utf8").split(/^=== /m).slice(1).map((bloque) => {
+    const [cabecera, ...resto] = bloque.split("\n");
+    const [nivel, tema, titulo] = cabecera.split(" | ").map((x) => x.trim());
+    const partes = resto.join("\n").split(/^--- (\w+)\n/m);
+    const e = { nivel, tema, titulo, enunciado: partes[0].trim().replace(/\n/g, " ") };
+    const seccion = {};
+    for (let i = 1; i < partes.length; i += 2) seccion[partes[i]] = partes[i + 1].replace(/^\n+|\s+$/g, "");
+    if (seccion.dado) e.dado = seccion.dado;
+    if (seccion.llamadas) e.llamadas = seccion.llamadas;
+    if (seccion.sol) e.solucion = seccion.sol;
+    e.revisar = seccion.rev;
+    e.casos = seccion.casos ? seccion.casos.split("\n").map((l) => ({ entradas: l.split(" | ") })) : [{}];
+    for (const f of (seccion.flags ?? "").split(/\s+/).filter(Boolean)) {
+      if (f.startsWith("permitir=")) e.permitir = f.slice(9).split(",");
+      else if (f === "csv") {
+        e.archivos = { "empleados.csv": EMPLEADOS };
+        e.solucion = INICIO_CSV + e.solucion;
+      } else e[f] = true;
+    }
+    if (!e.revisar || !e.titulo) throw new Error(`Reto incompleto en ${archivo}: ${cabecera}`);
+    return e;
+  });
+}
+const temario = JSON.parse(readFileSync(new URL("../../fuente/temario.json", import.meta.url), "utf8")).temas;
+const retosDeOrigen = (origen) => readdirSync(CARPETA).filter((f) => temario.find((t) => t.n === Number(f.slice(5, 7)))?.origen === origen).flatMap(leerRetos);
+
 export const HOJAS_NUEVAS = {
   1: [
     { nivel: "Intermedio", tema: "1.2", titulo: "Cambio en monedas", enunciado: "Sin crear variables, para 287 centavos muestra uno por línea: cuántas monedas de 50 caben, los centavos que sobran, y cuántas de 10 caben en lo que sobra.",
@@ -28,10 +72,13 @@ export const HOJAS_NUEVAS = {
     { nivel: "Avanzado", tema: "9.3", titulo: "Elige y justifica", enunciado: "Pide un número `n`. Muestra la suma de 1 a `n` con el bucle que corresponda y, después, cuántas veces hay que dividir `n` entre 2 (división entera) para llegar a 0, con el otro bucle.",
       solucion: `n = int(input("n: "))\nsuma = 0\nfor i in range(1, n + 1):\n    suma += i\nprint(suma)\nveces = 0\nwhile n > 0:\n    n = n // 2\n    veces += 1\nprint(veces)`, casos: [{ entradas: ["5"] }, { entradas: ["16"] }], exige: ["for", "while"], revisar: "`for` si se sabe cuántas vueltas son; `while` si depende de una condición." },
   ],
-  3: [],
+  3: [
+  ],
   4: [
     { nivel: "Avanzado", tema: "13.4", titulo: "Unir dos listas de precios", enunciado: "Crea `productos = [\"pan\", \"leche\"]` y `precios = [1, 2]`. Forma un diccionario con `zip`. Haz una copia, cambia en ella `pan` a 5 y muestra ambos para ver que el original no cambió.",
       solucion: `productos = ["pan", "leche"]\nprecios = [1, 2]\noriginal = dict(zip(productos, precios))\ncopia = dict(original)\ncopia["pan"] = 5\nprint(original)\nprint(copia)`, casos: [{}], revisar: "Que copie con `dict()` y no con `=`." },
   ],
-  5: [],
+  5: [
+  ],
 };
+for (const origen of [1, 2, 3, 4, 5]) HOJAS_NUEVAS[origen].push(...retosDeOrigen(origen));

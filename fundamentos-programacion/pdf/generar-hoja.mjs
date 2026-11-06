@@ -23,7 +23,7 @@ const { EJERCICIOS } = await import(`./hojas-pdf/unidad-${n}.mjs`);
 const temaDe = (e) => Math.max(...[...e.tema.matchAll(/(\d+)\.\d+/g)].map((m) => Number(m[1])));
 const ejerciciosDelTema = EJERCICIOS.filter((e) => temaDe(e) === numeroTema);
 if (!ejerciciosDelTema.length) throw new Error(`El Tema ${numeroTema} no tiene ejercicios para su hoja`);
-const HOJA = { ...BASE, titulo: TEMA.titulo, referencia: referenciaDelTema(BASE, numeroTema, n), ejercicios: ejerciciosDelTema, indicacion: `Reto del Tema ${numeroTema}. Usa solo lo visto hasta este tema. Estos ejercicios no están en la plataforma.` };
+const HOJA = { ...BASE, titulo: TEMA.titulo, referencia: referenciaDelTema(BASE, numeroTema, n), ejercicios: ejerciciosDelTema, indicacion: `Reto del Tema ${numeroTema}. Usa solo lo visto hasta este tema, resuelve en orden y compara tu resultado con el ejemplo de ejecución antes de seguir. El nivel Desafío combina varias ideas: tómate tu tiempo. Estos ejercicios no están en la plataforma.` };
 
 const ejecutar = (codigo, entradas, prohibir, archivos = {}) => {
   const cwd = mkdtempSync(join(tmpdir(), "hoja-"));
@@ -60,8 +60,8 @@ if (problemas.length) throw new Error("Hoja no generada:\n- " + problemas.join("
 
 const py = (t) => `<pre class="fuente"><code>${hljs.highlight(t, { language: "python" }).value}</code></pre>`;
 const panel = (rotulo, t) => `<div class="salida"><span>${rotulo}</span><pre>${esc(t.trimEnd())}</pre></div>`;
-const NIVELES = ["Fácil", "Intermedio", "Avanzado"];
-const COLOR = { Fácil: "#15803d", Intermedio: "#b45309", Avanzado: "#b91c1c" };
+const NIVELES = ["Fácil", "Intermedio", "Avanzado", "Desafío"];
+const COLOR = { Fácil: "#15803d", Intermedio: "#b45309", Avanzado: "#b91c1c", Desafío: "#6d28d9" };
 
 function documento(docente) {
   const [c1, c2] = HOJA.colores;
@@ -118,7 +118,9 @@ ${secciones}
 const visible = (h) => h.replace(/<style>[\s\S]*?<\/style>/, "").replace(/<[^>]+>/g, " ");
 const est = documento(false);
 const doc = documento(true);
-const fuga = visible(est).match(/qué revisar|respuesta\.|versión para el profesor|numpy|\*\*/i);
+// El código y las salidas pueden contener potencias; el texto, no: ahí ** sería Markdown sin convertir.
+const sinCodigo = visible(est.replace(/<(pre|code)\b[^>]*>[\s\S]*?<\/\1>/g, " "));
+const fuga = visible(est).match(/qué revisar|versión para el profesor|numpy/i) ?? sinCodigo.match(/respuesta\.|\*\*/i);
 if (fuga) throw new Error(`Texto no apto en la hoja del estudiante: ${fuga[0]}`);
 // Las soluciones solo pueden aparecer en la hoja del estudiante si el ejercicio es «¿qué imprime?».
 for (const e of HOJA.ejercicios) {

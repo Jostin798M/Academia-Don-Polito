@@ -23,6 +23,29 @@
 
 ## 15.1 Lista o arreglo
 
+### Por qué existe NumPy
+
+Una lista es flexible: cada elemento puede ser de cualquier tipo, y por eso cada uno se guarda aparte, con información adicional. Un arreglo de NumPy guarda **un solo tipo de dato** en un bloque continuo de memoria. Ocupa menos, y permite algo que cambia la forma de programar: **operar sobre todo el arreglo a la vez**.
+
+```python
+import numpy as np
+lista = [1, 2, 3]
+arreglo = np.array([1, 2, 3])
+print(lista * 2)
+print(arreglo * 2)
+print(arreglo.dtype, arreglo.shape)
+```
+
+Salida:
+
+```text
+[1, 2, 3, 1, 2, 3]
+[2 4 6]
+int64 (3,)
+```
+
+La misma operación tiene otro significado: `* 2` en una lista la repite, y en un arreglo multiplica cada elemento. Si mezclas tipos, NumPy los convierte a uno común: `np.array([1, 2.5])` queda en `float`, y si hay un texto, todo pasa a texto.
+
 ### Una lista y un arreglo responden distinto
 
 - **`x * 2`:** Con `lista = [1, 2, 3]`: `[1, 2, 3, 1, 2, 3]` · Con `arreglo = np.array([1, 2, 3])`: `array([2, 4, 6])`
@@ -77,6 +100,33 @@ Salida:
 **Practica también:** Estadísticas de un arreglo, en la sección Ejercicios.
 
 ## 15.2 Operar y filtrar
+
+### Vectorizar: pensar sin bucles
+
+En vez de recorrer cada elemento, describes la operación para el arreglo completo. Internamente el bucle sigue existiendo, pero corre en un código muy rápido escrito en C.
+
+**Filtrar con máscaras.** Una comparación produce un arreglo de `bool` del mismo tamaño, llamado máscara. Al usarlo como índice, se quedan los elementos con `True`.
+
+```python
+import numpy as np
+notas = np.array([4, 8, 6, 9])
+mascara = notas >= 7
+print(mascara)
+print(notas[mascara])
+print(mascara.sum())
+print(notas[(notas >= 5) & (notas < 9)])
+```
+
+Salida:
+
+```text
+[False  True False  True]
+[8 9]
+2
+[8 6]
+```
+
+Fíjate en dos detalles. Contar es sumar la máscara, porque `True` vale 1. Y para combinar condiciones se usan `&` y `|`, cada condición entre paréntesis, porque `and` y `or` no trabajan elemento por elemento.
 
 ### Las operaciones se aplican elemento a elemento
 
@@ -155,6 +205,33 @@ Con `precios = np.array([12.5, 8, 30, 4.75, 15])`, aplica un 20 % de descuento a
 
 ## 15.3 Matrices
 
+### Matrices
+
+Una matriz es un arreglo de dos dimensiones, y se accede con `m[fila, columna]`. Cada rebanada indica qué parte de ese eje quieres; `:` significa «todo». `shape` da sus dimensiones, siempre con las filas primero.
+
+```python
+import numpy as np
+m = np.array([[1, 2, 3], [4, 5, 6]])
+print(m.shape)
+print(m[1, 2])
+print(m[0, :])
+print(m[:, 1])
+print(m[:, 1:])
+```
+
+Salida:
+
+```text
+(2, 3)
+6
+[1 2 3]
+[2 5]
+[[2 3]
+ [5 6]]
+```
+
+**Una rebanada es una vista, no una copia.** Si la modificas, cambias también el arreglo original. Es distinto de las listas, y lo hace rápido. Para trabajar aparte, usa `.copy()`.
+
 ### Una matriz es un arreglo con filas y columnas
 
 **Se crea con una lista de listas:** Cada lista interna es una fila. Todas deben tener el mismo largo.
@@ -197,6 +274,30 @@ Salida:
 Los dos puntos solos (`:`) significan «todas»: `notas[:, 0]` es todas las filas de la columna 0.
 
 ## 15.4 Resúmenes por eje
+
+### El eje indica lo que se colapsa
+
+`axis` suele confundir, pero tiene una lectura simple: es la dimensión que **desaparece**. `axis=0` recorre de arriba abajo y da un resultado por columna; `axis=1` recorre de izquierda a derecha y da un resultado por fila.
+
+```python
+import numpy as np
+notas = np.array([[7, 8, 9], [5, 6, 10]])
+print(notas.sum(axis=0))
+print(notas.mean(axis=1))
+print(notas.max())
+print(notas.argmax(axis=1))
+```
+
+Salida:
+
+```text
+[12 14 19]
+[8. 7.]
+10
+[2 2]
+```
+
+Si las filas son estudiantes y las columnas exámenes, `axis=1` da el promedio de cada estudiante y `axis=0` el de cada examen. `argmax` da la **posición** del mayor, equivalente al patrón que aprendiste con bucles.
 
 ### axis=0 resume cada columna; axis=1, cada fila
 
@@ -258,6 +359,41 @@ Salida:
 **Practica también:** Resumen por filas y columnas, en la sección Ejercicios.
 
 ## 15.5 Operar y transformar matrices
+
+### Operar entre matrices
+
+`*` multiplica elemento por elemento, mientras que `@` hace el producto matricial del álgebra lineal, que combina filas con columnas. Para el segundo, el número de columnas de la primera debe coincidir con el número de filas de la segunda.
+
+**Difusión.** NumPy puede operar con formas diferentes extendiendo la pequeña cuando es compatible: es lo que permite sumar un número a una matriz, o una fila a cada fila.
+
+```python
+import numpy as np
+m = np.array([[1, 2], [3, 4]])
+print(m * m)
+print(m @ m)
+print(m + 10)
+print(m + np.array([10, 20]))
+print(m.T)
+print(m.reshape(4))
+```
+
+Salida:
+
+```text
+[[ 1  4]
+ [ 9 16]]
+[[ 7 10]
+ [15 22]]
+[[11 12]
+ [13 14]]
+[[11 22]
+ [13 24]]
+[[1 3]
+ [2 4]]
+[1 2 3 4]
+```
+
+`reshape` cambia la forma sin cambiar los datos, por lo que el total de elementos debe mantenerse.
 
 ### Las operaciones también se aplican celda por celda
 

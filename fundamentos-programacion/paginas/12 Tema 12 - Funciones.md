@@ -25,6 +25,35 @@
 
 ## 12.1 Anatomía de una función
 
+### Para qué existen las funciones
+
+Una función es un programa pequeño con nombre, que recibe datos y entrega un resultado. Tiene tres ventajas: **evita repetir** (si hay un error se corrige en un sitio), **da nombre a una idea** (`es_primo(n)` se entiende sin leer su código) y **divide un problema** en partes que se pueden probar por separado.
+
+**Definir no es ejecutar.** `def` solo guarda las instrucciones. El cuerpo se ejecuta cada vez que se llama, y el programa continúa después donde estaba.
+
+```python
+def saludar(nombre):
+    print("Hola", nombre)
+
+print("Inicio")
+saludar("Ana")
+saludar("Luis")
+print("Fin")
+```
+
+Salida:
+
+```text
+Inicio
+Hola Ana
+Hola Luis
+Fin
+```
+
+**Parámetro y argumento.** El parámetro es el nombre en la definición, y el argumento es el valor enviado en la llamada. Al llamar, sucede algo equivalente a `nombre = "Ana"`.
+
+**Diseña antes de programar.** Responde tres preguntas: ¿qué necesita recibir?, ¿qué entrega?, ¿cómo se llamará? Escribe un ejemplo de llamada con su resultado esperado y después el cuerpo.
+
 ### Ya usas funciones y métodos desde el tema 4
 
 - **Función de Python:** Cómo se escribe: `nombre(datos)` · Ejemplos que ya conoces: `print()`, `len()`, `type()`, `int()`, `round()`, `sorted()`
@@ -84,6 +113,51 @@ Otra vez: 10
 ```
 
 ## 12.2 print o return
+
+### print muestra, return entrega
+
+Es la diferencia más importante del tema. `print` muestra algo a la persona, pero el programa no lo puede usar. `return` **entrega un valor a quien llamó** y termina la función de inmediato. Sin `return`, la función devuelve `None`.
+
+```python
+def doble_print(x):
+    print(x * 2)
+
+def doble_return(x):
+    return x * 2
+
+a = doble_print(5)
+b = doble_return(5)
+print(a, b)
+print(doble_return(5) + 1)
+```
+
+Salida:
+
+```text
+10
+None 10
+11
+```
+
+**La regla.** Una función que calcula no imprime: devuelve el resultado, y quien la llama decide qué hacer con él (mostrarlo, sumarlo, guardarlo). Separa el cálculo de la presentación para reutilizarla.
+
+**`return` termina la función.** Nada después de él se ejecuta. Se puede usar para salir apenas se conoce la respuesta, y así evitar un `if` anidado. Pero revisa que **todos los caminos** devuelvan algo: si uno no lo hace, devuelve `None` sin avisarte.
+
+```python
+def signo(n):
+    if n > 0:
+        return "positivo"
+    if n < 0:
+        return "negativo"
+
+print(signo(3), signo(0))
+```
+
+Salida:
+
+```text
+positivo None
+```
 
 ### print muestra en pantalla; return entrega un valor
 
@@ -153,6 +227,31 @@ None
 
 ## 12.3 Parámetros y formas de llamar
 
+### Formas de llamar
+
+**Por posición:** el orden decide a qué parámetro va cada valor. **Por nombre:** se indica explícitamente, y el orden no importa. Es más claro cuando hay varios parámetros o cuando un valor por sí solo no explica nada, como `True`.
+
+**Valores por defecto.** Un parámetro con valor por defecto se puede omitir. Estos parámetros van al final, porque si no Python no sabría a cuál corresponde cada valor.
+
+```python
+def precio_final(precio, descuento=0, iva=0.15):
+    return round(precio * (1 - descuento) * (1 + iva), 2)
+
+print(precio_final(100))
+print(precio_final(100, 0.1))
+print(precio_final(100, iva=0))
+print(precio_final(iva=0, precio=50, descuento=0.5))
+```
+
+Salida:
+
+```text
+115.0
+103.5
+100
+25.0
+```
+
 ### Un parámetro con valor por defecto se puede omitir
 
 **Orden incorrecto:** Los obligatorios van primero.
@@ -194,6 +293,44 @@ SyntaxError: parameter without a default follows parameter with a default
 **Practica:** Precio con descuento (fácil), en la sección Ejercicios.
 
 ## 12.4 Varios valores y reutilizar
+
+### Devolver varios valores y combinar funciones
+
+`return a, b` devuelve **una** tupla, que se puede desempaquetar al recibirla. Conviene hacerlo si los valores se calculan juntos, pero si son más de tres, probablemente la función hace demasiado.
+
+```python
+def extremos(lista):
+    return min(lista), max(lista)
+
+menor, mayor = extremos([7, 3, 9])
+print(menor, mayor)
+```
+
+Salida:
+
+```text
+3 9
+```
+
+**Componer.** El resultado de una función puede ser el argumento de otra. Se ejecuta desde adentro hacia afuera. Por eso importa que cada una haga una sola cosa: `dias_entre` no sabe de bisiestos, solo usa la función que sí sabe.
+
+```python
+def cuadrado(x):
+    return x * x
+
+def hipotenusa(a, b):
+    return (cuadrado(a) + cuadrado(b)) ** 0.5
+
+print(hipotenusa(3, 4))
+```
+
+Salida:
+
+```text
+5.0
+```
+
+**Función que llama a función.** Cuando una función llama a otra, la primera queda en espera y continúa al recibir el resultado. Para la traza, sigue las llamadas como si fueran capas.
 
 ### Una función puede devolver varios valores en una tupla
 
@@ -281,6 +418,51 @@ Salida:
 
 ## 12.5 Variables locales
 
+### Lo que pasa dentro se queda dentro
+
+Las variables creadas en una función son **locales**: aparecen al llamarla y desaparecen al terminar. Por eso dos funciones pueden usar `total` sin interferir entre ellas, y es lo que permite entender cada función por separado.
+
+```python
+def calcular():
+    resultado = 10
+    return resultado
+
+resultado = 1
+calcular()
+print(resultado)
+```
+
+Salida:
+
+```text
+1
+```
+
+**No uses variables de afuera.** Una función puede leer una variable global, pero así depende de algo oculto: no se entiende ni se prueba sola, y su resultado cambia si alguien toca esa variable. Pasa todo por parámetro. Es regla del curso.
+
+**El caso de las listas.** Si recibes un número y lo cambias, afuera no se nota. Si recibes una lista y usas `append`, sí, porque ambos nombres apuntan a la misma lista. Pero si reasignas el parámetro (`lista = [...]`), solo cambias el nombre local.
+
+```python
+def agregar(lista):
+    lista.append(1)
+
+def reemplazar(lista):
+    lista = [99]
+
+datos = []
+agregar(datos)
+reemplazar(datos)
+print(datos)
+```
+
+Salida:
+
+```text
+[1]
+```
+
+Modificar lo que recibiste puede sorprender a quien llama. Salvo que ese sea el objetivo, crea y devuelve una lista nueva.
+
 ### Lo que se crea dentro de una función no existe fuera
 
 **Variable local:** Se crea dentro de la función y desaparece al terminar la llamada.
@@ -340,6 +522,46 @@ Salida:
 **Practica:** Quitar una variable externa (intermedio), en la sección Ejercicios.
 
 ## 12.6 Funciones booleanas
+
+### Funciones booleanas
+
+Una función que responde sí o no se nombra como una pregunta (`es_primo`, `tiene_digito`) y se usa directamente en un `if`, que queda casi como una frase. Puedes devolver la comparación misma, sin escribir un `if`.
+
+```python
+def es_par(n):
+    return n % 2 == 0
+
+print(es_par(4))
+if es_par(7):
+    print("par")
+else:
+    print("impar")
+```
+
+Salida:
+
+```text
+True
+impar
+```
+
+**Buscar con salida temprana.** Si encuentras la respuesta dentro de un bucle, un `return` termina la función enseguida. Sin `break` se resuelve de forma muy limpia, pero el `return False` va **después** del bucle: solo se sabe que no está cuando se ha revisado todo.
+
+```python
+def tiene_negativo(numeros):
+    for n in numeros:
+        if n < 0:
+            return True
+    return False
+
+print(tiene_negativo([3, -1]), tiene_negativo([3, 1]))
+```
+
+Salida:
+
+```text
+True False
+```
 
 ### Una función booleana responde una pregunta
 
@@ -406,6 +628,15 @@ Excelente Aprobado Reprobado
 **Practica:** Función booleana (fácil), en la sección Ejercicios.
 
 ## 12.7 Buenas prácticas e IA
+
+### Escribir funciones que se puedan mantener
+
+- **Una función, una tarea.** Si para describirla necesitas usar «y», probablemente son dos.
+- **Pruébala por separado.** Antes de usarla, llámala con casos normales y extremos: lista vacía, cero, valor repetido.
+- **Pocas líneas.** Si no cabe en una pantalla, divídela.
+- **Sin efectos ocultos.** No imprimas ni pidas datos dentro de una función de cálculo.
+
+**Trabajar con IA.** Una IA puede escribir código que parece correcto y no lo es, o que usa cosas que no conoces. Úsala para preguntar o revisar, y no para evitar pensar. Antes de aceptar código, hazte tres preguntas: ¿puedo explicar cada línea?, ¿funciona con los casos extremos?, ¿respeta lo que pide el ejercicio? En un examen, sin ayuda, solo tendrás lo que hayas aprendido.
 
 ### Una buena función se entiende sin leer su cuerpo
 

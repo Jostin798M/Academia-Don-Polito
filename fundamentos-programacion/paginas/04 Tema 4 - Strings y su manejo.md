@@ -22,6 +22,42 @@
 
 ## 4.1 Función o método
 
+### Función o método: quién hace el trabajo
+
+Una **función** es una herramienta general, y el dato va dentro de los paréntesis: `len(texto)`. Un **método** pertenece a un tipo de dato, y se escribe después de él con un punto: `texto.upper()`. No es un detalle de escritura: `len` sirve para textos, listas y más, mientras que `upper` solo existe en las cadenas.
+
+```python
+texto = "Hola"
+print(len(texto))
+print(texto.upper())
+print(len(texto.upper()))
+```
+
+Salida:
+
+```text
+4
+HOLA
+4
+```
+
+**La regla más importante del tema.** Una cadena nunca cambia. Todo método de texto **devuelve una cadena nueva** y deja la original intacta. Si no guardas ese resultado, es como si no hubieras hecho nada, y Python no te avisará.
+
+```python
+nombre = "  ANA "
+nombre.strip()
+print("[" + nombre + "]")
+nombre = nombre.strip()
+print("[" + nombre + "]")
+```
+
+Salida:
+
+```text
+[  ANA ]
+[ANA]
+```
+
 ### Una función recibe el dato; un método va pegado al dato
 
 FUNCIÓN · nombre(dato)
@@ -71,6 +107,44 @@ Hola Ana
 - **`(5).upper()`:** ¿Función o método?: El método no existe para `int` · Resultado real: `AttributeError`
 
 ## 4.2 Métodos de texto
+
+### Métodos que se usan de verdad
+
+Piensa los métodos en tres grupos según lo que devuelven:
+
+- **Transforman y devuelven texto:** `upper`, `lower`, `title`, `capitalize`, `strip`, `replace`.
+- **Responden con un número:** `count` dice cuántas veces aparece algo; `find` dice dónde está, o `-1` si no está.
+- **Responden sí o no:** `startswith`, `endswith`, `isdigit`, `isalpha`.
+
+**Encadenar.** Como un método de texto devuelve texto, se puede aplicar otro sobre el resultado. Se lee de izquierda a derecha, como una fila de pasos.
+
+```python
+codigo = "  fp-2026 "
+print(codigo.strip().upper().replace("-", "_"))
+```
+
+Salida:
+
+```text
+FP_2026
+```
+
+**Normaliza antes de comparar o contar.** Quien escribe puede usar mayúsculas, minúsculas o espacios, y para Python `"Ana"`, `"ANA"` y `" ana"` son textos distintos. La costumbre profesional es convertir todo a una misma forma al inicio.
+
+```python
+frase = "La Casa de la Abuela"
+print(frase.count("la"))
+print(frase.lower().count("la"))
+```
+
+Salida:
+
+```text
+2
+3
+```
+
+**`find` frente a `in`.** Si solo te interesa saber si algo está, `"x" in texto` se lee mejor. Si necesitas su posición, usa `find`. Y cuidado: `-1` no es un error, es la manera de `find` de decir que no encontró nada, y usado como índice te daría el último carácter.
 
 ### Los métodos de texto crean una cadena nueva
 
@@ -142,6 +216,53 @@ Maria.Fernanda@espol.edu.ec
 
 ## 4.3 Posiciones y rebanadas
 
+### Índices y rebanadas sin confusión
+
+Imagina que los índices no señalan a las letras, sino a **las divisiones entre letras**. Así se entiende de golpe por qué `s[0:3]` toma exactamente 3 caracteres y por qué el final no se incluye.
+
+```text
+  P   y   t   h   o   n
+0   1   2   3   4   5   6
+-6  -5  -4  -3  -2  -1
+```
+
+`s[a:b]` significa «desde la división `a` hasta la división `b`». Eso da tres propiedades muy cómodas: su longitud es `b - a`, y `s[:k] + s[k:]` siempre devuelve el texto completo.
+
+```python
+s = "Python"
+print(s[0:3], s[3:])
+print(s[:3] + s[3:])
+print(s[-2:], s[:-2])
+print(s[::2], s[::-1])
+```
+
+Salida:
+
+```text
+Pyt hon
+Python
+on Pyth
+Pto nohtyP
+```
+
+**Índice y rebanada se comportan diferente fuera de rango.** `s[100]` da `IndexError`, porque pide algo que no existe. `s[2:100]` da lo que haya: una rebanada nunca falla. Esto evita errores, pero también puede esconder uno.
+
+**El truco de combinar.** Lo que hace poderosas a las rebanadas es calcular la posición en vez de escribirla a mano. Así el programa funciona con cualquier dato.
+
+```python
+correo = "ana.perez@espol.edu.ec"
+arroba = correo.find("@")
+print(correo[:arroba])
+print(correo[arroba + 1:])
+```
+
+Salida:
+
+```text
+ana.perez
+espol.edu.ec
+```
+
 ### Las posiciones de un texto empiezan en 0
 
 Cada carácter de `materia = "Programacion"` tiene dos posiciones: una desde el inicio y otra, negativa, desde el final.
@@ -187,6 +308,29 @@ noicamargorP
 **Practica también:** Partes de una palabra, Preguntar sobre un código, en la sección Ejercicios.
 
 ## 4.4 Caracteres especiales y práctica
+
+### Lo que no se ve también es un carácter
+
+Un salto de línea o un tabulador son caracteres como cualquier otro, y se escriben con una barra invertida: `\n` y `\t`. Aunque ocupen dos símbolos en el código, cuentan como **uno solo**. La barra invertida avisa a Python de que lo siguiente tiene un significado especial; para mostrar una barra real se escribe doble.
+
+```python
+print("Línea 1\nLínea 2")
+print("Nombre\tNota")
+print(len("a\nb"))
+print("C:\\temas\\nuevo")
+```
+
+Salida:
+
+```text
+Línea 1
+Línea 2
+Nombre	Nota
+3
+C:\temas\nuevo
+```
+
+**Por qué importa.** Al leer un archivo, cada línea trae un `\n` al final, invisible hasta que te falla una comparación. `strip()` lo elimina junto con los espacios. Recuerda este dato: lo usarás cuando trabajes con archivos.
 
 ### Algunos caracteres se escriben con barra invertida
 

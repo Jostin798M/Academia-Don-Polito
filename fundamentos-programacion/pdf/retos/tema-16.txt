@@ -1,0 +1,94 @@
+=== Intermedio | 16.8 | Conteo con porcentaje
+Lee `empleados.csv`. Muestra cuántas personas hay por ciudad, de más a menos, y el porcentaje que eso representa, con un decimal.
+--- sol
+conteo = df["ciudad"].value_counts()
+print(conteo.to_string())
+print((conteo / len(df) * 100).round(1).to_string())
+--- rev
+`value_counts` ya ordena; una Serie se puede dividir para un número.
+--- flags
+csv
+
+=== Intermedio | 16.2 | Un dato preciso
+Muestra con `loc` el sueldo de Sofia, después con `iloc` el nombre de la tercera fila, y finalmente el sueldo y la ciudad de Marta en una línea, separados por comas.
+--- sol
+print(df.loc[df["nombre"] == "Sofia", "sueldo"].iloc[0])
+print(df.iloc[2]["nombre"])
+marta = df[df["nombre"] == "Marta"].iloc[0]
+print(marta["sueldo"], marta["ciudad"], sep=",")
+--- rev
+`loc` con condición devuelve una Serie: `.iloc[0]` toma el valor.
+--- flags
+csv
+
+=== Avanzado | 16.7 | Sueldo con piso
+Crea `sueldo_ajustado`: quien gane menos de 1000 pasa a 1000 usando `mask`. Muestra el nombre y las dos columnas para los afectados, y luego cuánto cuesta en total el ajuste.
+--- sol
+df["sueldo_ajustado"] = df["sueldo"].mask(df["sueldo"] < 1000, 1000)
+print(df[df["sueldo"] < 1000][["nombre", "sueldo", "sueldo_ajustado"]].to_string(index=False))
+print((df["sueldo_ajustado"] - df["sueldo"]).sum())
+--- rev
+`mask` reemplaza donde la condición es verdadera.
+--- flags
+csv
+
+=== Avanzado | 16.3 | Clasificar por antigüedad
+Agrega `nivel`: `Junior` con menos de 3 años, `Medio` de 3 a 5, y `Senior` con más. Sin bucles. Muestra cuántos hay de cada nivel, en orden alfabético, y su sueldo promedio redondeado a dos decimales.
+--- sol
+df["nivel"] = "Medio"
+df["nivel"] = df["nivel"].mask(df["anios"] < 3, "Junior")
+df["nivel"] = df["nivel"].mask(df["anios"] > 5, "Senior")
+print(df["nivel"].value_counts().sort_index().to_string())
+print(df.groupby("nivel")["sueldo"].mean().round(2).to_string())
+--- rev
+Se parte de un valor y cada `mask` corrige un grupo.
+--- flags
+csv
+
+=== Avanzado | 16.9 | Varias medidas por grupo
+Por área, muestra cantidad de personas, sueldo promedio y sueldo máximo, en una tabla ordenada de mayor a menor por promedio.
+--- sol
+tabla = df.groupby("area")["sueldo"].agg(["count", "mean", "max"])
+print(tabla.sort_values("mean", ascending=False).round(2).to_string())
+--- rev
+`agg` recibe los nombres de las medidas, y sus resultados son columnas que se pueden ordenar.
+--- flags
+csv
+
+=== Desafío | 16.9 | El mejor de cada área
+Muestra, para cada área, nombre y sueldo de quien más gana. Ordena por sueldo de mayor a menor y usa `groupby` con `head`.
+--- sol
+ordenados = df.sort_values("sueldo", ascending=False)
+mejores = ordenados.groupby("area").head(1)
+print(mejores[["area", "nombre", "sueldo"]].to_string(index=False))
+--- rev
+`head(1)` respeta el orden que ya se tenía dentro de cada grupo.
+--- flags
+csv
+
+=== Desafío | 16.9 | Parte del total
+Muestra para cada ciudad su suma de sueldos y qué porcentaje del total representa, con un decimal, de mayor a menor. Después muestra la primera ciudad que por sí sola supera el 40 %, o `Ninguna`.
+--- sol
+suma = df.groupby("ciudad")["sueldo"].sum().sort_values(ascending=False)
+porcentaje = (suma / suma.sum() * 100).round(1)
+print(suma.to_string())
+print(porcentaje.to_string())
+grandes = porcentaje[porcentaje > 40]
+print(grandes.index[0] if len(grandes) > 0 else "Ninguna")
+--- rev
+La división entre Series y un total evita calcular a mano cada fila.
+--- flags
+csv
+
+=== Desafío | 16.6 | Comparar contra el promedio
+Sin bucles, muestra nombre, área y sueldo de quienes ganan más que el promedio general pero tienen evaluación menor que la media de la evaluación. Después muestra cuánto suman sus sueldos y qué porcentaje de la nómina son, con un decimal.
+--- sol
+filtro = (df["sueldo"] > df["sueldo"].mean()) & (df["evaluacion"] < df["evaluacion"].mean())
+elegidos = df[filtro]
+print(elegidos[["nombre", "area", "sueldo"]].to_string(index=False))
+print(elegidos["sueldo"].sum())
+print(f"{elegidos['sueldo'].sum() / df['sueldo'].sum() * 100:.1f}")
+--- rev
+Cada condición va entre paréntesis y se calcula el promedio una vez por columna.
+--- flags
+csv

@@ -26,6 +26,27 @@
 
 ## 10.1 Cómo funciona for
 
+### Qué hace for por dentro
+
+`for nota in notas` significa: toma el primer elemento, ponle el nombre `nota`, ejecuta el bloque; toma el siguiente, ponle el mismo nombre, y repite. La variable no es un índice: **es el elemento**. No necesitas declararla antes, y al terminar conserva el último valor.
+
+**Asignar a la variable no cambia la lista.** En cada vuelta, el nombre `n` apunta a un elemento. Si haces `n = n * 2`, ese nombre pasa a otro valor, pero la lista sigue igual. Es una de las confusiones más comunes.
+
+```python
+notas = [1, 2, 3]
+for n in notas:
+    n = n * 2
+print(notas, n)
+```
+
+Salida:
+
+```text
+[1, 2, 3] 6
+```
+
+**No modifiques una lista mientras la recorres.** Si quitas elementos, los demás se desplazan y el bucle se salta alguno. Es mejor crear otra lista con lo que quieres conservar.
+
 ### for repite un bloque una vez por cada elemento
 
 **La variable toma cada valor:** En cada vuelta, `nota` vale el siguiente elemento de la lista.
@@ -102,6 +123,28 @@ Ana
 
 ## 10.2 range
 
+### range es una regla de medir
+
+`range(inicio, fin, paso)` describe una secuencia de enteros sin crearlos todos. El **final nunca se incluye**, por la misma razón que en las rebanadas: `range(0, n)` da exactamente `n` números. Para contar hacia atrás, el paso es negativo y el final queda un número más allá del último que quieres.
+
+```python
+print(list(range(5)))
+print(list(range(2, 11, 2)))
+print(list(range(5, 0, -1)))
+print(list(range(3, 1)))
+```
+
+Salida:
+
+```text
+[0, 1, 2, 3, 4]
+[2, 4, 6, 8, 10]
+[5, 4, 3, 2, 1]
+[]
+```
+
+**Si no sale nada,** revisa si el inicio ya está más allá del final. `range` no da error: simplemente queda vacío.
+
 ### range genera números: inicio, fin y paso
 
 - **`range(5)`:** Se lee como: De 0 hasta antes de 5 · Números que genera (real): `[0, 1, 2, 3, 4]`
@@ -140,6 +183,48 @@ Salida:
 
 ## 10.3 Elemento, índice o ambos
 
+### Elemento, índice o ambos
+
+Elige según lo que necesites saber en cada vuelta.
+
+- **Solo el valor:** `for x in lista`. Es la forma más clara; úsala si puedes.
+- **Solo la posición:** `for i in range(len(lista))`. Necesaria cuando se compara con el vecino o se recorren dos listas a la vez.
+- **Los dos:** `for i, x in enumerate(lista)`. Evita escribir `lista[i]` todo el tiempo.
+
+```python
+letras = ["a", "b", "c"]
+for i, x in enumerate(letras, 1):
+    print(i, x)
+```
+
+Salida:
+
+```text
+1 a
+2 b
+3 c
+```
+
+**Comparar con el vecino.** Si usas `lista[i + 1]`, el recorrido debe terminar antes: `range(len(lista) - 1)`. Para cambiar valores dentro de la lista también necesitas el índice, porque `lista[i] = ...` sí la modifica.
+
+```python
+ventas = [5, 9, 7, 12]
+for i in range(len(ventas) - 1):
+    print(ventas[i + 1] - ventas[i])
+for i in range(len(ventas)):
+    ventas[i] = ventas[i] * 2
+print(ventas)
+```
+
+Salida:
+
+```text
+4
+-2
+5
+[10, 18, 14, 24]
+```
+
 ### Recorre por elemento, salvo que necesites la posición
 
 Solo el elemento: `for nombre in nombres`. Elemento y posición: `enumerate`. Índice solo cuando debes comparar con el vecino (`lista[i + 1]`) o recorrer dos listas a la vez.
@@ -177,6 +262,42 @@ Salida:
 **Practica también:** Índices: listas paralelas, Índices: todas las posiciones de un valor, en la sección Ejercicios.
 
 ## 10.4 Patrones y traza vuelta por vuelta
+
+### Los patrones que resuelven casi todo
+
+La mayoría de ejercicios son combinaciones de estos patrones. Cuando leas un problema, intenta reconocerlos antes de programar.
+
+- **Acumular:** sumar, multiplicar o unir. Inicia fuera, actualiza dentro.
+- **Contar con condición:** un contador con un `if` dentro.
+- **Filtrar:** crear una lista vacía y agregar solo lo que cumple.
+- **Transformar:** crear otra lista con cada elemento modificado.
+- **Buscar:** ver si algo aparece o dónde; muchas veces con `while`.
+
+```python
+notas = [4, 8, 6, 9]
+suma = 0
+aprobadas = []
+for n in notas:
+    suma += n
+    if n >= 7:
+        aprobadas.append(n)
+print(suma, len(aprobadas), aprobadas)
+```
+
+Salida:
+
+```text
+27 2 [8, 9]
+```
+
+**Traza vuelta por vuelta.** Para el ejemplo anterior, la tabla sería:
+
+- Vuelta 1: `n` = 4, `suma` = 4, `aprobadas` = []
+- Vuelta 2: `n` = 8, `suma` = 12, `aprobadas` = [8]
+- Vuelta 3: `n` = 6, `suma` = 18, `aprobadas` = [8]
+- Vuelta 4: `n` = 9, `suma` = 27, `aprobadas` = [8, 9]
+
+Hacer esta tabla con papel y lápiz es la forma más segura de resolver exámenes y encontrar errores.
 
 ### Tres patrones resuelven la mayoría de ejercicios
 
@@ -262,6 +383,26 @@ Salida:
 
 ## 10.5 Anidar
 
+### Bucles anidados
+
+Por cada vuelta del externo, el interno hace **todas** las suyas. Es como un reloj: el minutero da una vuelta completa por cada paso de la hora. El total de ejecuciones es el producto de ambos, y por eso los bucles anidados se vuelven lentos con muchos datos.
+
+```python
+for fila in range(1, 3):
+    for columna in range(1, 4):
+        print(fila, columna, end=" | ")
+    print()
+```
+
+Salida:
+
+```text
+1 1 | 1 2 | 1 3 | 
+2 1 | 2 2 | 2 3 |
+```
+
+**Dónde poner cada línea.** Lo que debe pasar una vez por fila, como el salto de línea o reiniciar un acumulador, va en el bucle externo. Lo que pasa por cada elemento va en el interno. La indentación decide esto, y un nivel mal puesto cambia por completo el resultado.
+
 ### Cada nivel anidado suma una indentación
 
 **Error frecuente:** Una línea en el nivel equivocado: Python no da error, pero el resultado cambia. Más de dos o tres niveles es señal de que hay que simplificar.
@@ -284,6 +425,30 @@ Salida:
 **Practica también:** Índices: comparar con el vecino, Índices: mejor par de días, Índices: ¿qué imprime?, en la sección Ejercicios.
 
 ## 10.6 Mayor y menor
+
+### Hallar el mayor y el menor
+
+`max` y `min` existen, pero conocer el algoritmo importa porque muchas veces necesitas algo más: la posición, un segundo dato asociado o el mayor de los que cumplen algo.
+
+**La idea:** supón que el primero es el mejor, recorre el resto y reemplázalo cada vez que aparezca otro mejor. Nunca inicies en 0: si todos son negativos, el resultado sería incorrecto.
+
+```python
+nombres = ["Ana", "Luis", "Eva"]
+notas = [7, 10, 9]
+posicion = 0
+for i in range(1, len(notas)):
+    if notas[i] > notas[posicion]:
+        posicion = i
+print(nombres[posicion], notas[posicion])
+```
+
+Salida:
+
+```text
+Luis 10
+```
+
+Guardar la **posición** es más potente que guardar el valor: con ella puedes saber el valor y también cualquier otro dato en esa fila. Si usas `>`, ante un empate gana el primero; con `>=`, gana el último.
 
 ### El mayor se busca empezando por el primer elemento
 
@@ -309,6 +474,27 @@ Salida:
 **Practica también:** Mayor racha de calor, en la sección Ejercicios.
 
 ## 10.7 Listas sin repetidos
+
+### Quitar repetidos conservando el orden
+
+Crea una lista nueva y agrega cada elemento solo si no está todavía. La lista nueva funciona como memoria de lo que ya viste.
+
+```python
+datos = [3, 1, 3, 2, 1]
+unicos = []
+for d in datos:
+    if d not in unicos:
+        unicos.append(d)
+print(unicos)
+```
+
+Salida:
+
+```text
+[3, 1, 2]
+```
+
+`set` también quita repetidos, pero no garantiza el orden. `in` recorre la lista en cada vuelta: con pocos datos no se nota, pero con muchos sí. Más adelante verás que los diccionarios resuelven esto de manera más rápida.
 
 ### Revisar antes de agregar conserva el orden
 
@@ -336,6 +522,42 @@ Salida:
 **Practica también:** Palabras sin repetir, en la sección Ejercicios.
 
 ## 10.8 List comprehension
+
+### List comprehension: una lista en una línea
+
+Una comprensión es otra forma de escribir un patrón que ya conoces: filtrar o transformar. Se lee desde la expresión del inicio: «dame `x * 2` por cada `x` en `datos`, si `x` es par».
+
+```python
+datos = [1, 2, 3, 4]
+dobles = []
+for x in datos:
+    if x % 2 == 0:
+        dobles.append(x * 2)
+print(dobles)
+print([x * 2 for x in datos if x % 2 == 0])
+```
+
+Salida:
+
+```text
+[4, 8]
+[4, 8]
+```
+
+**Dónde va el `if`.** Al final **filtra**, porque decide qué elementos entran. Al inicio, con `else`, **transforma**, porque decide qué valor toma cada elemento.
+
+```python
+datos = [1, 2, 3, 4]
+print(["par" if x % 2 == 0 else "impar" for x in datos])
+```
+
+Salida:
+
+```text
+['impar', 'par', 'impar', 'par']
+```
+
+**Cuándo no usarla.** Si necesita varias condiciones o bucles, o si tienes que pensar para leerla, escribe el `for`. Sirve para crear listas, y no para ejecutar acciones como `print`.
 
 ### Una comprehension es un for escrito en una línea
 

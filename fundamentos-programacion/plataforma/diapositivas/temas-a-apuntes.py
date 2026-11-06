@@ -19,6 +19,15 @@ PRACTICAS = json.loads((FUENTE / "extras" / "practicas.json").read_text(encoding
 avisos = []
 
 
+def explicaciones(n):
+    """Explicación a fondo de cada apartado: fuente/extras/profundo/NN.md, con secciones «@@ N.k»."""
+    archivo = FUENTE / "extras" / "profundo" / f"{n:02d}.md"
+    if not archivo.exists():
+        return {}
+    partes = re.split(r"^@@ (\d+\.\d+)\n", archivo.read_text(encoding="utf8"), flags=re.M)
+    return {partes[i]: partes[i + 1].strip() for i in range(1, len(partes), 2)}
+
+
 def correr(codigo):
     with tempfile.TemporaryDirectory() as d:
         for csv in (FUENTE / "extras" / "datos").glob("*.csv"):
@@ -308,8 +317,13 @@ for t in temario["temas"]:
     if regla:
         md.append(f"**Regla de este tema:** {regla}")
     md.append("**Apartados:**\n\n" + "\n".join(f"- {a['id']} {a['titulo']}" for a in t["apartados"]))
+    profundo = explicaciones(t["n"])
+    if set(profundo) - {a["id"] for a in t["apartados"]}:
+        avisos.append(f"{ref}: explicaciones sin apartado {sorted(set(profundo) - {a['id'] for a in t['apartados']})}")
     for a in t["apartados"]:
         md.append(f"## {a['id']} {a['titulo']}")
+        if a["id"] in profundo:
+            md.append(profundo[a["id"]])
         extra = FUENTE / "extras" / f"{a['id']}.md"
         if extra.exists():
             md.append(extra.read_text(encoding="utf8").strip())

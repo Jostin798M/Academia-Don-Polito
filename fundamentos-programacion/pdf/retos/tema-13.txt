@@ -1,0 +1,182 @@
+=== Intermedio | 13.2 | Ficha con valores opcionales
+Crea un diccionario con `nombre`, `carrera` y `nota`. Muestra los tres valores. Con `get`, muestra también `telefono`, que no existe, indicando `No registrado`. Comprueba con `in` si existe `correo`.
+--- sol
+ficha = {"nombre": "Ana", "carrera": "Computación", "nota": 8.5}
+print(ficha["nombre"], ficha["carrera"], ficha["nota"])
+print(ficha.get("telefono", "No registrado"))
+print("correo" in ficha)
+--- rev
+`[]` falla si la clave no existe; `get` da un valor alternativo.
+
+=== Intermedio | 13.1 | Lista o diccionario
+Para cada dato indica qué usarías y por qué: (a) las notas de un parcial, en orden; (b) el precio de cada producto; (c) los datos de una persona; (d) los días de la semana; (e) cuántos votos tiene cada candidato.
+--- rev
+(a) lista: importa el orden. (b) diccionario: se busca por nombre. (c) diccionario: cada dato tiene un nombre. (d) lista o tupla: posición fija. (e) diccionario: se accede por candidato.
+--- flags
+pregunta
+
+=== Intermedio | 13.3 | Cambios paso a paso
+Sin ejecutarlo, escribe lo que imprime este programa.
+--- sol
+d = {"a": 1, "b": 2}
+d["c"] = 3
+d["a"] = 10
+quitado = d.pop("b")
+print(d, quitado)
+print(d.pop("z", 0))
+d.update({"a": 5, "e": 6})
+print(d, len(d))
+print(list(d.keys()))
+print(sum(d.values()))
+--- rev
+Asignar crea o reemplaza; `update` hace eso con varias claves.
+--- flags
+traza
+
+=== Intermedio | 13.2 | Tabla de consulta
+Crea un diccionario con códigos de provincia: `09` Guayas, `17` Pichincha, `01` Azuay. Pide una cédula y muestra la provincia con sus dos primeros dígitos, o `Provincia no registrada`, sin `if`.
+--- sol
+provincias = {"09": "Guayas", "17": "Pichincha", "01": "Azuay"}
+cedula = input("Cédula: ")
+print(provincias.get(cedula[:2], "Provincia no registrada"))
+--- casos
+0912345678
+0112345678
+2412345678
+--- rev
+El diccionario reemplaza una cadena larga de `elif`.
+
+=== Avanzado | 13.2 | Clave que no existe
+Este programa falla cuando pide un producto que no existe. Corrígelo sin usar `if` y mostrando un total de 0 en ese caso.
+--- dado
+precios = {"pan": 0.25, "leche": 1.10}
+print(precios["sal"] * 2)
+--- sol
+precios = {"pan": 0.25, "leche": 1.10}
+print(precios.get("sal", 0) * 2)
+--- rev
+`KeyError` significa que la clave no está. `get` con valor por defecto lo evita.
+--- flags
+depurar
+
+=== Avanzado | 13.4 | Copia superficial
+Sin ejecutarlo, escribe lo que imprime este programa.
+--- sol
+a = {"x": 1, "notas": [7]}
+b = a
+c = dict(a)
+b["x"] = 2
+c["x"] = 3
+c["notas"].append(9)
+print(a)
+print(b)
+print(c)
+--- rev
+`dict()` crea otro diccionario, pero la lista interna sigue siendo la misma.
+--- flags
+traza
+
+=== Avanzado | 13.2 | Cero no es ausencia
+Un inventario tiene `{"pan": 0, "sal": 5}`. Un programa usa `if inventario.get(producto):` para decidir si el producto existe. ¿Qué responde con `pan`? ¿Cómo se corrige?
+--- rev
+`get` devuelve 0, que es falso, y parece que no existe aunque sí está registrado. Se pregunta `producto in inventario`.
+--- flags
+pregunta
+
+=== Avanzado | 13.3 | Menú con precios
+Crea un diccionario de combos: `1` vale 3.50, `2` 4.75, `3` 6. Pide códigos separados por espacios, por ejemplo `1 3 1`. Muestra el total y cuántos códigos no existían. Usa un bucle.
+--- sol
+combos = {"1": 3.50, "2": 4.75, "3": 6}
+pedido = input("Pedido: ").split()
+total = 0
+invalidos = 0
+for codigo in pedido:
+    if codigo in combos:
+        total += combos[codigo]
+    else:
+        invalidos += 1
+print(f"{total:.2f}", invalidos)
+--- casos
+1 3 1
+2 9 7
+--- rev
+Las claves son texto porque así llegan de `split`.
+
+=== Avanzado | 13.4 | Mayor valor con zip
+Con `nombres = ["Ana", "Luis", "Eva"]` y `notas = [8, 9.5, 7]`, crea un diccionario con `zip`. Muestra la mejor nota con `max`, la cantidad de personas y, sin bucle, si `Eva` está. Agrega `Pedro` con 6 y muestra el nuevo promedio con dos decimales.
+--- sol
+nombres = ["Ana", "Luis", "Eva"]
+notas = [8, 9.5, 7]
+d = dict(zip(nombres, notas))
+print(max(d.values()))
+print(len(d))
+print("Eva" in d)
+d["Pedro"] = 6
+print(f"{sum(d.values()) / len(d):.2f}")
+--- rev
+`max` sobre un diccionario compararía las claves; por eso se usa `values`.
+
+=== Desafío | 13.3 | Carrito desde texto
+Con `precios = {"pan": 0.25, "leche": 1.10, "arroz": 0.90}`, pide un pedido `pan:4,leche:2,pan:1,sal:3`. Crea un diccionario con la cantidad acumulada de cada producto existente y muestra el carrito, los productos no vendidos, y el total con dos decimales.
+--- sol
+precios = {"pan": 0.25, "leche": 1.10, "arroz": 0.90}
+carrito = {}
+no_vendidos = []
+for parte in input("Pedido: ").split(","):
+    producto, cantidad = parte.split(":")
+    if producto in precios:
+        carrito[producto] = carrito.get(producto, 0) + int(cantidad)
+    else:
+        no_vendidos.append(producto)
+total = 0
+for producto in carrito:
+    total += carrito[producto] * precios[producto]
+print(carrito)
+print(no_vendidos)
+print(f"{total:.2f}")
+--- casos
+pan:4,leche:2,pan:1,sal:3
+arroz:1
+--- rev
+`get(x, 0) + n` es el patrón de acumular.
+
+=== Desafío | 13.3 | Conversor de unidades
+Con un diccionario que da los metros por unidad (`km`: 1000, `m`: 1, `cm`: 0.01, `mi`: 1609.34, `ft`: 0.3048), pide una consulta `5 km a mi`. Pasa a metros y luego a la unidad final. Muestra el resultado con 3 decimales o `Unidad desconocida`.
+--- sol
+factor = {"km": 1000, "m": 1, "cm": 0.01, "mi": 1609.34, "ft": 0.3048}
+valor, origen, _, destino = input("Consulta: ").split()
+if origen in factor and destino in factor:
+    print(f"{float(valor) * factor[origen] / factor[destino]:.3f}")
+else:
+    print("Unidad desconocida")
+--- casos
+5 km a mi
+100 cm a ft
+3 kg a m
+--- rev
+Con una unidad intermedia, 5 unidades necesitan 5 valores en vez de 20 fórmulas.
+
+=== Desafío | 13.4 | Unir inventarios
+Escribe `unir(a, b)`, que devuelve un diccionario nuevo con la suma de las cantidades de ambos, sin modificar los originales. Después `faltantes(pedido, stock)`, que devuelve un diccionario solo con lo que falta para cubrir el pedido.
+--- sol
+def unir(a, b):
+    total = dict(a)
+    for clave in b:
+        total[clave] = total.get(clave, 0) + b[clave]
+    return total
+
+def faltantes(pedido, stock):
+    falta = {}
+    for producto in pedido:
+        diferencia = pedido[producto] - stock.get(producto, 0)
+        if diferencia > 0:
+            falta[producto] = diferencia
+    return falta
+--- llamadas
+norte = {"pan": 3, "sal": 1}
+sur = {"pan": 2, "te": 4}
+print(unir(norte, sur))
+print(norte)
+print(faltantes({"pan": 5, "cafe": 2, "sal": 1}, norte))
+--- rev
+Partir de `dict(a)` protege el original; `update` habría reemplazado en vez de sumar.

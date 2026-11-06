@@ -1,0 +1,207 @@
+=== Intermedio | 2.2 | Intercambio sin auxiliar
+Crea `a = 5` y `b = 9`. Intercambia sus valores usando solo sumas y restas, sin una tercera variable ni asignación múltiple. Muéstralas.
+--- sol
+a = 5
+b = 9
+a = a + b
+b = a - b
+a = a - b
+print(a, b)
+--- rev
+Debe poder explicar qué vale cada variable tras cada línea.
+
+=== Intermedio | 2.2 | Saldo paso a paso
+Sin ejecutarlo, escribe lo que imprime este programa.
+--- sol
+saldo = 100
+saldo += 50
+print(saldo)
+saldo -= 30
+saldo *= 2
+print(saldo)
+saldo //= 7
+print(saldo)
+saldo %= 5
+saldo **= 3
+print(saldo)
+--- rev
+Cada operador compuesto lee el valor actual y guarda el resultado en la misma variable.
+--- flags
+traza
+
+=== Intermedio | 2.1 | Nombres válidos
+Indica cuáles de estos nombres son válidos, cuáles provocan error y cuál es válido pero mala práctica: `2nota`, `nota_2`, `class`, `Nota`, `nota-final`, `_total`, `x`, `precio con iva`.
+--- rev
+Válidos: `nota_2`, `Nota`, `_total`, `x`. Con error: `2nota` (empieza con número), `class` (palabra reservada), `nota-final` (el guion es una resta), `precio con iva` (espacios). `x` es válido pero no dice qué guarda.
+--- flags
+pregunta
+
+=== Intermedio | 2.2 | Factura con variables
+Un cuaderno cuesta 2.50 y se compran 4. Aplica 10 % de descuento al subtotal y 15 % de IVA a lo que queda. Guarda cada paso en una variable con buen nombre y muestra subtotal, descuento, IVA y total, una por línea, con `round` a dos decimales.
+--- sol
+precio = 2.50
+cantidad = 4
+subtotal = precio * cantidad
+descuento = subtotal * 0.10
+base = subtotal - descuento
+iva = base * 0.15
+total = base + iva
+print(round(subtotal, 2))
+print(round(descuento, 2))
+print(round(iva, 2))
+print(round(total, 2))
+--- rev
+El IVA se calcula después del descuento y ningún número se repite.
+
+=== Avanzado | 2.2 | ¿Quién cambió?
+Sin ejecutarlo, escribe lo que imprime este programa.
+--- sol
+a = 5
+b = a
+a = a + 1
+print(a, b)
+x, y = 1, 2
+x, y = y, x + y
+print(x, y)
+x = y = 10
+y += 1
+print(x, y)
+p = "ab"
+q = p
+p += "c"
+print(p, q)
+--- rev
+Con números y textos, asignar de nuevo una variable no cambia a la otra. La asignación múltiple evalúa todo el lado derecho antes de guardar.
+--- flags
+traza
+
+=== Avanzado | 2.2 | Sucesión a mano
+Con dos variables y asignación múltiple, muestra los siete primeros términos de la sucesión 0, 1, 1, 2, 3, 5, 8, cada uno en una línea, repitiendo las mismas dos líneas de código.
+--- sol
+a, b = 0, 1
+print(a)
+a, b = b, a + b
+print(a)
+a, b = b, a + b
+print(a)
+a, b = b, a + b
+print(a)
+a, b = b, a + b
+print(a)
+a, b = b, a + b
+print(a)
+a, b = b, a + b
+print(a)
+--- rev
+La misma actualización se repite. Más adelante un bucle hará este trabajo.
+
+=== Avanzado | 2.3 | El orden de las líneas
+Este programa falla. Reordénalo para que muestre el total sin cambiar ninguna línea.
+--- dado
+total = precio * cantidad
+precio = 1.5
+cantidad = 4
+print(total)
+--- sol
+precio = 1.5
+cantidad = 4
+total = precio * cantidad
+print(total)
+--- rev
+`NameError`: una variable debe existir antes de usarse. Python ejecuta de arriba hacia abajo.
+--- flags
+depurar
+
+=== Avanzado | 2.3 | Mayúsculas que importan
+Este programa falla. Corrígelo cambiando lo mínimo.
+--- dado
+Nota = 8
+nota += 1
+print(Nota)
+--- sol
+Nota = 8
+Nota += 1
+print(Nota)
+--- rev
+Python distingue mayúsculas: `Nota` y `nota` son variables distintas.
+--- flags
+depurar
+
+=== Avanzado | 2.3 | Fecha con sep y end
+Crea `dia = 6`, `mes = 11` y `anio = 2026`. Usando `sep` muestra `6/11/2026`. Luego usa dos `print` con `end` para que `Hoy es` y `viernes` queden en la misma línea.
+--- sol
+dia = 6
+mes = 11
+anio = 2026
+print(dia, mes, anio, sep="/")
+print("Hoy es", end=" ")
+print("viernes")
+--- rev
+`sep` actúa entre valores de un mismo `print`; `end`, al terminarlo.
+
+=== Avanzado | 2.2 | Hora de llegada
+Un bus sale a las 22 h 45 min y tarda 135 minutos. Con variables, calcula los minutos totales desde la medianoche y muestra la hora y los minutos de llegada. Recuerda que el día tiene 1440 minutos.
+--- sol
+hora = 22
+minuto = 45
+duracion = 135
+total = (hora * 60 + minuto + duracion) % 1440
+print(total // 60)
+print(total % 60)
+--- rev
+Pasar todo a la unidad más pequeña evita casos especiales. Debe cruzar la medianoche y dar 1 y 0.
+
+=== Desafío | 2.2 | Cajero con resto
+Resuelve el cajero con `monto = 1873`: una variable `resto` se actualiza con `%=` después de cada billete. Muestra cuántos billetes de 100, 50, 20, 10, 5 y 1 entrega. El programa debe servir para cualquier monto cambiando solo una línea.
+--- sol
+monto = 1873
+resto = monto
+print(resto // 100)
+resto %= 100
+print(resto // 50)
+resto %= 50
+print(resto // 20)
+resto %= 20
+print(resto // 10)
+resto %= 10
+print(resto // 5)
+resto %= 5
+print(resto)
+--- rev
+Comparado con repetir la expresión larga, actualizar `resto` deja cada línea legible.
+
+=== Desafío | 2.2 | Interés compuesto
+Se depositan 1000 dólares al 5 % anual. Actualiza una sola variable `capital` tres veces y muestra su valor redondeado a dos decimales al final de cada año. Después muestra cuánto se ganó en total.
+--- sol
+inicial = 1000
+capital = inicial
+capital *= 1.05
+print(round(capital, 2))
+capital *= 1.05
+print(round(capital, 2))
+capital *= 1.05
+print(round(capital, 2))
+print(round(capital - inicial, 2))
+--- rev
+Conservar `inicial` es lo que permite calcular la ganancia al final.
+
+=== Desafío | 2.2 | Sin números mágicos
+Reescribe este programa con variables de buen nombre para que, cambiando un solo valor, cambien todos los resultados. Debe imprimir exactamente lo mismo.
+--- dado
+print(24 * 7)
+print(24 * 7 * 4.5)
+print(24 * 7 * 4.5 * 12.5)
+--- sol
+horas_dia = 24
+dias_semana = 7
+semanas_mes = 4.5
+pago_hora = 12.5
+horas_semana = horas_dia * dias_semana
+horas_mes = horas_semana * semanas_mes
+print(horas_semana)
+print(horas_mes)
+print(horas_mes * pago_hora)
+--- rev
+Debe nombrar cada número y reutilizar los resultados intermedios.
+--- flags
+refactor

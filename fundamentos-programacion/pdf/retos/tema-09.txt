@@ -1,0 +1,199 @@
+=== Intermedio | 9.1 | Tabla de multiplicar
+Pide un número y muestra su tabla del 1 al 12, alineada: `7 x  3 =  21`.
+--- sol
+n = int(input("Número: "))
+for i in range(1, 13):
+    print(f"{n} x {i:>2} = {n * i:>3}")
+--- casos
+7
+--- rev
+`range` no incluye su final.
+
+=== Intermedio | 9.1 | Suma de pares
+Pide `n`. Muestra la suma de los pares desde 2 hasta `n`, incluido si es par. Usa el tercer valor de `range` y no uses `if`.
+--- sol
+n = int(input("n: "))
+suma = 0
+for i in range(2, n + 1, 2):
+    suma += i
+print(suma)
+--- casos
+10
+7
+--- rev
+Con el paso de 2, no hace falta preguntar si cada número es par.
+
+=== Intermedio | 9.2 | Contar cifras
+Pide un entero positivo y muestra cuántas cifras tiene, dividiendo con `//`, sin convertirlo a texto.
+--- sol
+n = int(input("n: "))
+cifras = 0
+while n > 0:
+    n = n // 10
+    cifras += 1
+print(cifras)
+--- casos
+4827
+7
+--- rev
+Aquí `while` es natural: no se sabe cuántas vueltas serán.
+
+=== Intermedio | 9.1 | Rangos de memoria
+Sin ejecutarlo, escribe lo que imprime este programa.
+--- sol
+print(list(range(4)))
+print(list(range(2, 9, 3)))
+print(list(range(5, 0, -2)))
+print(list(range(3, 3)))
+total = 0
+for i in range(1, 4):
+    total += i * i
+print(total, i)
+--- rev
+La variable del bucle conserva su último valor al terminar.
+--- flags
+traza
+
+=== Intermedio | 9.2 | Traza de un while
+Sin ejecutarlo, escribe lo que imprime este programa y cuántas vueltas da.
+--- sol
+a = 20
+b = 3
+vueltas = 0
+while a > b:
+    a -= b
+    b += 1
+    vueltas += 1
+    print(a, b)
+print("Vueltas:", vueltas)
+--- rev
+Conviene armar una tabla con el valor de cada variable por vuelta.
+--- flags
+traza
+
+=== Avanzado | 9.2 | El mismo problema, dos veces
+Pide base y exponente enteros no negativos. Calcula la potencia sin `**`, primero con `for` y luego con `while`. Muestra ambos resultados.
+--- sol
+base = int(input("Base: "))
+exp = int(input("Exponente: "))
+r1 = 1
+for i in range(exp):
+    r1 *= base
+print(r1)
+r2 = 1
+i = 0
+while i < exp:
+    r2 *= base
+    i += 1
+print(r2)
+--- casos
+2 | 10
+5 | 0
+--- rev
+El acumulador de un producto empieza en 1. `while` necesita inicialización y actualización a mano.
+
+=== Avanzado | 9.3 | ¿Qué bucle usarías?
+Para cada caso, indica `for` o `while` y justifica: (a) sumar los elementos de una lista; (b) pedir una clave hasta que sea correcta; (c) mostrar los números del 1 al 100; (d) dividir un número entre 2 hasta llegar a 1; (e) buscar la primera nota menor que 5 sin revisar las demás.
+--- rev
+(a) `for`; (b) `while`; (c) `for`; (d) `while`; (e) `while`, porque debe terminar al encontrarla y en este curso no se usa `break`. La regla: `for` si se conoce la secuencia, `while` si se termina por una condición.
+--- flags
+pregunta
+
+=== Avanzado | 9.2 | Invertir un entero
+Pide un entero positivo y muestra sus cifras al revés como número, sin convertir a texto. Usa `while`.
+--- sol
+n = int(input("n: "))
+invertido = 0
+while n > 0:
+    invertido = invertido * 10 + n % 10
+    n = n // 10
+print(invertido)
+--- casos
+4827
+1200
+--- rev
+1200 da 21: como número no existen los ceros a la izquierda.
+
+=== Avanzado | 9.3 | Duplicar un ahorro
+Pide un capital y una tasa anual en porcentaje. Muestra cuántos años tarda en duplicarse con interés compuesto y el capital final con dos decimales.
+--- sol
+capital = float(input("Capital: "))
+tasa = float(input("Tasa: "))
+meta = capital * 2
+anios = 0
+while capital < meta:
+    capital *= 1 + tasa / 100
+    anios += 1
+print(anios)
+print(f"{capital:.2f}")
+--- casos
+1000 | 5
+500 | 12
+--- rev
+Hay que guardar la meta antes de que cambie `capital`.
+
+=== Avanzado | 9.3 | De while a for
+Este programa funciona, pero el bucle no es el adecuado. Reescríbelo con `for` y `range`, con la misma salida.
+--- dado
+i = 10
+while i >= 2:
+    print(i, end=" ")
+    i -= 2
+print()
+--- sol
+for i in range(10, 1, -2):
+    print(i, end=" ")
+print()
+--- rev
+El final de `range` se excluye: para llegar a 2 bajando, se usa 1.
+--- flags
+refactor
+
+=== Desafío | 9.2 | Máximo común divisor
+Pide dos enteros positivos. Con el algoritmo de Euclides (el mayor se reemplaza por el resto, hasta que ese resto sea 0), muestra su máximo común divisor y cuántas divisiones hizo.
+--- sol
+a = int(input("A: "))
+b = int(input("B: "))
+pasos = 0
+while b != 0:
+    a, b = b, a % b
+    pasos += 1
+print(a)
+print(pasos)
+--- casos
+48 | 18
+17 | 5
+5 | 20
+--- rev
+Sin casos especiales: si `a` es menor, la primera vuelta los intercambia.
+
+=== Desafío | 9.1 | Rombo de asteriscos
+Pide un número `n`. Muestra un rombo de `n` filas hasta el centro. Hazlo con dos `for` no anidados y repitiendo texto con `*`. Con 3 tiene 5 filas.
+--- sol
+n = int(input("n: "))
+for i in range(1, n + 1):
+    print(" " * (n - i) + "*" * (2 * i - 1))
+for i in range(n - 1, 0, -1):
+    print(" " * (n - i) + "*" * (2 * i - 1))
+--- casos
+3
+4
+--- rev
+Hallar la fórmula de espacios y asteriscos para la fila `i` es el ejercicio.
+
+=== Desafío | 9.2 | Raíz digital
+Pide un entero positivo. Suma sus cifras; si el resultado tiene más de una, vuelve a sumarlas, hasta llegar a una sola. Muestra cada suma intermedia.
+--- sol
+n = int(input("n: "))
+while n >= 10:
+    suma = 0
+    while n > 0:
+        suma += n % 10
+        n = n // 10
+    n = suma
+    print(n)
+--- casos
+98765
+7
+--- rev
+El acumulador debe reiniciarse en cada vuelta del `while` exterior.

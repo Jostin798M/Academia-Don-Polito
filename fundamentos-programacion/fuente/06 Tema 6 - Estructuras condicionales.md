@@ -21,6 +21,38 @@
 
 ## 6.1 Comparar y combinar condiciones
 
+### Una condición es una pregunta
+
+Una comparación produce un valor como cualquier cálculo: `edad >= 18` da `True` o `False`, y se puede guardar en una variable o imprimir. Eso significa que un `if` no tiene nada de mágico: solo mira si lo que recibe es verdadero.
+
+```python
+edad = 20
+es_adulto = edad >= 18
+print(es_adulto)
+print(type(es_adulto))
+```
+
+**`=` frente a `==`.** Uno guarda y el otro pregunta. `x = 5` pone un valor en `x`, y `x == 5` pregunta si ya lo tiene.
+
+**Comparar textos.** Python compara carácter por carácter según su código, y las mayúsculas van antes que las minúsculas. Por eso `"Zeta" < "ana"` es verdadero, y `"10" < "9"` también: compara el `1` con el `9` sin ver números. Normaliza con `lower()`, y convierte a número si vas a comparar cantidades.
+
+```python
+print("Zeta" < "ana")
+print("10" < "9", 10 < 9)
+print("ana" == "Ana", "ana" == "Ana".lower())
+```
+
+**`and`, `or` y `not`.** `and` solo es verdadero si ambas lo son; `or` si al menos una lo es; `not` invierte. Se resuelve primero `not`, luego `and` y después `or`. Cuando combines `and` y `or`, usa paréntesis: te ahorrarás errores.
+
+**Se detienen en cuanto saben la respuesta.** Si la izquierda de un `and` es falsa, la derecha ni se evalúa. Esto se puede aprovechar para proteger una operación peligrosa.
+
+```python
+divisor = 0
+print(divisor != 0 and 10 / divisor > 2)
+```
+
+**El error clásico del `or`.** `dia == "sab" or "dom"` siempre se considera verdadero, porque `"dom"` no está vacío. Cada lado debe ser una pregunta completa: `dia == "sab" or dia == "dom"`.
+
 ### Una condición es una pregunta que responde True o False
 
 - **`==`:** Significa: Igual a · Ejemplo con `nota = 7`: `nota == 7` · Resultado real: `True`
@@ -54,6 +86,35 @@ False  False  False     False    True
 ```
 
 ## 6.2 if, elif y else
+
+### Cómo se ejecuta un if
+
+Python evalúa cada condición de arriba hacia abajo y entra en el **primer** bloque verdadero. Después salta al final, y no revisa las demás. `else` no tiene condición: atrapa todo lo que no entró antes. La indentación no es decoración: es lo que dice qué líneas dependen de la condición.
+
+```python
+nota = 7
+if nota >= 9:
+    print("Excelente")
+elif nota >= 7:
+    print("Aprobado")
+else:
+    print("Reprobado")
+print("Esto se ejecuta siempre")
+```
+
+**Varios `if` o `if` con `elif`.** No son equivalentes. Con `elif` se ejecuta como máximo uno, porque las opciones se excluyen. Con varios `if` seguidos, cada uno decide por su cuenta. Usa `elif` para elegir **una** opción, y varios `if` para cosas independientes.
+
+```python
+n = 15
+if n % 3 == 0:
+    print("múltiplo de 3")
+if n % 5 == 0:
+    print("múltiplo de 5")
+```
+
+**No repitas lo que ya sabes.** Si llegaste a un `elif`, ya sabes que la condición anterior fue falsa. Escribir `elif nota >= 7 and nota < 9` sobra, y además es otra oportunidad para equivocarse.
+
+**Cómo probar una decisión.** Hay que pasar por cada camino, y probar los **valores frontera**: si el límite es 7, prueba 6.99, 7 y 7.01. La mayoría de errores viven en `>` en lugar de `>=`.
 
 ### Python evalúa la condición y elige un solo camino
 
@@ -132,6 +193,22 @@ IndentationError: expected an indented block after 'if' statement on line 2
 **Practica también:** Aprobar con asistencia, en la sección Ejercicios.
 
 ## 6.3 El orden importa
+
+### Por qué el orden decide el resultado
+
+Como gana la primera condición verdadera, debes ordenar de la más exigente a la menos exigente. Si no, una condición amplia «tapa» a las que siguen y esas líneas nunca se ejecutan, sin que aparezca ningún error.
+
+```python
+nota = 95
+if nota >= 60:
+    print("Bueno")
+elif nota >= 90:
+    print("Excelente")
+```
+
+Aquí `Excelente` no aparecerá jamás: todo lo que sea 90 o más ya entró en el primer bloque.
+
+**Cómo diseñar la cadena.** Antes de programar, escribe los casos en una recta o una tabla, y comprueba que cubran todos los valores sin huecos. Empieza por un extremo (de mayor a menor o de menor a mayor) y mantén esa dirección. Si un caso es más específico que otro, como un múltiplo de 15 frente a un múltiplo de 3, el específico va primero.
 
 ### Con elif, el orden de las condiciones decide el resultado
 

@@ -20,6 +20,61 @@
 
 ## 3.1 Conversión implícita y explícita
 
+### Convertir no cambia el dato: crea otro
+
+`int("25")` no transforma el texto. Lee el texto y **crea un número nuevo**; el original sigue igual. Si no guardas el resultado, se pierde. Es la misma regla de los métodos de texto y la causa de muchos errores.
+
+```python
+edad = "19"
+int(edad)
+print(type(edad))
+edad = int(edad)
+print(type(edad))
+```
+
+Salida:
+
+```text
+<class 'str'>
+<class 'int'>
+```
+
+**Por qué Python no convierte solo entre texto y número.** Entre `int` y `float` no se pierde nada, y por eso lo hace sin pedirlo. Con texto hay dos respuestas posibles: `"5" + 3` podría ser 8 o `"53"`. El lenguaje se niega a adivinar y te obliga a decir qué quieres. Es una ventaja: un error visible hoy evita un resultado falso mañana.
+
+**Qué textos se pueden convertir.** `int` acepta un entero escrito como texto, con espacios en los extremos. `float` acepta además punto decimal. Ninguno entiende coma decimal, signo de dólar ni palabras. Cuando un texto trae decimales y quieres un entero, hay que hacerlo en dos pasos.
+
+```python
+print(int(" 42 "))
+print(int(float("3.75")))
+```
+
+Salida:
+
+```text
+42
+3
+```
+
+**Recortar, redondear y bajar son tres cosas diferentes:**
+
+- **`int(x)`:** elimina los decimales, acercándose al cero.
+- **`x // 1`:** baja al entero inferior, y conserva `float`.
+- **`round(x)`:** va al entero más cercano; en un empate exacto, al par.
+
+```python
+print(int(-2.7), -2.7 // 1, round(-2.7))
+print(round(2.5), round(3.5))
+```
+
+Salida:
+
+```text
+-2 -3.0 -3
+2 4
+```
+
+El empate al par no es un capricho: al sumar muchos números redondeados, repartir los empates hacia arriba y hacia abajo reduce el error acumulado.
+
 ### Python convierte solo entre números; lo demás lo haces tú
 
 Entre texto y número nunca hay conversión automática: `"25" + 5` da `TypeError`.
@@ -87,6 +142,59 @@ Salida:
 **Practica también:** Convertir antes de operar, Recortar o redondear, en la sección Ejercicios.
 
 ## 3.2 f-strings y formato
+
+### f-strings: separar el dato de su presentación
+
+Una f-string es un texto con huecos. Lo que está entre llaves se calcula y se convierte a texto en ese momento. Puede ser una variable, pero también cualquier expresión.
+
+```python
+nombre = "Ana"
+nota = 8.6666
+print(f"{nombre} sacó {nota:.2f}, el doble es {nota * 2:.1f}")
+```
+
+Salida:
+
+```text
+Ana sacó 8.67, el doble es 17.3
+```
+
+**El formato tiene una gramática.** Después de los dos puntos se escribe, en orden: alineación y ancho, separador de miles, decimales y tipo. Se puede leer `{total:>12,.2f}` así: alineado a la derecha, en 12 espacios, con coma de miles, con 2 decimales.
+
+```python
+total = 1234567.891
+print(f"[{total:>16,.2f}]")
+print(f"[{'Ana':<8}]")
+print(f"[{'Ana':^8}]")
+print(f"{0.256:.1%}")
+```
+
+Salida:
+
+```text
+[    1,234,567.89]
+[Ana     ]
+[  Ana   ]
+25.6%
+```
+
+**Lo importante:** dar formato no cambia el dato. `f"{nota:.2f}"` crea un texto para mostrarlo, mientras que `nota` sigue valiendo 8.6666. Por eso se recomienda calcular siempre con el valor completo y dar formato solo al final. Redondear antes de calcular acumula errores.
+
+**Para alinear una tabla,** define los anchos y úsalos en todas las filas. Si los anchos no suman lo mismo, las columnas se tuercen.
+
+```python
+print(f"{'Producto':<10}{'Total':>8}")
+print(f"{'Pan':<10}{1.5:>8.2f}")
+print(f"{'Cuaderno':<10}{12.75:>8.2f}")
+```
+
+Salida:
+
+```text
+Producto     Total
+Pan           1.50
+Cuaderno     12.75
+```
 
 ### Las f-strings meten valores dentro del texto
 

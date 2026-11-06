@@ -21,6 +21,33 @@
 
 ## 2.1 Qué es una variable y cómo nombrarla
 
+### Una variable es un nombre, no una caja
+
+Es común imaginar una variable como una caja que guarda un valor, pero es más exacto pensar en una **etiqueta pegada a un valor**. Al escribir `nota = 8`, Python crea el valor 8 en la memoria y pega encima el nombre `nota`. El signo `=` no significa «es igual a» como en matemáticas: significa «guarda en este nombre lo que resulte de la derecha». Por eso `x = x + 1`, que sería absurdo en matemáticas, es perfectamente válido.
+
+**Un buen nombre explica el programa.** Compara estas dos versiones. Hacen lo mismo, pero solo una se entiende sin pensar:
+
+```python
+a = 12.5
+b = 40
+c = a * b
+print(c)
+
+pago_por_hora = 12.5
+horas = 40
+salario = pago_por_hora * horas
+print(salario)
+```
+
+Salida:
+
+```text
+500.0
+500.0
+```
+
+Las reglas son de Python: no empezar con número, no usar espacios ni guiones, no usar palabras reservadas como `class`. Las buenas prácticas son tuyas: nombres en minúsculas, palabras separadas por `_`, que digan qué guardan. Python distingue mayúsculas: `nota` y `Nota` son dos variables que no se relacionan.
+
 ### Una variable es un nombre que apunta a un valor
 
 **Piensa:** ¿`Nota` y `nota` son la misma variable?
@@ -80,6 +107,47 @@ NameError: name 'promedio' is not defined
 **Practica:** Ficha de estudiante (fácil), en la sección Ejercicios.
 
 ## 2.2 Asignar y actualizar
+
+### Lo que pasa al asignar
+
+**El orden es de derecha a izquierda.** Primero se calcula todo el lado derecho, con los valores que existen en ese momento; recién después se guarda en el nombre. Así se entiende `saldo = saldo + 50`: se lee el saldo actual, se suma, y el nombre pasa a apuntar al resultado.
+
+**Una asignación no crea un vínculo.** `b = a` no significa que `b` seguirá a `a` para siempre. Cada variable apunta a un valor; si luego `a` apunta a otro, `b` sigue donde estaba.
+
+```python
+a = 5
+b = a
+a = a + 1
+print(a, b)
+```
+
+Salida:
+
+```text
+6 5
+```
+
+**Intercambiar.** Si escribes `a = b` y luego `b = a`, pierdes un valor: en la segunda línea `a` ya cambió. Se necesita guardar uno antes, o usar la asignación múltiple, que calcula toda la derecha antes de guardar nada.
+
+```python
+a = 1
+b = 2
+a, b = b, a
+print(a, b)
+```
+
+Salida:
+
+```text
+2 1
+```
+
+**Traza: tu mejor herramienta.** Para seguir un programa, escribe una tabla con una columna por variable y una fila por línea ejecutada. Es lo que hace Python, y es la manera de encontrar errores sin adivinar.
+
+- `x = 3`: x vale 3
+- `y = x * 2`: y vale 6, x sigue en 3
+- `x = y - 1`: x vale 5, y sigue en 6
+- `y += x`: y vale 11, x sigue en 5
 
 ### El signo = guarda un valor; no compara
 
@@ -149,6 +217,44 @@ Salida:
 **Practica también:** Actualizar un saldo, Intercambiar en una línea, en la sección Ejercicios.
 
 ## 2.3 Mostrar variables y errores típicos
+
+### Mostrar datos y entender los errores
+
+`print` recibe varios valores separados por comas y los muestra separados por un espacio, sin importar su tipo. `sep` cambia ese separador y `end` cambia lo que se escribe al final, que normalmente es un salto de línea.
+
+```python
+print("Total", 15, True)
+print(6, 11, 2026, sep="/")
+print("Cargando", end="... ")
+print("listo")
+```
+
+Salida:
+
+```text
+Total 15 True
+6/11/2026
+Cargando... listo
+```
+
+**Cómo leer un error.** Un mensaje de Python tiene una estructura: la línea donde pasó y, al final, el tipo de error con su explicación. Empieza siempre por la última línea.
+
+- **`NameError`:** usaste un nombre que no existe todavía. Revisa el orden de las líneas y las mayúsculas.
+- **`SyntaxError`:** Python no entiende cómo está escrito, y no llega a ejecutar nada. Suele faltar una comilla o un paréntesis.
+- **`TypeError`:** la operación no admite esos tipos. Revisa de qué tipo es cada dato.
+
+```python
+precio = 10
+print(Precio * 2)
+```
+
+Error que muestra Python:
+
+```text
+NameError: name 'Precio' is not defined. Did you mean: 'precio'?
+```
+
+**Un error más traicionero: el que no da error.** `promedio = 7 + 8 / 2` se ejecuta sin quejarse y da `11.0`, no `7.5`. Python hizo lo que escribiste, no lo que querías. Por eso conviene probar siempre con un caso cuyo resultado conoces de antemano.
 
 ### print muestra varias variables y se puede ajustar
 

@@ -1,0 +1,273 @@
+=== Intermedio | 6.2 | El mayor de tres
+Pide tres números y muestra el mayor. No uses `max` ni listas.
+--- sol
+a = float(input("A: "))
+b = float(input("B: "))
+c = float(input("C: "))
+if a >= b and a >= c:
+    print(a)
+elif b >= c:
+    print(b)
+else:
+    print(c)
+--- casos
+3 | 9 | 5
+7 | 7 | 2
+1 | 2 | 8
+--- rev
+Debe funcionar con empates y sin comparar de más.
+
+=== Intermedio | 6.2 | Clasificar un triángulo
+Pide tres lados. Si no forman un triángulo (un lado es mayor o igual que la suma de los otros dos), muestra `No es triángulo`. Si forman, muestra `Equilátero`, `Isósceles` o `Escaleno`.
+--- sol
+a = float(input("A: "))
+b = float(input("B: "))
+c = float(input("C: "))
+if a >= b + c or b >= a + c or c >= a + b:
+    print("No es triángulo")
+elif a == b and b == c:
+    print("Equilátero")
+elif a == b or b == c or a == c:
+    print("Isósceles")
+else:
+    print("Escaleno")
+--- casos
+3 | 3 | 3
+3 | 3 | 5
+3 | 4 | 5
+1 | 2 | 3
+--- rev
+La validez se comprueba primero: 1, 2, 3 no debe clasificarse como escaleno.
+
+=== Intermedio | 6.3 | Múltiplos en orden
+Pide un número. Muestra `FizzBuzz` si es múltiplo de 3 y de 5, `Fizz` si solo de 3, `Buzz` si solo de 5, o el número en otro caso.
+--- sol
+n = int(input("n: "))
+if n % 15 == 0:
+    print("FizzBuzz")
+elif n % 3 == 0:
+    print("Fizz")
+elif n % 5 == 0:
+    print("Buzz")
+else:
+    print(n)
+--- casos
+30
+9
+10
+7
+--- rev
+El caso más específico va primero; si no, `Fizz` lo tapa.
+
+=== Intermedio | 6.1 | Comparaciones que engañan
+Sin ejecutarlo, escribe lo que imprime cada línea.
+--- sol
+print(3 < 5 < 4)
+print("a" < "B")
+print("10" < "9")
+print(10 < 9)
+print(not 3 > 2 or 5 > 4)
+print(True and False or True)
+print(0.1 + 0.2 == 0.3)
+print("hola" == "Hola")
+print(5 == 5.0)
+--- rev
+Las cadenas se comparan carácter por carácter, las minúsculas van después de las mayúsculas, `not` se aplica antes que `and` y este antes que `or`.
+--- flags
+traza
+
+=== Avanzado | 6.3 | El orden está mal
+Este programa clasifica notas sobre 100, pero con 95 muestra `Bueno`. ¿Por qué? Reescribe solo el orden de las condiciones.
+--- dado
+nota = 95
+if nota >= 60:
+    print("Bueno")
+elif nota >= 90:
+    print("Excelente")
+else:
+    print("Reprobado")
+--- rev
+La primera condición verdadera gana: 95 ya cumple `>= 60`. Hay que empezar por el umbral más alto.
+--- flags
+pregunta
+
+=== Avanzado | 6.2 | Tarifa de taxi
+Pide kilómetros recorridos y si fue de noche (`s` o `n`). La carrera cuesta 1.50 de arranque; los primeros 5 km cuestan 0.40 cada uno y el resto 0.30. De noche todo sube 20 %. Muestra el precio con dos decimales; nunca menos de 2.00.
+--- sol
+km = float(input("Km: "))
+noche = input("¿Noche? ").strip().lower()
+if km <= 5:
+    precio = 1.5 + km * 0.40
+else:
+    precio = 1.5 + 5 * 0.40 + (km - 5) * 0.30
+if noche == "s":
+    precio = precio * 1.2
+if precio < 2:
+    precio = 2
+print(f"${precio:.2f}")
+--- casos
+0.5 | n
+4 | s
+12 | n
+12 | s
+--- rev
+Los tres `if` son independientes: el mínimo se aplica al final.
+
+=== Avanzado | 6.2 | Condición de aprobación
+Pide dos parciales y una mejora, sobre 100, y el porcentaje de asistencia. La mejora reemplaza al parcial más bajo si es mayor. Aprueba con promedio de 60 o más y asistencia de 70 % o más. Muestra el promedio con un decimal y `Aprobado`, `Reprobado por nota` o `Reprobado por asistencia`. Si fallan ambas, se informa la asistencia.
+--- sol
+p1 = float(input("P1: "))
+p2 = float(input("P2: "))
+mejora = float(input("Mejora: "))
+asistencia = float(input("Asistencia: "))
+if p1 < p2 and mejora > p1:
+    p1 = mejora
+elif p2 <= p1 and mejora > p2:
+    p2 = mejora
+promedio = (p1 + p2) / 2
+print(f"{promedio:.1f}")
+if asistencia < 70:
+    print("Reprobado por asistencia")
+elif promedio >= 60:
+    print("Aprobado")
+else:
+    print("Reprobado por nota")
+--- casos
+50 | 80 | 70 | 90
+50 | 60 | 40 | 90
+90 | 90 | 0 | 50
+30 | 40 | 35 | 60
+--- rev
+La mejora debe reemplazar solo el más bajo, y solo si lo supera.
+
+=== Avanzado | 6.2 | Ordenar tres números
+Pide tres números enteros y muéstralos de menor a mayor. Sin listas, sin `sorted` y sin `min` ni `max`. Usa intercambios.
+--- sol
+a = int(input("A: "))
+b = int(input("B: "))
+c = int(input("C: "))
+if a > b:
+    a, b = b, a
+if b > c:
+    b, c = c, b
+if a > b:
+    a, b = b, a
+print(a, b, c)
+--- casos
+3 | 1 | 2
+9 | 8 | 7
+1 | 2 | 3
+--- rev
+Tres comparaciones bastan; es la idea del ordenamiento por burbuja.
+
+=== Avanzado | 6.1 | Rangos que se cruzan
+Pide dos intervalos `a,b` y `c,d`. Muestra `Se cruzan` si tienen algún valor en común y, en ese caso, el intervalo común. Si no, `No se cruzan`.
+--- sol
+p = input("Primero: ").split(",")
+q = input("Segundo: ").split(",")
+a = int(p[0])
+b = int(p[1])
+c = int(q[0])
+d = int(q[1])
+if a <= d and c <= b:
+    print("Se cruzan")
+    inicio = c
+    if a > c:
+        inicio = a
+    fin = d
+    if b < d:
+        fin = b
+    print(inicio, fin)
+else:
+    print("No se cruzan")
+--- casos
+1,5 | 4,9
+1,3 | 4,9
+2,8 | 3,4
+--- rev
+La condición corta es la de cruce; quien enumera todos los casos casi siempre olvida uno.
+
+=== Desafío | 6.2 | Fórmula general
+Pide `a`, `b` y `c` de una ecuación cuadrática. Muestra sus soluciones reales con dos decimales. Considera: `a` igual a 0 (`No es cuadrática`), discriminante negativo (`Sin soluciones reales`), discriminante 0 (una solución) y positivo (dos, de menor a mayor).
+--- sol
+a = float(input("a: "))
+b = float(input("b: "))
+c = float(input("c: "))
+if a == 0:
+    print("No es cuadrática")
+else:
+    d = b ** 2 - 4 * a * c
+    if d < 0:
+        print("Sin soluciones reales")
+    elif d == 0:
+        print(f"{-b / (2 * a):.2f}")
+    else:
+        x1 = (-b - d ** 0.5) / (2 * a)
+        x2 = (-b + d ** 0.5) / (2 * a)
+        if x1 > x2:
+            x1, x2 = x2, x1
+        print(f"{x1:.2f} {x2:.2f}")
+--- casos
+0 | 2 | 1
+1 | 2 | 5
+1 | -2 | 1
+1 | -3 | 2
+-1 | 3 | 4
+--- rev
+Con `a` negativo cambia cuál raíz es mayor: por eso se comparan antes de mostrarlas. Sin el primer caso hay división para cero.
+
+=== Desafío | 6.2 | El día siguiente
+Pide día, mes y año de una fecha válida y muestra la fecha del día siguiente como `d/m/a`, considerando años bisiestos.
+--- sol
+d = int(input("Día: "))
+m = int(input("Mes: "))
+a = int(input("Año: "))
+if m == 2:
+    if (a % 4 == 0 and a % 100 != 0) or a % 400 == 0:
+        ultimo = 29
+    else:
+        ultimo = 28
+elif m == 4 or m == 6 or m == 9 or m == 11:
+    ultimo = 30
+else:
+    ultimo = 31
+if d < ultimo:
+    d += 1
+elif m < 12:
+    d = 1
+    m += 1
+else:
+    d = 1
+    m = 1
+    a += 1
+print(d, m, a, sep="/")
+--- casos
+6 | 11 | 2026
+30 | 4 | 2026
+28 | 2 | 2024
+28 | 2 | 2026
+31 | 12 | 2026
+--- rev
+El truco es calcular primero el último día del mes y solo entonces decidir.
+
+=== Desafío | 6.2 | Piedra, papel o tijera
+Pide la jugada de dos personas (`piedra`, `papel`, `tijera`), en cualquier forma. Muestra `Jugada inválida`, `Empate`, `Gana 1` o `Gana 2` con el menor número de condiciones posible.
+--- sol
+a = input("Jugador 1: ").strip().lower()
+b = input("Jugador 2: ").strip().lower()
+validas = "piedra papel tijera"
+if a not in validas.split() or b not in validas.split():
+    print("Jugada inválida")
+elif a == b:
+    print("Empate")
+elif (a == "piedra" and b == "tijera") or (a == "papel" and b == "piedra") or (a == "tijera" and b == "papel"):
+    print("Gana 1")
+else:
+    print("Gana 2")
+--- casos
+PIEDRA | tijera
+papel | tijera
+papel | papel
+lagarto | papel
+--- rev
+Basta describir cuándo gana 1: si no hay empate y no gana 1, gana 2.

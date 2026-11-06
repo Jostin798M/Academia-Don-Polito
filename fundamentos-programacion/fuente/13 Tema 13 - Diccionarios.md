@@ -22,6 +22,22 @@
 
 ## 13.1 Lista o diccionario
 
+### Buscar por nombre, no por posición
+
+En una lista, para encontrar el precio del pan tendrías que saber en qué posición está. En un diccionario lo preguntas directamente: `precios["pan"]`. Funciona como un diccionario real: se busca por la palabra, sin leer todas las páginas.
+
+**La diferencia de fondo es la velocidad.** Para saber si algo está en una lista, Python puede tener que revisar todos sus elementos. Un diccionario calcula dónde está la clave a partir de su valor, y responde casi de inmediato sin importar su tamaño.
+
+**Reglas de las claves.** Son únicas: asignar una clave existente reemplaza su valor. Deben ser inmutables: texto, número o tupla, pero no una lista. Los valores pueden ser de cualquier tipo. Desde Python 3.7, se conserva el orden en que se insertaron.
+
+```python
+persona = {"nombre": "Ana", "nota": 8.5, "nota": 9}
+print(persona)
+print(len(persona))
+```
+
+**Cómo elegir.** Si los datos tienen un orden y son de la misma clase, usa una lista. Si cada dato tiene un nombre, o buscarás por algo que no es una posición, usa un diccionario.
+
 ### Una lista busca por posición; un diccionario, por nombre
 
 Cada elemento es un par `clave: valor`. La clave es el nombre con el que buscas; el valor, el dato que guardas.
@@ -74,6 +90,28 @@ mal = {[1, 2]: "lista"}
 
 ## 13.2 Consultar
 
+### Consultar sin que falle
+
+`d["clave"]` da `KeyError` si la clave no existe. Eso es bueno si la clave **debe** existir, porque revela un error. `d.get("clave", valor)` no falla y devuelve el valor alternativo: conviene cuando puede faltar.
+
+```python
+precios = {"pan": 0.25, "sal": 0}
+print(precios.get("cafe"))
+print(precios.get("cafe", 0))
+print("sal" in precios)
+print(bool(precios.get("sal")))
+```
+
+**Una trampa con `get`.** Si la clave existe y su valor es 0, `if d.get("sal"):` dice que no está. Para saber si existe, pregunta siempre con `in`, que mira las claves, no los valores.
+
+**El diccionario reemplaza una cadena de `elif`.** Si solo traduces un valor a otro, una tabla es más corta y fácil de ampliar.
+
+```python
+dias = {1: "lunes", 2: "martes", 3: "miércoles"}
+print(dias.get(2, "Otro"))
+print(dias.get(9, "Otro"))
+```
+
 ### Hay tres formas de consultar, y solo una puede fallar
 
 - **`precios["pan"]` / `precios["queso"]`:** Si la clave existe: `0.25` · Si no existe: `KeyError`
@@ -87,6 +125,30 @@ Caso especial: `in` busca entre las claves, no entre los valores. Para buscar un
 **Practica:** Consultar sin error (fácil), en la sección Ejercicios.
 
 ## 13.3 Modificar y métodos
+
+### Modificar
+
+Asignar es la única operación que necesitas para crear y para actualizar: `d["x"] = 1` crea la clave si no existe, y la reemplaza si existe. `pop` la quita y devuelve su valor, con un segundo valor opcional para que no falle. `update` aplica varias asignaciones.
+
+```python
+inventario = {"pan": 5}
+inventario["sal"] = 2
+inventario["pan"] += 3
+print(inventario)
+print(inventario.pop("sal"), inventario.pop("cafe", 0))
+inventario.update({"pan": 1, "te": 9})
+print(inventario)
+```
+
+**Acumular: el patrón más útil.** `d[k] += 1` falla si `k` no existe todavía, porque antes debe leerlo. `d[k] = d.get(k, 0) + 1` funciona siempre: se lee «lo que había, o cero, más uno».
+
+```python
+votos = {}
+votos["Ana"] = votos.get("Ana", 0) + 1
+votos["Ana"] = votos.get("Ana", 0) + 1
+votos["Luis"] = votos.get("Luis", 0) + 1
+print(votos)
+```
 
 ### La misma sintaxis agrega o cambia; del y pop eliminan
 
@@ -127,6 +189,28 @@ print(stock)
 **Practica también:** Índices: una lista dentro de un diccionario, en la sección Ejercicios.
 
 ## 13.4 Crear y copiar
+
+### Crear y copiar
+
+**Con `zip`.** `zip` forma parejas entre dos listas, y `dict` las convierte en un diccionario. Si tienen distinta longitud, las que sobran se ignoran sin avisar.
+
+```python
+nombres = ["Ana", "Luis"]
+notas = [8, 9]
+d = dict(zip(nombres, notas))
+print(d)
+```
+
+**Copiar.** Igual que en las listas, `b = a` no copia. `dict(a)` crea un diccionario nuevo, pero es una **copia superficial**: si un valor es una lista, ambos comparten esa misma lista.
+
+```python
+a = {"x": 1, "notas": [7]}
+b = dict(a)
+b["x"] = 2
+b["notas"].append(9)
+print(a)
+print(b)
+```
 
 ### Un diccionario se puede llenar con datos del usuario
 

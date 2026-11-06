@@ -1,0 +1,167 @@
+=== Intermedio | 3.1 | Hora en texto
+Tienes `horas = "08"` y `minutos = "45"` como texto. Muestra el total de minutos como número y, después, los mismos valores unidos como `08:45`.
+--- sol
+horas = "08"
+minutos = "45"
+print(int(horas) * 60 + int(minutos))
+print(horas + ":" + minutos)
+--- rev
+Para operar se convierte; para unir texto no hace falta.
+
+=== Intermedio | 3.1 | Recortar no es redondear
+Sin ejecutarlo, escribe lo que imprime cada línea.
+--- sol
+print(int(2.9))
+print(int(-2.9))
+print(round(2.9))
+print(round(-2.9))
+print(-2.9 // 1)
+print(round(2.5), round(3.5))
+print(round(2.567, 1))
+--- rev
+`int` recorta hacia el cero, `//` va hacia abajo y `round` con `.5` va al par más cercano.
+--- flags
+traza
+
+=== Intermedio | 3.2 | Tabla alineada
+Con `nombre1 = "Ana"`, `nota1 = 8.5`, `nombre2 = "Maximiliano"` y `nota2 = 10`, muestra una tabla: los nombres alineados a la izquierda en 12 espacios y las notas a la derecha en 6, con un decimal.
+--- sol
+nombre1 = "Ana"
+nota1 = 8.5
+nombre2 = "Maximiliano"
+nota2 = 10
+print(f"{nombre1:<12}{nota1:>6.1f}")
+print(f"{nombre2:<12}{nota2:>6.1f}")
+--- rev
+El ancho y los decimales se combinan en el mismo formato.
+
+=== Intermedio | 3.2 | Porcentaje de asistencia
+Una persona asistió a 27 de 32 clases. Muestra `Asistencia: 84.4%` usando el formato de porcentaje, sin multiplicar por 100.
+--- sol
+asistidas = 27
+total = 32
+print(f"Asistencia: {asistidas / total:.1%}")
+--- rev
+`.1%` multiplica por 100 y agrega el signo.
+
+=== Avanzado | 3.1 | Texto con decimal
+Este programa falla. Corrígelo sin cambiar el texto: debe mostrar la parte entera de `"3.75"` más 1.
+--- dado
+valor = "3.75"
+print(int(valor) + 1)
+--- sol
+valor = "3.75"
+print(int(float(valor)) + 1)
+--- rev
+`int` no acepta texto con punto. Se convierte primero a `float`.
+--- flags
+depurar
+
+=== Avanzado | 3.1 | Unir sin error
+Este programa falla. Corrígelo de dos maneras dentro del mismo programa: una con `str()` y otra con una f-string.
+--- dado
+puntos = 95
+print("Obtuviste " + puntos + " puntos")
+--- sol
+puntos = 95
+print("Obtuviste " + str(puntos) + " puntos")
+print(f"Obtuviste {puntos} puntos")
+--- rev
+Las dos formas dan lo mismo, pero la f-string es más legible.
+--- flags
+depurar
+
+=== Avanzado | 3.1 | Cadena de conversiones
+Sin ejecutarlo, escribe lo que imprime cada línea.
+--- sol
+print(bool("False"))
+print(bool(int("0")))
+print(bool(float("0.0")))
+print(str(bool(0)) + "!")
+print(int(True) + int(False))
+print(float(int(7.9)))
+print(str(1 / 2) * 2)
+print(int(str(12) + str(3)) + 1)
+--- rev
+Se evalúa de adentro hacia afuera. Un texto no vacío siempre es `True`, aunque diga `False`.
+--- flags
+traza
+
+=== Avanzado | 3.1 | Repetir un número
+Con `n = 123`, construye el entero 123123 convirtiendo a texto y de vuelta a entero. Comprueba que al dividirlo para `n` da 1001 mostrando la división entera.
+--- sol
+n = 123
+repetido = int(str(n) * 2)
+print(repetido)
+print(repetido // n)
+--- rev
+El mismo `*` hace cosas distintas según el tipo: por eso se elige en qué momento convertir.
+
+=== Avanzado | 3.2 | Redondeos sorprendentes
+Observa este programa. ¿Por qué `round(2.675, 2)` da 2.67 y no 2.68? ¿Qué harías para mostrar dinero?
+--- dado
+print(round(2.675, 2))
+print(f"{2.675:.2f}")
+--- rev
+2.675 no existe exactamente en binario: se guarda como 2.67499…, y por eso baja. Para mostrar dinero se usa el formato con dos decimales y se acepta que es una presentación; no se comparan decimales exactos.
+--- flags
+pregunta
+
+=== Avanzado | 3.2 | Cifras grandes
+La recaudación fue `1234567.891` dólares, de una meta de `2000000`. Muestra `Recaudado: $1,234,567.89` y `Avance: 61.7%` en líneas separadas.
+--- sol
+recaudado = 1234567.891
+meta = 2000000
+print(f"Recaudado: ${recaudado:,.2f}")
+print(f"Avance: {recaudado / meta:.1%}")
+--- rev
+La coma agrupa los miles y va antes de los decimales.
+
+=== Desafío | 3.2 | Recibo alineado
+Con estos datos en texto: `"Cuaderno"`, cantidad `"3"`, precio `"2.5"`; `"Lápiz"`, cantidad `"12"`, precio `"0.35"`. Muestra un recibo: cada producto con su nombre en 10 espacios, cantidad en 4 y total de la línea en 8 con 2 decimales. Después una línea de 22 guiones, el subtotal, el 15 % de IVA y el total final, alineados igual.
+--- sol
+p1 = "Cuaderno"
+c1 = "3"
+v1 = "2.5"
+p2 = "Lápiz"
+c2 = "12"
+v2 = "0.35"
+t1 = int(c1) * float(v1)
+t2 = int(c2) * float(v2)
+subtotal = t1 + t2
+iva = subtotal * 0.15
+print(f"{p1:<10}{c1:>4}{t1:>8.2f}")
+print(f"{p2:<10}{c2:>4}{t2:>8.2f}")
+print("-" * 22)
+print(f"{'Subtotal':<14}{subtotal:>8.2f}")
+print(f"{'IVA':<14}{iva:>8.2f}")
+print(f"{'Total':<14}{subtotal + iva:>8.2f}")
+--- rev
+Los anchos deben sumar lo mismo en todas las líneas: 10 + 4 + 8 = 14 + 8.
+
+=== Desafío | 3.2 | Segundos con ceros
+Con `segundos = "3725"` en texto, muestra `01:02:05`. En una f-string, `:02d` rellena un entero con ceros hasta dos cifras.
+--- sol
+segundos = "3725"
+total = int(segundos)
+horas = total // 3600
+minutos = total % 3600 // 60
+resto = total % 60
+print(f"{horas:02d}:{minutos:02d}:{resto:02d}")
+--- rev
+`:02d` solo funciona con enteros: por eso se usa `//` y no `/`.
+
+=== Desafío | 3.1 | Promedio de notas mixtas
+Cuatro notas llegan en formas distintas: `"7"`, `8.5`, `"9.25"` y `True` (asistencia perfecta suma un punto extra al promedio). Muestra el promedio de las tres primeras con dos decimales, el promedio con el punto extra, y la parte entera del resultado final.
+--- sol
+n1 = "7"
+n2 = 8.5
+n3 = "9.25"
+extra = True
+promedio = (float(n1) + n2 + float(n3)) / 3
+final = promedio + extra
+print(f"{promedio:.2f}")
+print(f"{final:.2f}")
+print(int(final))
+--- rev
+Cada valor se convierte solo si hace falta, y `True` opera como 1.

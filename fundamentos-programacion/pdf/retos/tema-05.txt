@@ -1,0 +1,175 @@
+=== Intermedio | 5.2 | Promedio en una línea
+Pide tres notas en una sola línea, separadas por espacios. Muestra el promedio con dos decimales.
+--- sol
+notas = input("Notas: ").split()
+promedio = (float(notas[0]) + float(notas[1]) + float(notas[2])) / 3
+print(f"Promedio: {promedio:.2f}")
+--- casos
+7 8.5 9.25
+10 10 9
+--- rev
+`split` devuelve textos: cada uno se convierte antes de sumar.
+
+=== Intermedio | 5.2 | Fecha con otro formato
+Pide una fecha `dd/mm/aaaa` y muéstrala como `aaaa-mm-dd`.
+--- sol
+partes = input("Fecha: ").split("/")
+print(partes[2] + "-" + partes[1] + "-" + partes[0])
+--- casos
+06/11/2026
+25/12/2030
+--- rev
+Debe poder explicar por qué aquí no hay que convertir a número.
+
+=== Intermedio | 5.1 | Índice de masa corporal
+Pide peso en kilos y estatura en metros. Muestra el índice (peso entre estatura al cuadrado) con un decimal. La estatura puede llegar con coma decimal (`1,70`).
+--- sol
+peso = float(input("Peso: "))
+estatura = float(input("Estatura: ").replace(",", "."))
+print(f"IMC: {peso / estatura ** 2:.1f}")
+--- casos
+70 | 1,75
+58.5 | 1.62
+--- rev
+La coma se reemplaza antes de convertir; si no, `float` da `ValueError`.
+
+=== Intermedio | 5.3 | input siempre da texto
+Este programa falla. Corrígelo.
+--- dado
+edad = input("Edad: ")
+print("El próximo año tendrás", edad + 1)
+--- sol
+edad = int(input("Edad: "))
+print("El próximo año tendrás", edad + 1)
+--- casos
+19
+--- rev
+`input` devuelve siempre `str`.
+--- flags
+depurar
+
+=== Avanzado | 5.3 | Doble error
+Este programa tiene un error en cada línea de cálculo. Corrígelo para que con 3 y 2.5 muestre `7.5`.
+--- dado
+cantidad = input("Cantidad: ")
+precio = input("Precio: ")
+total = int(cantidad) * precio
+print(total + " dólares")
+--- sol
+cantidad = input("Cantidad: ")
+precio = input("Precio: ")
+total = int(cantidad) * float(precio)
+print(str(total) + " dólares")
+--- casos
+3 | 2.5
+--- rev
+Un entero por un texto repite el texto; es un error más difícil de ver que un `TypeError`.
+--- flags
+depurar
+
+=== Avanzado | 5.2 | Fila de un archivo
+Pide una línea con este formato: `Ana,8.5,9,7`. Muestra `Ana: 8.17`, con el promedio de las tres notas. Limpia los espacios que puedan venir en el nombre.
+--- sol
+fila = input("Fila: ").split(",")
+nombre = fila[0].strip()
+promedio = (float(fila[1]) + float(fila[2]) + float(fila[3])) / 3
+print(f"{nombre}: {promedio:.2f}")
+--- casos
+Ana,8.5,9,7
+  Luis ,6,7,8
+--- rev
+Es exactamente lo que se hará después con cada línea de un CSV.
+
+=== Avanzado | 5.2 | Distancia entre puntos
+Pide dos puntos con el formato `x,y`. Muestra la distancia entre ellos con dos decimales.
+--- sol
+p = input("Punto 1: ").split(",")
+q = input("Punto 2: ").split(",")
+dx = float(q[0]) - float(p[0])
+dy = float(q[1]) - float(p[1])
+print(f"{(dx ** 2 + dy ** 2) ** 0.5:.2f}")
+--- casos
+3,4 | 6,8
+0,0 | 1,1
+--- rev
+Debe separar el cálculo en pasos y usar paréntesis en la raíz.
+
+=== Avanzado | 5.1 | Suma de cifras
+Pide un número de tres cifras. Muestra la suma de sus cifras dos veces: una usando sus posiciones como texto y otra usando `//` y `%`.
+--- sol
+texto = input("Número: ")
+print(int(texto[0]) + int(texto[1]) + int(texto[2]))
+n = int(texto)
+print(n // 100 + n // 10 % 10 + n % 10)
+--- casos
+472
+905
+--- rev
+Las dos formas deben coincidir: una trabaja el dato como texto, la otra como número.
+
+=== Avanzado | 5.2 | Correo en partes
+Pide un correo, que puede venir con espacios y mayúsculas. Muestra el usuario y el dominio en minúsculas, uno por línea, y después cuántas partes tiene el dominio.
+--- sol
+correo = input("Correo: ").strip().lower().split("@")
+print(correo[0])
+print(correo[1])
+print(len(correo[1].split(".")))
+--- casos
+  JMora@ESPOL.edu.ec 
+ana@gmail.com
+--- rev
+Se limpia al recibir y se puede volver a separar una parte ya separada.
+
+=== Desafío | 5.1 | Precio con formato
+Pide un precio escrito como `$1,250.50`. Conviértelo en número, súmale 15 % de IVA y muestra el resultado con el mismo formato.
+--- sol
+texto = input("Precio: ")
+precio = float(texto.replace("$", "").replace(",", ""))
+print(f"${precio * 1.15:,.2f}")
+--- casos
+$1,250.50
+$99.90
+--- rev
+Hay que limpiar antes de convertir y dar formato solo al final.
+
+=== Desafío | 5.2 | Sumar duraciones
+Pide dos duraciones `h:mm`. Muestra la suma en el mismo formato, con minutos de dos cifras. `:02d` rellena con ceros.
+--- sol
+a = input("Primera: ").split(":")
+b = input("Segunda: ").split(":")
+total = int(a[0]) * 60 + int(a[1]) + int(b[0]) * 60 + int(b[1])
+print(f"{total // 60}:{total % 60:02d}")
+--- casos
+1:45 | 2:30
+0:05 | 0:04
+--- rev
+Sumar por separado horas y minutos falla en cuanto los minutos pasan de 60.
+
+=== Desafío | 5.2 | Pedido en una línea
+Pide un pedido con el formato `producto:cantidad:precio;producto:cantidad:precio`. Muestra el total de cada producto con su nombre en mayúsculas, alineados, y el total general con dos decimales.
+--- sol
+pedido = input("Pedido: ").split(";")
+a = pedido[0].split(":")
+b = pedido[1].split(":")
+ta = int(a[1]) * float(a[2])
+tb = int(b[1]) * float(b[2])
+print(f"{a[0].upper():<10}{ta:>8.2f}")
+print(f"{b[0].upper():<10}{tb:>8.2f}")
+print(f"{'TOTAL':<10}{ta + tb:>8.2f}")
+--- casos
+pan:4:0.25;leche:2:1.10
+arroz:1:32.5;sal:3:0.6
+--- rev
+Separar en dos niveles: primero por producto y luego por campo.
+
+=== Desafío | 5.2 | Nombre en formato de lista
+Pide un nombre completo con dos nombres y dos apellidos, con espacios de más y en cualquier forma. Muestra `PEREZ GOMEZ, Ana Maria` y luego el usuario sugerido: inicial del primer nombre más primer apellido, en minúsculas.
+--- sol
+p = input("Nombre: ").split()
+print(f"{p[2].upper()} {p[3].upper()}, {p[0].capitalize()} {p[1].capitalize()}")
+print(p[0][0].lower() + p[2].lower())
+--- casos
+  ana   MARIA perez  gomez 
+LUIS fernando TORRES vera
+--- rev
+`split` sin argumento ignora cualquier cantidad de espacios; `split(" ")` no.

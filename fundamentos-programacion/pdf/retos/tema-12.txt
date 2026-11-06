@@ -1,0 +1,165 @@
+=== Intermedio | 12.4 | Funciones que se apoyan
+Escribe `es_bisiesto(anio)`, que devuelve `True` o `False`, y `dias_del_mes(mes, anio)`, que devuelve los días de ese mes usando la primera. Ninguna imprime.
+--- sol
+def es_bisiesto(anio):
+    return (anio % 4 == 0 and anio % 100 != 0) or anio % 400 == 0
+
+def dias_del_mes(mes, anio):
+    if mes == 2:
+        return 29 if es_bisiesto(anio) else 28
+    if mes == 4 or mes == 6 or mes == 9 or mes == 11:
+        return 30
+    return 31
+--- llamadas
+print(dias_del_mes(2, 2024))
+print(dias_del_mes(2, 1900))
+print(dias_del_mes(4, 2026))
+print(dias_del_mes(12, 2026))
+--- rev
+La función booleana se usa directamente como condición, sin `== True`.
+
+=== Avanzado | 12.2 | print no es return
+Sin ejecutarlo, escribe lo que imprime este programa. Di cuántas veces se ejecuta cada función.
+--- sol
+def f(x):
+    print("f", x)
+
+def g(x):
+    return x * 2
+
+def h(x):
+    if x > 0:
+        return "positivo"
+
+a = f(1)
+b = g(2)
+print(a, b)
+print(g(g(3)))
+print(h(5), h(-5))
+print(f(g(1)))
+--- rev
+Sin `return` en un camino, la función devuelve `None`. `f(g(1))` imprime dentro de `f` y luego el `None` que devuelve.
+--- flags
+traza
+
+=== Avanzado | 12.3 | Valores por defecto
+Escribe `precio_final(precio, descuento=0, iva=0.15)`. Aplica primero el descuento en porcentaje y luego el IVA, y devuelve el valor redondeado a dos decimales.
+--- sol
+def precio_final(precio, descuento=0, iva=0.15):
+    base = precio * (1 - descuento / 100)
+    return round(base * (1 + iva), 2)
+--- llamadas
+print(precio_final(100))
+print(precio_final(100, 10))
+print(precio_final(100, iva=0))
+print(precio_final(precio=80, iva=0.12, descuento=50))
+--- rev
+Por nombre se puede saltar un parámetro. Los parámetros con valor por defecto van al final.
+
+=== Avanzado | 12.4 | Resumen estadístico
+Escribe `resumen(notas)`, que recibe una lista y devuelve, en este orden, el mínimo, el máximo, el promedio y la mediana, sin usar `min`, `max` ni `sum`. No debe cambiar la lista recibida.
+--- sol
+def resumen(notas):
+    ordenadas = sorted(notas)
+    total = 0
+    for n in ordenadas:
+        total += n
+    medio = len(ordenadas) // 2
+    if len(ordenadas) % 2 == 1:
+        mediana = ordenadas[medio]
+    else:
+        mediana = (ordenadas[medio - 1] + ordenadas[medio]) / 2
+    return ordenadas[0], ordenadas[-1], total / len(ordenadas), mediana
+--- llamadas
+datos = [7, 3, 9, 5]
+menor, mayor, promedio, mediana = resumen(datos)
+print(menor, mayor, promedio, mediana)
+print(resumen([4, 8, 6]))
+print(datos)
+--- rev
+Al ordenar una copia, la lista de quien llama queda intacta.
+
+=== Avanzado | 12.5 | La lista sí cambia
+Sin ejecutarlo, escribe lo que imprime este programa.
+--- sol
+def agregar(lista, x):
+    lista.append(x)
+
+def reemplazar(lista, x):
+    lista = [x]
+    return lista
+
+def sumar(n):
+    n += 1
+    return n
+
+datos = [1]
+agregar(datos, 2)
+otro = reemplazar(datos, 3)
+print(datos, otro)
+n = 5
+sumar(n)
+print(n, sumar(n))
+--- rev
+Modificar la lista la cambia afuera; reasignar el parámetro solo cambia el nombre local. Un entero no se puede modificar.
+--- flags
+traza
+
+=== Desafío | 12.4 | Fecha siguiente con funciones
+Usa `es_bisiesto` y `dias_del_mes` para escribir `dia_siguiente(d, m, a)`, que devuelve el día, mes y año del día siguiente, y `dias_entre(d1, m1, a1, d2, m2, a2)`, que cuenta cuántos días hay entre dos fechas, usando la anterior en un bucle. La primera fecha nunca es posterior a la segunda.
+--- sol
+def es_bisiesto(a):
+    return (a % 4 == 0 and a % 100 != 0) or a % 400 == 0
+
+def dias_del_mes(m, a):
+    if m == 2:
+        return 29 if es_bisiesto(a) else 28
+    if m == 4 or m == 6 or m == 9 or m == 11:
+        return 30
+    return 31
+
+def dia_siguiente(d, m, a):
+    if d < dias_del_mes(m, a):
+        return d + 1, m, a
+    if m < 12:
+        return 1, m + 1, a
+    return 1, 1, a + 1
+
+def dias_entre(d1, m1, a1, d2, m2, a2):
+    cuenta = 0
+    while (d1, m1, a1) != (d2, m2, a2):
+        d1, m1, a1 = dia_siguiente(d1, m1, a1)
+        cuenta += 1
+    return cuenta
+--- llamadas
+print(dia_siguiente(31, 12, 2026))
+print(dia_siguiente(28, 2, 2024))
+print(dias_entre(6, 11, 2026, 25, 12, 2026))
+print(dias_entre(1, 1, 2024, 1, 1, 2025))
+--- rev
+La dificultad se reparte: cada función resuelve un paso, y `dias_entre` no sabe nada de bisiestos.
+
+=== Desafío | 12.6 | Validador de cédula por piezas
+Escribe `verificador(cifras)`, que recibe un texto de 9 cifras y devuelve el dígito verificador (alterna las cifras por 2 y 1, resta 9 a cada producto que pase de 9, suma todo y calcula cuánto falta para la siguiente decena), y `es_cedula(texto)`, que comprueba longitud, dígitos, provincia entre 1 y 24, y el verificador.
+--- sol
+def verificador(cifras):
+    suma = 0
+    for i, c in enumerate(cifras):
+        valor = int(c) * (2 - i % 2)
+        suma += valor - 9 if valor > 9 else valor
+    return (10 - suma % 10) % 10
+
+def es_cedula(texto):
+    if len(texto) != 10 or not texto.isdigit():
+        return False
+    if not 1 <= int(texto[:2]) <= 24:
+        return False
+    return verificador(texto[:9]) == int(texto[9])
+--- llamadas
+print(verificador("092668785"))
+print(es_cedula("0926687856"))
+print(es_cedula("0926687850"))
+print(es_cedula("9926687856"))
+print(es_cedula("abc"))
+--- rev
+Los `return` tempranos evitan anidar, y cada función se puede probar por separado.

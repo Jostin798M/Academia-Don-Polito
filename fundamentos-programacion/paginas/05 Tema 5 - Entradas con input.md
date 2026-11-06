@@ -21,6 +21,22 @@
 
 ## 5.1 Pedir, convertir y limpiar
 
+### input siempre entrega texto
+
+`input` detiene el programa, espera a que escriban y devuelve **siempre** una cadena. Aunque escriban `25`, recibes los caracteres `2` y `5`. Si olvidas convertir, el programa no siempre falla: `edad * 2` con `"25"` da `"2525"` sin ningún aviso. Por eso conviene convertir en la misma línea en que se recibe.
+
+```python
+edad = int(input("Edad: "))
+nombre = input("Nombre: ").strip().capitalize()
+nota = float(input("Nota: ").replace(",", "."))
+```
+
+**Qué ocurre en la línea.** Python resuelve desde adentro hacia afuera: primero se muestra el mensaje y se espera; el texto recibido pasa a `int`; el número resultante se guarda en `edad`.
+
+**Limpia lo que entra.** Nunca confíes en lo escrito: pueden sobrar espacios, usar mayúsculas o coma decimal. Limpiar al recibir evita repetir esas correcciones en todo el programa. Es una de las diferencias entre un programa de ejemplo y uno que usa gente real.
+
+**Para probar sin escribir cada vez.** Prepara los casos antes: uno normal, uno con espacios, uno con el valor más pequeño y otro con el más grande. Si funciona con todos, tienes bastante más seguridad que con una sola prueba.
+
 ### input() muestra un mensaje y espera la respuesta
 
 **Cómo leer la salida:** En las salidas de este tema, lo que escribió el usuario aparece en la misma línea del mensaje, como en la consola. Aquí el usuario escribió `Ana`.
@@ -88,6 +104,54 @@ print(f"Con IVA: {round(total * 1.15, 2)}")
 
 ## 5.2 Separar con split
 
+### split: de una línea a sus partes
+
+`split` corta un texto y devuelve una **lista de textos**. Es la puerta de entrada al trabajo con datos reales, porque casi toda la información llega como líneas con separadores.
+
+```python
+print("Ana,8.5,9".split(","))
+print("  uno   dos  ".split())
+print("  uno   dos  ".split(" "))
+```
+
+Salida:
+
+```text
+['Ana', '8.5', '9']
+['uno', 'dos']
+['', '', 'uno', '', '', 'dos', '', '']
+```
+
+**Sin argumento o con espacio no es lo mismo.** `split()` corta por cualquier cantidad de espacios y descarta los extremos. `split(" ")` corta en cada espacio exacto y deja textos vacíos. Si el dato lo escribe una persona, usa `split()`.
+
+**Los elementos siguen siendo texto.** Separar no convierte. Cada dato que quieras usar como número hay que convertirlo.
+
+```python
+fila = "Ana,8.5,9,7".split(",")
+nombre = fila[0]
+promedio = (float(fila[1]) + float(fila[2]) + float(fila[3])) / 3
+print(f"{nombre}: {promedio:.2f}")
+```
+
+Salida:
+
+```text
+Ana: 8.17
+```
+
+**Desempaquetar.** Si conoces cuántas partes llegan, puedes nombrarlas de una vez. Un código con nombres se lee mejor que `partes[2]`, aunque falla si llegan más o menos partes que nombres.
+
+```python
+hora, minutos = "7:45".split(":")
+print(int(hora) * 60 + int(minutos))
+```
+
+Salida:
+
+```text
+465
+```
+
 ### split() corta un texto en partes usando un separador
 
 **Qué devuelve:** `split` devuelve una lista: varias partes en orden. Cada parte se toma por posición, como los caracteres de un texto. Las listas se ven a fondo en el tema 8.
@@ -117,6 +181,33 @@ Caso especial: `split()` sin argumento corta por cualquier cantidad de espacios;
 **Practica también:** Procesar un registro, en la sección Ejercicios.
 
 ## 5.3 Errores típicos y práctica
+
+### Los errores de entrada
+
+Casi todos los errores de este tema responden a la misma confusión: olvidar que el dato es texto. Antes de buscar el error, pregúntate qué tipo tiene la variable en esa línea.
+
+- **`TypeError` al sumar:** `input("Edad: ") + 1` intenta sumar texto y número.
+- **`ValueError` al convertir:** el texto no representa un número: `int("3.5")`, `float("3,5")` o `int("")` si solo presionaron Enter.
+- **`IndexError` al usar `split`:** esperabas tres partes y llegaron dos. Revisa con qué separador cortaste.
+- **Sin error, pero con un resultado raro:** `input("n: ") * 2` repite el texto.
+
+**Un método para corregir.** Lee la última línea del error, ubica la línea del programa y escribe `print(type(x), repr(x))` justo antes. `repr` muestra el dato exactamente como es, con comillas y espacios a la vista, y hace visible lo que antes no veías.
+
+```python
+dato = " 12\n"
+print(dato)
+print(repr(dato))
+print(type(dato))
+```
+
+Salida:
+
+```text
+ 12
+
+' 12\n'
+<class 'str'>
+```
 
 ### Cinco errores típicos al trabajar con la entrada
 

@@ -1,0 +1,147 @@
+=== Intermedio | 14.2 | Letras más usadas
+Pide una frase. Cuenta cada letra (sin espacios ni signos, sin distinguir mayúsculas) en un diccionario. Muestra cada una con su cantidad en orden alfabético y después cuántas letras distintas hubo.
+--- sol
+frecuencia = {}
+for c in input("Frase: ").lower():
+    if c.isalpha():
+        frecuencia[c] = frecuencia.get(c, 0) + 1
+for letra in sorted(frecuencia):
+    print(letra, frecuencia[letra])
+print(len(frecuencia))
+--- casos
+Hola, ola!
+--- rev
+`sorted` sobre un diccionario ordena las claves.
+
+=== Avanzado | 14.3 | El mayor sin max
+Con `ventas = {"Ana": 120, "Luis": 340, "Eva": 340, "Rosa": 90}`, sin `max`, muestra todos quienes tienen la venta más alta, junto con el valor.
+--- sol
+ventas = {"Ana": 120, "Luis": 340, "Eva": 340, "Rosa": 90}
+mayor = 0
+nombres = []
+for nombre, valor in ventas.items():
+    if valor > mayor:
+        mayor = valor
+        nombres = [nombre]
+    elif valor == mayor:
+        nombres.append(nombre)
+print(nombres, mayor)
+--- rev
+Un empate requiere guardar una lista. Encontrar un nuevo mayor la reinicia.
+
+=== Avanzado | 14.3 | Agrupar por longitud
+Pide palabras separadas por espacios. Crea un diccionario cuya clave sea la longitud y cuyo valor sea la lista de palabras de esa longitud, sin repetir. Muestra los grupos del más corto al más largo.
+--- sol
+grupos = {}
+for palabra in input("Palabras: ").lower().split():
+    n = len(palabra)
+    if n not in grupos:
+        grupos[n] = []
+    if palabra not in grupos[n]:
+        grupos[n].append(palabra)
+for n in sorted(grupos):
+    print(n, grupos[n])
+--- casos
+sol mar luna sol cielo mar nube
+--- rev
+Primero se crea la lista vacía, solo entonces se agrega.
+
+=== Avanzado | 14.6 | Invertir con repetidos
+Con `notas = {"Ana": 9, "Luis": 7, "Eva": 9, "Rosa": 7, "Paz": 10}`, crea un diccionario cuya clave sea la nota y cuyo valor sea la lista de personas. Muéstralo de la nota mayor a la menor.
+--- sol
+notas = {"Ana": 9, "Luis": 7, "Eva": 9, "Rosa": 7, "Paz": 10}
+por_nota = {}
+for nombre, nota in notas.items():
+    por_nota[nota] = por_nota.get(nota, []) + [nombre]
+for nota in sorted(por_nota, reverse=True):
+    print(nota, por_nota[nota])
+--- rev
+Invertir directamente perdería gente: las notas se repiten.
+
+=== Avanzado | 14.4 | Promedio por carrera
+Lee filas `nombre,carrera,nota` hasta `fin`. Muestra, por carrera, cuántas personas hay y su promedio con dos decimales, en orden alfabético. Usa dos diccionarios.
+--- sol
+suma = {}
+cuenta = {}
+fila = input("Fila: ")
+while fila != "fin":
+    _, carrera, nota = fila.split(",")
+    suma[carrera] = suma.get(carrera, 0) + float(nota)
+    cuenta[carrera] = cuenta.get(carrera, 0) + 1
+    fila = input("Fila: ")
+for carrera in sorted(suma):
+    print(carrera, cuenta[carrera], f"{suma[carrera] / cuenta[carrera]:.2f}")
+--- casos
+Ana,Telemática,8 | Luis,Computación,6.5 | Eva,Telemática,9 | fin
+--- rev
+Promediar al final: promedio de promedios da mal si se calcula en cada vuelta.
+
+=== Desafío | 14.1 | Números romanos
+Escribe `romano_a_entero(texto)`. Usa un diccionario con cada símbolo. Si un símbolo vale menos que el siguiente, se resta; si no, se suma.
+--- sol
+def romano_a_entero(texto):
+    valores = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000}
+    total = 0
+    for i in range(len(texto)):
+        actual = valores[texto[i]]
+        if i + 1 < len(texto) and actual < valores[texto[i + 1]]:
+            total -= actual
+        else:
+            total += actual
+    return total
+--- llamadas
+print(romano_a_entero("XIV"))
+print(romano_a_entero("MCMXCIV"))
+print(romano_a_entero("MMXXVI"))
+--- rev
+El índice protege el acceso a `i + 1` en el último símbolo.
+
+=== Desafío | 14.5 | Tabla de posiciones
+Escribe `tabla(partidos)`. Recibe una lista de textos `A 2-1 B`. Cada victoria da 3 puntos y cada empate 1. Devuelve una lista de tuplas `(equipo, puntos, diferencia de goles)`, ordenada por puntos y luego por diferencia, de mayor a menor. Ordena creando primero tuplas `(puntos, diferencia, equipo)`.
+--- sol
+def tabla(partidos):
+    puntos = {}
+    diferencia = {}
+    for texto in partidos:
+        a, marcador, b = texto.split()
+        ga, gb = marcador.split("-")
+        ga = int(ga)
+        gb = int(gb)
+        diferencia[a] = diferencia.get(a, 0) + ga - gb
+        diferencia[b] = diferencia.get(b, 0) + gb - ga
+        pa = 3 if ga > gb else 1 if ga == gb else 0
+        pb = 3 if gb > ga else 1 if ga == gb else 0
+        puntos[a] = puntos.get(a, 0) + pa
+        puntos[b] = puntos.get(b, 0) + pb
+    filas = []
+    for equipo in puntos:
+        filas.append((puntos[equipo], diferencia[equipo], equipo))
+    filas.sort(reverse=True)
+    salida = []
+    for p, d, e in filas:
+        salida.append((e, p, d))
+    return salida
+--- llamadas
+for fila in tabla(["Emelec 2-1 Barcelona", "Barcelona 3-0 Liga", "Liga 1-1 Emelec"]):
+    print(fila)
+--- rev
+Las tuplas se comparan elemento por elemento: por eso los puntos van primero.
+
+=== Desafío | 14.2 | Elección con desempate
+Escribe `ganador(votos)`. Recibe una lista de nombres, en orden de llegada. Si hay empate, gana quien alcanzó primero esa cantidad de votos. Devuelve el nombre y sus votos. Recorre la lista una sola vez.
+--- sol
+def ganador(votos):
+    cuenta = {}
+    lider = ""
+    maximo = 0
+    for nombre in votos:
+        cuenta[nombre] = cuenta.get(nombre, 0) + 1
+        if cuenta[nombre] > maximo:
+            maximo = cuenta[nombre]
+            lider = nombre
+    return lider, maximo
+--- llamadas
+print(ganador(["Ana", "Luis", "Luis", "Ana"]))
+print(ganador(["Eva", "Ana", "Ana", "Eva", "Luis", "Luis", "Luis"]))
+--- rev
+`>` y no `>=`: un empate no le quita el liderato a quien llegó primero.

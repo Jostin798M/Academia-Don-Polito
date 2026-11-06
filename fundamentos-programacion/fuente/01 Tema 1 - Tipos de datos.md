@@ -22,6 +22,20 @@
 
 ## 1.1 Clasificación y tipos básicos
 
+### La idea de fondo: un dato no es solo su valor
+
+Cuando escribes `19` y `"19"` ves casi lo mismo, pero para Python son cosas muy distintas. El primero es una cantidad: se puede sumar, multiplicar o comparar. El segundo es una secuencia de dos caracteres, el `1` y el `9`, que no representa ninguna cantidad. Esa diferencia se llama **tipo**, y decide tres cosas: cómo se guarda el dato en la memoria, qué operaciones admite y qué significa cada operación.
+
+Por eso el mismo signo `*` hace trabajos distintos: con números multiplica y con texto repite. Python no adivina tu intención: mira el tipo y aplica su regla.
+
+```python
+print(19 * 2)
+print("19" * 2)
+print(type(19), type("19"))
+```
+
+Cuando un programa se comporta raro, la primera pregunta de un buen programador es: ¿de qué tipo es este dato en este momento? `type()` responde exactamente eso y es tu primera herramienta de diagnóstico.
+
 **Clasificación de los tipos de datos.** Estos son los tipos incluidos en Python que más se usan, agrupados por clase. Aquí solo hay que reconocerlos: cada uno se explica en su tema.
 
 - **Numéricos:** `int` para enteros, como `19`; `float` para decimales, como `8.75`; y `complex` para números complejos, como `2 + 3j`, que no se usan en este curso.
@@ -57,6 +71,36 @@ Ojo: `"25"` es texto, no número. Y `3.0` es `float` aunque no tenga decimales v
 **Practica también:** Reconocer tipos con type, en la sección Ejercicios.
 
 ## 1.2 Números y operadores
+
+### Cómo calcula Python
+
+**Las dos divisiones.** `/` responde «¿cuánto da exactamente?» y siempre entrega `float`, aunque el resultado sea exacto. `//` responde «¿cuántas veces completas cabe?» y `%` responde «¿cuánto sobra?». Están conectadas por una igualdad que siempre se cumple: `a == (a // b) * b + a % b`.
+
+```python
+print(17 / 5)
+print(17 // 5)
+print(17 % 5)
+print((17 // 5) * 5 + 17 % 5)
+```
+
+**Para qué sirve el resto.** `%` parece poco útil hasta que resuelves problemas reales: `n % 2` dice si un número es par, `n % 10` da su última cifra, y `(hora + 5) % 24` da la vuelta al reloj. Repartir, agrupar y dar la vuelta se resuelven con `//` y `%`.
+
+```python
+print(4827 % 10)
+print(4827 // 10)
+print((22 + 5) % 24)
+```
+
+**Por qué `-7 // 2` da `-4`.** `//` redondea siempre hacia abajo en la recta numérica, no hacia el cero. −3.5 hacia abajo es −4. Y el resto se ajusta para que la igualdad de arriba siga siendo cierta: `-7 % 2` da `1`, porque (−4 · 2) + 1 = −7.
+
+**El orden de las operaciones.** Primero paréntesis, luego potencia, después `*`, `/`, `//` y `%` de izquierda a derecha, y al final `+` y `-`. La potencia es la excepción: se agrupa de derecha a izquierda, así que `2 ** 3 ** 2` es 2 elevado a 9. Cuando dudes, usa paréntesis: un paréntesis de más nunca es un error y hace la fórmula más clara.
+
+**Por qué `0.1 + 0.2` no da `0.3`.** Un `float` se guarda en binario, y 0.1 en binario tiene infinitos decimales, igual que 1/3 en decimal. Python guarda una aproximación muy buena, pero no exacta. No es un error de Python, sucede en casi todos los lenguajes. La consecuencia práctica: nunca esperes exactitud total con decimales.
+
+```python
+print(0.1 + 0.2)
+print(round(0.1 + 0.2, 2))
+```
 
 ### Con números, la división siempre devuelve float
 
@@ -105,6 +149,26 @@ Ante la duda, usa paréntesis: hacen el código más claro y evitan errores.
 
 ## 1.3 Texto y valores booleanos
 
+### Texto y verdad
+
+**Texto.** Una cadena es una secuencia de caracteres en orden. Los espacios también cuentan, por eso `len("a b")` es 3. Es inmutable: ninguna operación cambia la cadena original, todas crean otra. Las comillas no forman parte del texto, solo marcan dónde empieza y termina. Las simples y las dobles son equivalentes, y usar unas permite incluir las otras dentro.
+
+```python
+print(len("a b"))
+print('Dijo "hola"')
+print("=" * 10)
+```
+
+**Booleanos.** Un `bool` solo puede ser `True` o `False`. Aunque ahora parezca poca cosa, cada decisión que tome un programa terminará siendo una pregunta con esta respuesta. Por dentro, `True` vale 1 y `False` vale 0, y por eso se pueden sumar para contar cuántas cosas se cumplen.
+
+**Qué se considera falso.** `bool()` responde si un valor «tiene algo». El cero y lo vacío son falsos; todo lo demás es verdadero. Por eso `bool("False")` es `True`: es un texto con contenido. Python no lee lo que dice, solo mira que no esté vacío.
+
+```python
+print(bool(0), bool(""), bool(None))
+print(bool(5), bool("False"), bool(" "))
+print(True + True + False)
+```
+
 ### Una cadena es texto, y el texto no se puede modificar
 
 **Comillas simples o dobles:** `'Ana'` y `"Ana"` son lo mismo. Las triples permiten varias líneas.
@@ -141,6 +205,18 @@ print(bool(5), bool("hola"), bool(" "))
 ```
 
 ## 1.4 Mezclar tipos y reto de traza
+
+### Qué pasa cuando se mezclan tipos
+
+Python solo combina tipos cuando el resultado no tiene ambigüedad. Entre números no la hay: `2 + 1.5` puede expresarse sin perder información, así que el entero se trata como `float`. Entre texto y número sí la hay: ¿`"5" + 3` debería dar `8` o `"53"`? Antes de adivinar, Python prefiere detenerse con un error.
+
+```python error
+print("Nota: " + 8)
+```
+
+Lee un `TypeError` como una frase: te dice qué tipos no se pudieron combinar y con qué operación. No es un castigo, es Python explicando dónde está el problema.
+
+**Cómo resolver un reto de traza.** Predecir la salida sin ejecutar es la mejor forma de comprobar que entiendes. Hazlo así: toma la línea, resuelve primero lo que hay entre paréntesis, aplica las operaciones en su orden y fíjate en el tipo de cada resultado intermedio. Escríbelo, y solo entonces ejecútalo. Si fallas, la diferencia te muestra qué idea corregir: es lo más valioso del ejercicio.
 
 ### No todos los tipos se pueden combinar
 

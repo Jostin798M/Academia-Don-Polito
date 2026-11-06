@@ -22,6 +22,35 @@
 
 ## 11.1 Tres partes y validar
 
+### Las tres partes de todo while
+
+Todo `while` necesita tres cosas, y olvidar una es el origen de casi todos sus errores:
+
+- **Inicio:** las variables de la condición deben tener valor antes de empezar.
+- **Condición:** se revisa al comenzar cada vuelta, no en medio.
+- **Avance:** algo dentro del bloque debe acercar el bucle a su final.
+
+```python
+n = 13
+binario = ""
+while n > 0:
+    binario = str(n % 2) + binario
+    n = n // 2
+print(binario)
+```
+
+**Validar una entrada.** Es el uso típico. La lectura aparece dos veces: una antes para tener un dato que revisar, y otra al final del cuerpo para que pueda cambiar.
+
+```python norun
+nota = int(input("Nota: "))
+while nota < 0 or nota > 10:
+    print("Debe estar entre 0 y 10")
+    nota = int(input("Nota: "))
+print("Nota aceptada:", nota)
+```
+
+Fíjate en la condición: describe cuándo **seguir**, no cuándo parar. Si tu mente piensa «termina si es válida», esa condición se invierte: «válida» es `0 <= nota <= 10`, y seguir es `not (0 <= nota <= 10)`.
+
 ### Todo while necesita inicializar, comparar y actualizar
 
 **1 · Inicializar:** La variable de la condición existe antes del bucle: `i = 1`.
@@ -61,6 +90,26 @@ print(f"Edad aceptada: {intentos[i]}")
 
 ## 11.2 Centinela y menú
 
+### Centinela y menú
+
+**Centinela.** Es un valor especial que significa «ya no hay más datos», como `fin` o `-1`. Lo clave es que el centinela **no se procese**: por eso se lee al final del cuerpo, justo antes de que se vuelva a revisar la condición.
+
+```python norun
+suma = 0
+cantidad = 0
+texto = input("Número o fin: ")
+while texto != "fin":
+    suma += float(texto)
+    cantidad += 1
+    texto = input("Número o fin: ")
+if cantidad > 0:
+    print(suma / cantidad)
+```
+
+El `if` del final evita dividir para cero cuando no se escribió ningún número. Pregúntate siempre qué pasa si el bucle da cero vueltas.
+
+**Menú.** Es la misma estructura, y el centinela es la opción de salir. Un menú mantiene el **estado** en variables, como un saldo, que sobreviven de una vuelta a otra.
+
 ### Un valor especial, como FIN, indica que se terminó
 
 **El patrón:** Un `input` antes del bucle para el primer dato y otro al final de cada vuelta para el siguiente. Así la condición siempre revisa el dato más reciente.
@@ -98,6 +147,25 @@ print("Adiós")
 
 ## 11.3 Terminar sin break
 
+### Terminar sin break
+
+Cuando hay dos razones para terminar, ambas van en la condición, unidas con `and`. Al salir, una pregunta aparte indica cuál de las dos terminó el bucle.
+
+```python
+numeros = [3, 8, 12, 5]
+i = 0
+while i < len(numeros) and numeros[i] % 4 != 0:
+    i += 1
+if i < len(numeros):
+    print("Encontrado en", i)
+else:
+    print("No está")
+```
+
+**El orden es importante.** `i < len(numeros)` va primero, porque `and` se detiene en el primer falso y evita acceder a una posición que no existe. Si se invierten, el programa falla justo cuando el dato no está.
+
+**Por qué `not (A and B)` es `not A or not B`.** Es la ley de De Morgan, que te servirá para invertir condiciones: el bucle sigue si ambas se cumplen y termina cuando al menos una deja de cumplirse.
+
 ### La condición del bucle debe decir cuándo termina
 
 Piensa: ¿por qué `i < len(numeros)` va antes del `and`?
@@ -129,6 +197,26 @@ print(i)
 **Practica también:** Índices: invertir en la misma lista, en la sección Ejercicios.
 
 ## 11.4 Bucle infinito y repaso
+
+### Cuando el bucle no termina
+
+Un bucle infinito es un `while` cuya condición nunca llega a ser falsa. En la consola se detiene con `Ctrl + C`. Para encontrar la causa, pregúntate:
+
+- ¿Olvidé actualizar la variable?
+- ¿La actualizo en la dirección correcta? Si la condición es `i > 0`, `i` debe bajar.
+- ¿La actualización está dentro del `if`? Si la condición interna no se cumple, no avanza.
+- ¿Uso `!=` con un paso que puede saltarse el valor?
+
+```python norun
+i = 1
+while i != 10:
+    print(i)
+    i += 2
+```
+
+Con esos valores, `i` pasa de 9 a 11 y nunca vale 10. Usar `<` o `<=` en lugar de `!=` hace que el bucle termine igual aunque se pase.
+
+**Comparar decimales.** Nunca uses `==` con `float` para terminar: por la imprecisión, puede no llegar a ser exacto. Compara la diferencia con un margen: `abs(x - y) < 0.0001`.
 
 ### Si nada cambia la condición, el bucle no termina
 
