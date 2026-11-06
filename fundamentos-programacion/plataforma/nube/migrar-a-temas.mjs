@@ -41,6 +41,7 @@ function migrarCurso(datos, curso) {
 
   // Solo los cursos con tareas por unidad y módulos por tema siguen de aquí.
   const anteriores = datos.tareas.filter((t) => t.paraleloId === curso.id);
+  if (anteriores.some((t) => t.id.startsWith("tarea-tema-"))) return false; // Ya migrado.
   const deUnidad = new Map(anteriores.filter((t) => /^t\d-/.test(t.ejercicios?.[0] ?? "")).map((t) => [Number(t.ejercicios[0][1]), t]));
   if (deUnidad.size !== 5) return false;
   const nuevas = TEMARIO.map((t) => {

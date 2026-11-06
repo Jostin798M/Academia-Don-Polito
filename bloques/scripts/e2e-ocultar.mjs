@@ -119,7 +119,7 @@ try {
   await pr.waitForSelector("button[aria-label='Ocultar Enlace uno']");
   await pr.click("button[aria-label='Ocultar Enlace uno']");
   await pr.waitForSelector("button[aria-label='Mostrar Enlace uno']");
-  const archivo = "Diapositivas Unidad 1 - Variables y Tipos de Datos.pdf";
+  const archivo = "Diapositivas Tema 01 - Tipos de datos.pdf";
   await pr.locator(`button[aria-label='Ocultar ${archivo}']`).click();
   await pr.waitForSelector(`button[aria-label='Mostrar ${archivo}']`);
   await pr.waitForTimeout(250);

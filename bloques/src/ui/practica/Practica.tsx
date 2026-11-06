@@ -1,6 +1,6 @@
 // Sección Práctica: lista de ejercicios por tema, editor, comprobación automática y descargas.
 import { EsqueletoPractica } from "../plataforma/Paginas";
-import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ejecutarPython, leerEntradas, prepararPython, TEXTO_ESTADO, usaInput } from "../../python/client";
 import type { PythonResult } from "../../python/protocol";
 import { datosAtom, recargarDatos, sesionAtom } from "../plataforma/almacen";
@@ -8,7 +8,8 @@ import { avisosDeReglas, revisarEjercicio, type Revision } from "../plataforma/e
 import { estadoTarea, paraleloDe, temaVisible } from "../plataforma/modelo";
 import { EntregarEjercicio } from "../plataforma/MisTareas";
 import { navegarCurso, navegarPractica, routeAtom, useAtom } from "../state";
-import { actualizarProgreso, materiaAtom, pdfsPorTema, progresoAtom, type Ejercicio, type Tema } from "./modelo";
+import { RecursosPorTema } from "./RecursosTema";
+import { actualizarProgreso, materiaAtom, progresoAtom, type Ejercicio, type Tema } from "./modelo";
 import { recortar, SalidaPython } from "./PythonCell";
 
 const NIVELES = ["Fácil", "Intermedio", "Avanzado"] as const;
@@ -49,7 +50,6 @@ export function Practica() {
 
 function Lista() {
   const materia = useAtom(materiaAtom)!;
-  const grupos = useMemo(() => pdfsPorTema(materia.pdfs), [materia]);
   return (
     <div className="pr-pagina">
       <h1>Todos los ejercicios</h1>
@@ -57,18 +57,7 @@ function Lista() {
       <ListaTemas temas={materia.temas} />
       <section className="pr-unidad" id="descargas">
         <h2>Descargas</h2>
-        {grupos.map((g) => (
-          <div key={g.tema} className="pr-nivel">
-            <h3>{g.titulo}</h3>
-            <div className="pr-lista">
-              {g.pdfs.map((p) => (
-                <a key={p.archivo} className="pr-item" href={`/materia/pdfs/${encodeURIComponent(p.archivo)}`} target="_blank" rel="noreferrer">
-                  {p.nombre}
-                </a>
-              ))}
-            </div>
-          </div>
-        ))}
+        <RecursosPorTema pdfs={materia.pdfs} />
       </section>
     </div>
   );

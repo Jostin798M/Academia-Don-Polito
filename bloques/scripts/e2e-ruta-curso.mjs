@@ -95,8 +95,13 @@ try {
   const temasEj = await est.locator(".pr-unidad h2").allInnerTexts();
   check("los ejercicios van por tema y en orden de clase", temasEj[0].startsWith("Tema 1 ·") && temasEj.findIndex((t) => t.startsWith("Tema 8 ")) > temasEj.findIndex((t) => t.startsWith("Tema 7 ")) && !temasEj.some((t) => t.startsWith("Tema 12 ")), temasEj.slice(0, 3).join(" | "));
   await est.evaluate((c) => { location.hash = `#/curso/${c}/recursos`; }, curso.id);
-  await est.waitForSelector(".pr-nivel h2");
-  const temasRec = await est.locator(".pr-nivel h2").allInnerTexts();
+  await est.waitForSelector(".rc-tema h2");
+  await est.waitForTimeout(300);
+  await est.screenshot({ path: `${OUT}/recursos-estudiante.png` });
+  const temasRec = await est.locator(".rc-tema h2").allInnerTexts();
+  const primerTema = await est.locator(".rc-tema").first().innerText();
+  check("cada tema separa diapositivas, guía y hoja", ["Diapositivas", "Guía", "Hoja de ejercicios"].every((x) => primerTema.includes(x)), primerTema.replace(/\n/g, " | "));
+  check("el estudiante no ve los botones de ocultar", (await est.locator(".rc-acciones").count()) === 0);
   check("los recursos van por tema", temasRec[0].startsWith("Tema 1 ·") && !temasRec.some((t) => t.startsWith("Tema 13 ")), temasRec.slice(0, 2).join(" | "));
   await est.evaluate((c) => { location.hash = `#/curso/${c}/ruta`; }, curso.id);
   await est.waitForSelector(".rt-nodo");
@@ -151,6 +156,16 @@ try {
   check("en el teléfono cabe", ancho === "390/390", ancho);
   check("aparece en la barra de secciones del teléfono", (await t.locator(".cu-nav button[aria-current='page']").innerText()) === "Ruta");
   await t.screenshot({ path: `${OUT}/ruta-movil-curso.png` });
+  await t.evaluate((c) => { location.hash = `#/curso/${c}/recursos`; }, curso.id);
+  await t.waitForSelector(".rc-tema");
+  await t.waitForTimeout(300);
+  const anchoRec = await t.evaluate(() => { const m = document.querySelector(".main-scroll"); return `${m.scrollWidth}/${m.clientWidth}`; });
+  check("los recursos caben en el teléfono", anchoRec === "390/390", anchoRec);
+  await t.screenshot({ path: `${OUT}/recursos-movil.png` });
+  await page.evaluate((c) => { location.hash = `#/curso/${c}/recursos`; }, curso.id);
+  await page.waitForSelector(".rc-acciones");
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${OUT}/recursos-profesor.png` });
 } catch (e) {
   check("sin excepciones", false, e.message.split("\n").slice(0, 3).join(" "));
   await page.screenshot({ path: `${OUT}/ruta-error.png` });

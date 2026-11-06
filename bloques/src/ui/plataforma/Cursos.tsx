@@ -7,7 +7,8 @@ import { EsqueletoApunte, EsqueletoCurso, NoEncontrada } from "./Paginas";
 import { Selector } from "../Selector";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ListaTemas } from "../practica/Practica";
-import { claveApunte, marcarVisto, pdfsPorTema, temaDeEjercicio } from "../practica/modelo";
+import { RecursosPorTema } from "../practica/RecursosTema";
+import { claveApunte, marcarVisto, temaDeEjercicio } from "../practica/modelo";
 import { materiaAtom } from "../practica/modelo";
 import { apartadoDestinoAtom, isNarrow, navegarBuzon, navegacionProtegida, navegarCurso, navegarExamen, navegarPractica, navegarUsuarios, routeAtom, soloLecturaAtom, toast, useAtom } from "../state";
 import { conDatos, datosAtom, nuevoId, recargarDatos, sesionAtom } from "./almacen";
@@ -613,7 +614,6 @@ function Recursos({ curso, profesor }: { curso: Paralelo; profesor: boolean }) {
   const guardar = (recursos: Recurso[]) => void conDatos((b) => b.guardarParalelo({ ...curso, recursos }));
   const pdfsOcultos = curso.pdfsOcultos ?? [];
   const alternarPdf = (archivo: string) => void conDatos((b) => b.guardarParalelo({ ...curso, pdfsOcultos: pdfsOcultos.includes(archivo) ? pdfsOcultos.filter((x) => x !== archivo) : [...pdfsOcultos, archivo] }));
-  const grupos = pdfsPorTema((materia?.pdfs ?? []).filter((p) => profesor || !pdfsOcultos.includes(p.archivo)));
   return (
     <>
       {profesor && <ControlSeccion curso={curso} seccion="recursos" nombre="Recursos" />}
@@ -645,28 +645,22 @@ function Recursos({ curso, profesor }: { curso: Paralelo; profesor: boolean }) {
           )}
         </article>
       ))}
-      {grupos.map((g) => (
-        <div key={g.tema} className="pr-nivel">
-          <h2>{g.titulo}</h2>
-          <div className="pr-lista">
-            {g.pdfs.map((p) => (
-              <div key={p.archivo} className={`oc-pdf${pdfsOcultos.includes(p.archivo) ? " oc-apagado" : ""}`}>
-                <a className="pr-item" href={`/materia/pdfs/${encodeURIComponent(p.archivo)}`} target="_blank" rel="noreferrer">
-                  {p.nombre}
-                </a>
-                {profesor && (
-                  <>
-                    {pdfsOcultos.includes(p.archivo) && <span className="pf-estado borrador">Oculto</span>}
-                    <button className="btn ghost xs" aria-label={`${pdfsOcultos.includes(p.archivo) ? "Mostrar" : "Ocultar"} ${p.archivo}`} onClick={() => alternarPdf(p.archivo)}>
-                      {pdfsOcultos.includes(p.archivo) ? "Mostrar" : "Ocultar"}
-                    </button>
-                  </>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      ))}
+      <RecursosPorTema
+        pdfs={(materia?.pdfs ?? []).filter((p) => profesor || !pdfsOcultos.includes(p.archivo))}
+        oculto={(archivo) => pdfsOcultos.includes(archivo)}
+        acciones={
+          profesor
+            ? (p) => (
+                <>
+                  {pdfsOcultos.includes(p.archivo) && <span className="pf-estado borrador">Oculto</span>}
+                  <button className="btn ghost xs" aria-label={`${pdfsOcultos.includes(p.archivo) ? "Mostrar" : "Ocultar"} ${p.archivo}`} onClick={() => alternarPdf(p.archivo)}>
+                    {pdfsOcultos.includes(p.archivo) ? "Mostrar" : "Ocultar"}
+                  </button>
+                </>
+              )
+            : undefined
+        }
+      />
     </>
   );
 }
