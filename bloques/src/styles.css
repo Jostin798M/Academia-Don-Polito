@@ -2515,4 +2515,5 @@ a { color: inherit; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pr-apunte { color: #a9d0f5; border-color: rgba(169, 208, 245, 0.35); } :root:not([data-theme="light"]) .pr-apunte:hover { color: #fff; } }
 :root[data-theme="dark"] .pr-apunte { color: #a9d0f5; border-color: rgba(169, 208, 245, 0.35); }
 :root[data-theme="dark"] .pr-apunte:hover { color: #fff; }
-.rt-aviso-oculto { display: block; width: fit-content; margin-top: 6px; font-size: 12px; font-weight: 500; }
+/* El aviso lista varios motivos: debe partirse en líneas dentro de su tarjeta, en cualquier ancho. */
+:root .pf-estado.rt-aviso-oculto, :root[data-marca] .pf-estado.rt-aviso-oculto { display: block; box-sizing: border-box; width: fit-content; max-width: 100%; margin: 6px auto 0; padding: 4px 10px; border-radius: 10px; font-size: 12px; font-weight: 500; line-height: 1.35; white-space: normal; overflow-wrap: anywhere; }
