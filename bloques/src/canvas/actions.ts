@@ -4,12 +4,12 @@ import { setOp, updateOp } from "../core/actions";
 import type { Operation } from "../core/ops";
 import { store } from "../core/store";
 import type { ID } from "../core/types";
-import { emptyCanvas, type CanvasData, type El } from "./model";
+import { leerCanvas, type CanvasData, type El } from "./model";
 
 const P = ["properties", "canvas"];
 
 export function getCanvas(blockId: ID): CanvasData {
-  return (store.get("block", blockId)?.properties.canvas as CanvasData | undefined) ?? emptyCanvas();
+  return leerCanvas(store.get("block", blockId)?.properties.canvas);
 }
 
 export interface CanvasChange {

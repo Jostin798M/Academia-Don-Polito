@@ -14,7 +14,7 @@ import {
   center,
   containerTextBox,
   DEFAULT_STYLE,
-  emptyCanvas,
+  leerCanvas,
   findBindTarget,
   FONT_CSS,
   handlePositions,
@@ -126,7 +126,7 @@ function useFonts(onReady: () => void) {
 export function CanvasBlock({ blockId, readOnly, pizarra }: { blockId: ID; readOnly?: boolean; pizarra?: OpcionesPizarra }) {
   const herramientas = pizarra ? [HERRAMIENTA_BLOQUES, ...TOOLS] : TOOLS;
   const block = useRecord("block", blockId);
-  const persisted: CanvasData = (block?.properties.canvas as CanvasData | undefined) ?? emptyCanvas();
+  const persisted: CanvasData = useMemo(() => leerCanvas(block?.properties.canvas), [block?.properties.canvas]);
   const dark = useIsDark();
   const [draft, setDraft] = useState<Record<string, El> | null>(null);
   const [tool, setTool] = useState<Tool>(pizarra ? (readOnly ? "hand" : "bloques") : "selection");

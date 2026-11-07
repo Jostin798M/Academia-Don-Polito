@@ -64,6 +64,13 @@ export interface CanvasData {
 
 export const emptyCanvas = (): CanvasData => ({ els: {}, order: [], files: {}, height: 460 });
 
+/** Lee el lienzo guardado. Deshacer el primer trazo puede dejarlo a medias (sin orden o sin elementos): se completa. */
+export function leerCanvas(raw: unknown): CanvasData {
+  const c = (raw && typeof raw === "object" ? raw : {}) as Partial<CanvasData>;
+  const base = emptyCanvas();
+  return { ...base, ...c, els: c.els ?? base.els, order: Array.isArray(c.order) ? c.order : Object.keys(c.els ?? {}), files: c.files ?? base.files };
+}
+
 /** Estilo actual (lo que hereda el siguiente elemento que se dibuja). */
 export interface StyleState {
   strokeColor: string;

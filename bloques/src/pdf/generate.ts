@@ -23,7 +23,7 @@ import { renderStat } from "../stats/render";
 import { summary as statSummary } from "../stats/stats";
 import { SUMMARY_ROWS, describeGroup } from "../stats/describe";
 import { LIGHT as CHART_LIGHT } from "../sheet/chart";
-import type { CanvasData } from "../canvas/model";
+import { leerCanvas } from "../canvas/model";
 import { addr as sheetAddr } from "../sheet/address";
 import { formatValue } from "../sheet/format";
 import { extractChartData, LIGHT, renderChart } from "../sheet/chart";
@@ -333,7 +333,7 @@ export class TypstGenerator {
       }
       case "canvas": {
         // El lienzo va como SVG vectorial (tema claro, apto para papel).
-        const res = sceneToSVG(b.properties.canvas as CanvasData, { dark: false, padding: 16 });
+        const res = sceneToSVG(leerCanvas(b.properties.canvas), { dark: false, padding: 16 });
         if (!res) return null;
         const id = this.image("data:image/svg+xml;charset=utf-8," + encodeURIComponent(res.svg));
         return `chart-block(none, ${q(id)})`;
