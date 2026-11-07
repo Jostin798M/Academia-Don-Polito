@@ -134,6 +134,28 @@ try {
   check("al desbloquear sigue donde estaba", Math.abs(sd - s2) <= 1, `${s2} → ${sd}`);
   await page.locator(".pz-encima .pz-ref button:has-text('No bloqueado')").first().click();
   await page.waitForTimeout(250);
+  // Zoom del ejercicio (no bloqueado): botones y Ctrl + rueda.
+  const alto = () => page.evaluate(() => document.querySelector(".pz-ref-ejercicio h2").getBoundingClientRect().height);
+  const h0 = await alto();
+  const ejCard = page.locator(".pz-encima .pz-ref").filter({ has: page.locator(".pz-ref-ejercicio") });
+  await ejCard.locator("button[aria-label='Acercar']").click();
+  await ejCard.locator("button[aria-label='Acercar']").click();
+  await page.waitForTimeout(150);
+  const pct = await ejCard.locator(".pz-ref-pct").innerText();
+  check("el zoom agranda el ejercicio", (await alto()) > h0 * 1.25 && pct.startsWith("13"), `${pct}`);
+  const v1 = await vista();
+  const bx = await ejCard.locator(".pz-ref-cuerpo").boundingBox();
+  await page.mouse.move(bx.x + 100, bx.y + 100);
+  await page.keyboard.down("Control");
+  await page.mouse.wheel(0, -200);
+  await page.keyboard.up("Control");
+  await page.waitForTimeout(200);
+  const pct2 = await ejCard.locator(".pz-ref-pct").innerText();
+  check("Ctrl + rueda cambia el zoom de la tarjeta, no de la pizarra", parseInt(pct2) > parseInt(pct) && (await vista()) === v1, `${pct} → ${pct2}`);
+  await ejCard.locator(".pz-ref-pct").click();
+  await ejCard.locator("button[aria-label='Acercar']").click();
+  await page.waitForTimeout(150);
+  const zoomGuardado = await ejCard.locator(".pz-ref-pct").innerText();
   await page.screenshot({ path: `${OUT}/ref-profesor.png` });
   // Guardar y estudiante
   await page.click(".pz-guardado");
@@ -149,6 +171,7 @@ try {
   await est.waitForSelector(".protegido .pz-ref", { timeout: 15000 });
   await est.waitForTimeout(900);
   check("el estudiante ve el apunte", (await est.locator(".pz-ref .block-row").count()) > 5);
+  check("el estudiante ve el mismo zoom", await est.evaluate(() => [...document.querySelectorAll(".pz-ref-cuerpo > div")].some((d) => d.style.zoom === "1.15")), zoomGuardado);
   check("el estudiante ve el ejercicio", (await est.locator(".pz-ref-ejercicio h2").count()) === 1);
   const se = await scrollRef(est);
   check("al estudiante le queda en el mismo punto", Math.abs(se - s2) <= 2, `${s2} / ${se}`);

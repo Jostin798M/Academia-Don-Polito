@@ -104,6 +104,33 @@ function TarjetaRef({ b, zoom, controles, cambiar }: { b: Block; zoom: number; c
   }, []);
   const alternar = () => A.setFormat(b.id, { ref: { ...ref, bloqueado: !ref.bloqueado, scroll: Math.round(cuerpo.current?.scrollTop ?? 0) } });
   const titulo = tituloRef(ref, grupos);
+  // Zoom del contenido: viaja con la pizarra; el punto de lectura se conserva en proporción.
+  const z = ref.zoom ?? 1;
+  const zoomRef = useRef({ ref, z });
+  zoomRef.current = { ref, z };
+  const ponerZoom = (nuevo: number) => {
+    const { ref: actual, z: antes } = zoomRef.current;
+    const n = Math.round(Math.max(0.5, Math.min(3, nuevo)) * 20) / 20;
+    if (n === antes) return;
+    A.setFormat(b.id, { ref: { ...actual, zoom: n === 1 ? undefined : n, scroll: Math.round(((cuerpo.current?.scrollTop ?? 0) * n) / antes) } });
+  };
+  useLayoutEffect(() => {
+    if (cuerpo.current) cuerpo.current.scrollTop = ref.scroll ?? 0;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [z]);
+  // Ctrl + rueda sobre una tarjeta no bloqueada cambia su zoom, no el de la página.
+  useEffect(() => {
+    const el = cuerpo.current;
+    if (!el || !controles || ref.bloqueado) return;
+    const rueda = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      ponerZoom(zoomRef.current.z * Math.exp(-e.deltaY * 0.004));
+    };
+    el.addEventListener("wheel", rueda, { passive: false });
+    return () => el.removeEventListener("wheel", rueda);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [controles, ref.bloqueado]);
   return (
     <div className={`pz-tarjeta pz-ref ${ref.bloqueado ? "bloqueada" : "pz-libre"}`} data-tarjeta={b.id} style={{ left: g.x, top: g.y, width: g.w, height: g.h ?? REF_ALTO }}>
       <div className="pz-ref-cab" onPointerDown={(e) => controles && arrastrar(e, (dx, dy) => ({ ...pz, x: Math.round(pz.x + dx), y: Math.round(pz.y + dy) }))} title={controles ? "Arrastra para mover la tarjeta" : undefined}>
@@ -113,6 +140,17 @@ function TarjetaRef({ b, zoom, controles, cambiar }: { b: Block; zoom: number; c
         </span>
         {controles ? (
           <>
+            <span className="pz-ref-zoom" role="group" aria-label="Zoom del contenido" onPointerDown={(e) => e.stopPropagation()}>
+              <button onClick={() => ponerZoom(z / 1.15)} aria-label="Alejar" title="Alejar" disabled={z <= 0.5}>
+                <Icon.minus className="ico" size={14} />
+              </button>
+              <button className="pz-ref-pct" onClick={() => ponerZoom(1)} title="Volver al 100 %">
+                {Math.round(z * 100)} %
+              </button>
+              <button onClick={() => ponerZoom(z * 1.15)} aria-label="Acercar" title="Acercar" disabled={z >= 3}>
+                <Icon.plus className="ico" size={14} />
+              </button>
+            </span>
             <button className={`pz-boton${ref.bloqueado ? " on" : ""}`} onPointerDown={(e) => e.stopPropagation()} onClick={alternar} aria-pressed={!!ref.bloqueado} title={ref.bloqueado ? "Bloqueado: no se desplaza y puedes dibujar encima. Pulsa para desbloquear" : "No bloqueado: puedes desplazarte por dentro. Pulsa para bloquear y dibujar encima"}>
               {ref.bloqueado ? <Icon.lock className="ico" /> : <Icon.candadoAbierto className="ico" />}
               {ref.bloqueado ? "Bloqueado" : "No bloqueado"}
@@ -129,7 +167,9 @@ function TarjetaRef({ b, zoom, controles, cambiar }: { b: Block; zoom: number; c
         )}
       </div>
       <div ref={cuerpo} className="pz-ref-cuerpo">
-        <CuerpoRef r={ref} />
+        <div style={{ zoom: z }}>
+          <CuerpoRef r={ref} />
+        </div>
       </div>
       {controles && <div className="pz-esquina" title="Arrastra para cambiar el tamaño" onPointerDown={(e) => arrastrar(e, (dx, dy) => ({ ...pz, w: Math.max(260, Math.min(1600, Math.round(pz.w + dx))), h: Math.max(160, Math.min(1600, Math.round((pz.h ?? REF_ALTO) + dy))) }))} />}
     </div>

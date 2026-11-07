@@ -75,7 +75,7 @@ export interface BlockFormat {
   column_ratio?: number; // fracción del ancho de la fila de columnas (suman 1)
   pizarra?: boolean; // página que se abre como pizarra: lienzo entero con tarjetas de bloques
   // Tarjeta de pizarra que solo muestra un apunte o un ejercicio; bloqueada no se desplaza y se dibuja encima.
-  ref?: { tipo: "apunte" | "ejercicio"; id: string; bloqueado?: boolean; scroll?: number; ejercicio?: CopiaEjercicio };
+  ref?: { tipo: "apunte" | "ejercicio"; id: string; bloqueado?: boolean; scroll?: number; zoom?: number; ejercicio?: CopiaEjercicio };
   pz?: { x: number; y: number; w: number; h?: number }; // posición de una tarjeta en la pizarra
   // BD a página completa: se abre la fila como vista lateral o como página
   open_rows_as?: "peek" | "page";
