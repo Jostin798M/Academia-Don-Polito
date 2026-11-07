@@ -118,6 +118,13 @@ const estaViva = (id?: string) => {
   return false;
 };
 
+/** Si la página cuelga del material del curso, y no es un apunte propio del profesor. */
+const esDelMaterial = (id: string) => {
+  let b = store.get("block", id);
+  while (b?.parent_table === "block") b = store.get("block", b.parent_id);
+  return !!b && A.pageTitle(b) === TITULO;
+};
+
 /** La página vigente de este navegador que corresponde a una referencia rota. */
 function buscarVigente(i: ItemModulo): string | undefined {
   const apuntes = apuntesDelProfesor();
@@ -136,19 +143,25 @@ function buscarVigente(i: ItemModulo): string | undefined {
  * Deja cada referencia lista para los estudiantes, entre en el navegador que entre el profesor:
  * - Si la página está aquí, sube la versión vigente.
  * - Si aquí está en la papelera o el servidor no tiene el apunte, reconecta con la página vigente del mismo nombre.
- * - Si solo la tiene otro navegador y el servidor ya la guardó, no toca nada.
+ * - Si solo la tiene otro navegador, la deja como está, salvo que el servidor guarde una versión anterior del
+ *   material: entonces la reemplaza por la de aquí. Así un arreglo llega entrando desde cualquier navegador,
+ *   sin pisar lo editado a mano dentro de la misma versión.
  */
 export async function prepararApuntesDeCursos(ids?: string[]) {
+  await enCurso;
   // Parte de lo último guardado: cargar el material puede haber tardado.
   await recargarDatos();
+  const version = localStorage.getItem("materiaVersion");
   const paralelos = datosAtom.get().paralelos.filter((p) => !ids || ids.includes(p.id));
-  const enServidor = (await api<{ apuntes: Record<string, number> }>("/api/apuntes")).apuntes;
+  const { apuntes: enServidor, versiones } = await api<{ apuntes: Record<string, number>; versiones: Record<string, string> }>("/api/apuntes");
   const subir = async (paginaId: string) => {
     const registros = registrosDe(paginaId);
     const marca = marcaDe(registros);
-    if (enServidor[paginaId] === marca) return;
-    await api("/api/apuntes", { paginaId, registros, marca });
+    const delMaterial = esDelMaterial(paginaId) ? (version ?? undefined) : undefined;
+    if (enServidor[paginaId] === marca && versiones[paginaId] === delMaterial) return;
+    await api("/api/apuntes", { paginaId, registros, marca, version: delMaterial });
     enServidor[paginaId] = marca;
+    if (delMaterial) versiones[paginaId] = delMaterial;
   };
   let hubo = false;
   for (const p of paralelos) {
@@ -158,6 +171,10 @@ export async function prepararApuntesDeCursos(ids?: string[]) {
       let paginaId = i.paginaId;
       const enPapelera = !!paginaId && !!store.get("block", paginaId) && !estaViva(paginaId);
       if (!estaViva(paginaId) && (enPapelera || !enServidor[paginaId ?? ""])) paginaId = buscarVigente(i) ?? paginaId;
+      else if (!estaViva(paginaId) && version && versiones[paginaId ?? ""] !== version) {
+        const vigente = buscarVigente(i);
+        if (vigente && esDelMaterial(vigente)) paginaId = vigente;
+      }
       if (!paginaId || !estaViva(paginaId)) continue;
       await subir(paginaId);
       const paginaTitulo = A.pageTitle(store.get("block", paginaId));

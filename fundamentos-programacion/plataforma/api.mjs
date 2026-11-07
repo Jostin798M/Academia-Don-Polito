@@ -746,12 +746,14 @@ export function crearApi({ archivo, llaveArchivo, llaveHex, cuentaInicial, prueb
       if (typeof b.paginaId !== "string" || !Array.isArray(b.registros)) throw new ErrorApi(400, "Datos inválidos.");
       estado.apuntes[b.paginaId] = b.registros;
       estado.marcasApuntes = { ...estado.marcasApuntes, [b.paginaId]: Number(b.marca) || Date.now() };
+      // De qué versión del material sale el apunte: permite actualizarlo desde cualquier navegador del profesor.
+      if (typeof b.version === "string") estado.versionesApuntes = { ...estado.versionesApuntes, [b.paginaId]: b.version };
       guardar();
       return {};
     },
     "GET /apuntes": async (req) => {
       exigir(req, "profesor");
-      return { apuntes: Object.fromEntries(Object.keys(estado.apuntes).map((id) => [id, estado.marcasApuntes?.[id] ?? 0])) };
+      return { apuntes: Object.fromEntries(Object.keys(estado.apuntes).map((id) => [id, estado.marcasApuntes?.[id] ?? 0])), versiones: estado.versionesApuntes ?? {} };
     },
     // El apunte solo sale si el módulo está publicado y la persona tiene su parcial.
     "GET /apunte": async (req) => {
