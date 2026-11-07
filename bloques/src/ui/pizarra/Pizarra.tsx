@@ -97,6 +97,11 @@ function TarjetaRef({ b, zoom, controles, cambiar }: { b: Block; zoom: number; c
   useLayoutEffect(() => {
     if (ref.bloqueado && cuerpo.current) cuerpo.current.scrollTop = ref.scroll ?? 0;
   });
+  // Al desbloquear, la tarjeta pasa a la capa de encima y se crea de nuevo: sigue donde estaba, no al inicio.
+  useLayoutEffect(() => {
+    if (cuerpo.current) cuerpo.current.scrollTop = ref.scroll ?? 0;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const alternar = () => A.setFormat(b.id, { ref: { ...ref, bloqueado: !ref.bloqueado, scroll: Math.round(cuerpo.current?.scrollTop ?? 0) } });
   const titulo = tituloRef(ref, grupos);
   return (

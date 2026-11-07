@@ -128,6 +128,12 @@ try {
   await page.waitForTimeout(200);
   check("cerrar sin elegir no deja tarjeta", (await page.locator(".pz-selector").count()) === 0 && (await page.locator(".pz-ref").count()) === 2);
   check("Cambiar reabre el selector", await (async () => { await page.locator(".pz-ref button[aria-label='Cambiar lo que muestra']").first().click(); const ok = await page.locator(".pz-selector").count() === 1; await page.keyboard.press("Escape"); await page.waitForTimeout(150); return ok && (await page.locator(".pz-ref").count()) === 2; })());
+  await page.locator(".pz-ref button:has-text('Bloqueado')").first().click();
+  await page.waitForTimeout(250);
+  const sd = await page.evaluate(() => document.querySelector(".pz-encima .pz-ref-cuerpo")?.scrollTop ?? -1);
+  check("al desbloquear sigue donde estaba", Math.abs(sd - s2) <= 1, `${s2} → ${sd}`);
+  await page.locator(".pz-encima .pz-ref button:has-text('No bloqueado')").first().click();
+  await page.waitForTimeout(250);
   await page.screenshot({ path: `${OUT}/ref-profesor.png` });
   // Guardar y estudiante
   await page.click(".pz-guardado");
