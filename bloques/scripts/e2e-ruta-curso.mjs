@@ -72,7 +72,8 @@ try {
   check("el profesor conecta el apunte por su título", !!conectado.paginaId, conectado.paginaTitulo);
   await page.evaluate(() => { location.hash = "#/practica/t1-03"; });
   await page.waitForSelector(".pr-apunte");
-  const apartadoTarea = await page.locator(".pr-apunte").first().innerText();
+  const apartadoTarea = await page.locator(".pr-apunte").first().getAttribute("data-apartado");
+  await page.screenshot({ path: `${OUT}/boton-apunte.png` });
   await page.locator(".pr-apunte").first().click();
   await page.waitForFunction((a) => /\/modulos\//.test(location.hash) && [...document.querySelectorAll(".b-h1, .b-h2, .b-h3")].some((h) => h.textContent.trim().startsWith(`${a} `)), apartadoTarea);
   await page.waitForTimeout(500);
@@ -123,7 +124,7 @@ try {
   check("cada tema con apunte ofrece verlo", verApunte > 0, String(verApunte));
   await est.locator(".pr-unidad:has(button:has-text('Ver apunte')) .pr-item").first().click();
   await est.waitForSelector(".pr-apunte");
-  const apartado = await est.locator(".pr-apunte").first().innerText();
+  const apartado = await est.locator(".pr-apunte").first().getAttribute("data-apartado");
   await est.locator(".pr-apunte").first().click();
   await est.waitForFunction(() => /\/curso\/[^/]+\/modulos\//.test(location.hash));
   await est.waitForFunction((a) => [...document.querySelectorAll(".b-h1, .b-h2, .b-h3")].some((h) => h.textContent.trim().startsWith(`${a} `)), apartado);

@@ -44,29 +44,31 @@ function useAbrirApunte() {
   };
 }
 
-/** «Tema 4.2 y 8.1» con cada apartado enlazado a su parte del apunte. */
+/** «Tema 4.2 y 8.1»: cada apartado con apunte disponible es un botón que lleva a esa parte. */
 function TemaConEnlaces({ tema }: { tema: string }) {
   const abrir = useAbrirApunte();
+  const apartados = tema.match(/\d+\.\d+/g) ?? [];
+  if (!apartados.some((a) => abrir(a))) return <>Tema {tema}</>;
   return (
     <>
-      {tema.split(/(\d+\.\d+)/).map((parte, i) => {
-        const accion = i % 2 ? abrir(parte) : null;
+      {apartados.map((a) => {
+        const accion = abrir(a);
         return accion ? (
-          <button key={i} className="pr-apunte" title={`Abrir el apartado ${parte} en el apunte`} aria-label={`Abrir el apartado ${parte} en el apunte`} onClick={accion}>
-            {parte}
+          <button key={a} className="pr-apunte" data-apartado={a} aria-label={`Abrir el apartado ${a} en el apunte`} onClick={accion}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 6.5C10.5 5 8 4.5 4 4.5v14c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-14c-4 0-6.5.5-8 2zM12 6.5v14" />
+            </svg>
+            Tema {a}
+            <small>Ver en el apunte</small>
           </button>
         ) : (
-          <Fragment key={i}>{parte}</Fragment>
+          <span key={a} className="pr-apunte-texto">
+            Tema {a}
+          </span>
         );
       })}
     </>
   );
-}
-
-function AyudaApunte({ tema }: { tema: string }) {
-  const abrir = useAbrirApunte();
-  if (!(/\d+\.\d+/.exec(tema) && abrir(/\d+\.\d+/.exec(tema)![0]))) return null;
-  return <small className="pr-apunte-ayuda"> · Pulsa el tema para consultarlo en el apunte</small>;
 }
 
 function VerApunteTema({ tema }: { tema: number }) {
@@ -243,8 +245,7 @@ function VistaEjercicio({ tema, ejercicio: e, volverATareas }: { tema: Tema; eje
           </button>
         )}
         <p className="pr-ruta muted">
-          Tema <TemaConEnlaces tema={e.tema} /> · {e.nivel}
-          <AyudaApunte tema={e.tema} />
+          <TemaConEnlaces tema={e.tema} /> · {e.nivel}
         </p>
         <h1>
           {e.titulo} {progreso?.estado === "resuelto" && <span className="pr-resuelto">Resuelto</span>}
