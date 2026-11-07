@@ -2536,14 +2536,17 @@ a { color: inherit; }
 .canvas-block.pizarra .canvas-surface { z-index: 1; background: transparent; }
 .canvas-surface.tool-bloques { pointer-events: none; }
 .canvas-block.pizarra :is(.cv-toolbar, .cv-zoom, .cv-actions, .cv-props, .cv-hint, .cv-style-toggle, .cv-text-editor) { z-index: 3; }
-.canvas-block.pizarra .cv-toolbar { top: 62px; max-width: calc(100% - 16px); overflow-x: auto; }
-.canvas-block.pizarra .cv-props { top: 112px; max-height: calc(100% - 170px); }
+/* --pz-barra: dónde termina la barra de la pizarra (cambia si se parte en dos líneas, p. ej. en el teléfono). */
+.canvas-block.pizarra .cv-toolbar { top: calc(var(--pz-barra, 54px) + 8px); max-width: calc(100% - 16px); overflow-x: auto; }
+.canvas-block.pizarra .cv-props { top: calc(var(--pz-barra, 54px) + 96px); max-height: calc(100% - var(--pz-barra, 54px) - 154px); }
 .canvas-block.pizarra.fullscreen .cv-toolbar { top: 10px; }
 .canvas-block.pizarra.fullscreen .cv-props { top: 60px; }
 .canvas-block.pizarra.entrada-tableta :is(.cv-tool, .cv-zoom button, .cv-act) { width: auto; min-width: 42px; height: 42px; }
-.canvas-block.pizarra.entrada-tableta:not(.fullscreen) .cv-toolbar { top: 76px; }
-.canvas-block.pizarra.entrada-tableta:not(.fullscreen) .cv-style-toggle { top: 80px; }
-.canvas-block.pizarra.entrada-tableta:not(.fullscreen) .cv-props { top: 132px; }
+.canvas-block.pizarra.entrada-tableta:not(.fullscreen) .cv-toolbar { top: calc(var(--pz-barra, 54px) + 8px); }
+/* «Estilo» y su panel van bajo las herramientas: en pantallas angostas la barra de herramientas ocupa todo el ancho. */
+.canvas-block.pizarra:not(.fullscreen) .cv-style-toggle { top: calc(var(--pz-barra, 54px) + 58px); }
+.canvas-block.pizarra.entrada-tableta:not(.fullscreen) .cv-style-toggle { top: calc(var(--pz-barra, 54px) + 66px); }
+.canvas-block.pizarra.entrada-tableta:not(.fullscreen) .cv-props { top: calc(var(--pz-barra, 54px) + 104px); }
 .canvas-block.pizarra.entrada-tableta .pz-boton, .canvas-block.pizarra.entrada-tableta .pz-entrada button { min-height: 42px; }
 
 .pz-tarjeta { position: absolute; box-sizing: border-box; padding: 10px 14px; border: 1px solid var(--vidrio-borde, var(--border)); border-radius: 16px; background: var(--bg-elevated); box-shadow: 0 8px 24px rgba(9, 43, 96, .14); color: var(--text); }
@@ -2585,7 +2588,7 @@ a { color: inherit; }
 .pz-boton:disabled { opacity: .6; cursor: default; }
 .pz-boton.principal { border-color: transparent; background: var(--degradado); color: #fff; }
 .pz-mas { position: relative; }
-.pz-menu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 5; display: flex; flex-direction: column; width: 240px; max-height: min(420px, 60vh); padding: 6px; overflow-y: auto; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-elevated); box-shadow: var(--shadow); }
+.pz-menu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 5; display: flex; flex-direction: column; width: 240px; max-width: calc(100vw - 32px); max-height: min(420px, 60vh); padding: 6px; overflow-y: auto; border: 1px solid var(--border); border-radius: 14px; background: var(--bg); box-shadow: var(--shadow); }
 .pz-menu button { display: flex; align-items: center; gap: 10px; padding: 7px 9px; border-radius: 8px; color: var(--text); font-size: 13px; text-align: left; cursor: pointer; }
 .pz-menu button > span { width: 22px; flex: none; text-align: center; color: var(--text-muted); }
 .pz-menu button:hover { background: var(--bg-hover); }
@@ -2647,8 +2650,6 @@ a { color: inherit; }
   .pz-entera { height: calc(100dvh - 140px); }
   .protegido .pz-entera { height: calc(100dvh - 210px); }
   .pz-entera .canvas-block.pizarra { border-radius: 14px; }
-  .canvas-block.pizarra .cv-toolbar { top: 108px; }
-  .canvas-block.pizarra .cv-props { top: 158px; }
 }
 
 /* Iconos del banco dentro de texto y botones */

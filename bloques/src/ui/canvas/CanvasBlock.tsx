@@ -1132,7 +1132,9 @@ export function CanvasBlock({ blockId, readOnly, pizarra }: { blockId: ID; readO
   const pinza = useRef<{ d: number; c: Point; view: View } | null>(null);
   const arrastre = useRef<{ start: Point; view: View } | null>(null);
   const lapizVisto = useRef(readPref("pizarraLapiz", false));
-  const conGestos = !!pizarra && (!!readOnly || pizarra.entrada === "tableta");
+  // Dos dedos siempre hacen zoom y mueven la pizarra; un dedo solo mueve en modo tableta (en modo mouse dibuja).
+  const conGestos = !!pizarra;
+  const unDedoMueve = !!pizarra && (!!readOnly || pizarra.entrada === "tableta");
   const entreDedos = () => {
     const [a, b] = [...dedos.current.values()];
     return { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] as Point };
@@ -1155,7 +1157,7 @@ export function CanvasBlock({ blockId, readOnly, pizarra }: { blockId: ID; readO
       const { d, c } = entreDedos();
       pinza.current = { d, c, view };
       e.stopPropagation();
-    } else if (dedos.current.size === 1 && lapizVisto.current && tool !== "bloques") {
+    } else if (dedos.current.size === 1 && unDedoMueve && lapizVisto.current && tool !== "bloques") {
       arrastre.current = { start: [e.clientX, e.clientY], view };
       e.stopPropagation();
     }

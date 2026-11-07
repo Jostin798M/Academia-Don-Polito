@@ -262,9 +262,21 @@ function useGuardadoPizarra(pageId: ID, cursoId: string | undefined, titulo: str
 function Barra({ page, entrada, setEntrada, nueva, referir, cursoId, guardado }: { page: Block; entrada: Entrada; setEntrada: (e: Entrada) => void; nueva: (run?: (typeof SLASH_ITEMS)[number]) => void; referir: (tipo: Ref["tipo"]) => void; cursoId?: string; guardado: { estado: Guardado; subir: () => Promise<void> } }) {
   const [menu, setMenu] = useState(false);
   const opciones = SLASH_ITEMS.filter((i) => GRUPOS.includes(i.group) && !FUERA.has(i.id));
+  // Lo que ocupa la barra (una o dos líneas): las herramientas del lienzo van justo debajo, sin taparla.
+  const barra = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = barra.current;
+    const lienzo = el?.closest<HTMLElement>(".canvas-block");
+    if (!el || !lienzo) return;
+    const medir = () => lienzo.style.setProperty("--pz-barra", `${el.offsetTop + el.offsetHeight}px`);
+    medir();
+    const ro = new ResizeObserver(medir);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const ETIQUETA: Record<Guardado, string> = { listo: "Guardada para estudiantes", pendiente: "Guardar ahora", subiendo: "Guardando…", error: "No se guardó: reintentar" };
   return (
-    <div className="pz-barra" onPointerDown={(e) => e.stopPropagation()}>
+    <div ref={barra} className="pz-barra" onPointerDown={(e) => e.stopPropagation()}>
       <button className="pz-boton" onClick={() => (cursoId ? navegarCurso(cursoId, "pizarras") : navegarCursos())} aria-label="Volver a las pizarras" title="Volver a las pizarras">
         <Icon.arrowLeft className="ico" />
       </button>
