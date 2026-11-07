@@ -183,7 +183,7 @@ try {
   await page.waitForTimeout(200);
   const conNueva = await page.locator(".pz-tarjeta").count();
   await page.locator(".pz-tarjeta").last().hover();
-  await page.locator(".pz-tarjeta").last().locator(".pz-asa button").click();
+  await page.locator(".pz-tarjeta").last().locator(".pz-asa button[aria-label='Eliminar tarjeta']").click();
   await page.waitForTimeout(200);
   check("doble clic crea una tarjeta y × la elimina", conNueva === 2 && (await page.locator(".pz-tarjeta").count()) === 1);
   // Títulos y persistencia

@@ -178,6 +178,38 @@ try {
   await page.waitForTimeout(200);
   if (await page.locator(".sel-lista").count()) await page.keyboard.press("Escape");
   check("y vuelve a pseudocódigo con varios clics, sin crear tarjetas ni mover la vista", (await sel.innerText()).trim() === "Pseudocódigo" && (await page.locator(".pz-tarjeta").count()) === nT && (await vista()) === vC, `${await sel.innerText()} · ${await page.locator(".pz-tarjeta").count()}/${nT}`);
+  // Zoom y tamaño también en una tarjeta normal.
+  const tn = page.locator(".pz-tarjeta:not(.pz-ref)").last();
+  const hCod = () => tn.locator(".b-code").evaluate((e) => e.getBoundingClientRect().height);
+  const hc0 = await hCod();
+  await tn.hover();
+  await tn.locator(".pz-asa button[aria-label='Acercar']").click();
+  await tn.locator(".pz-asa button[aria-label='Acercar']").click();
+  await page.waitForTimeout(150);
+  check("una tarjeta normal también tiene zoom", (await hCod()) > hc0 * 1.25 && (await tn.locator(".pz-ref-pct").innerText()).startsWith("13"));
+  const vZ = await vista();
+  const bt = await tn.boundingBox();
+  // Un punto de la tarjeta que no tape otra (la del ejercicio va encima).
+  const pt = await tn.evaluate((t) => { const r = t.getBoundingClientRect(); for (let y = r.top + 20; y < r.bottom; y += 10) for (let x = r.right - 15; x > r.left; x -= 10) { const e = document.elementFromPoint(x, y); if (e && t.contains(e)) return [x, y]; } return null; });
+  await page.mouse.move(pt[0], pt[1]);
+  await page.keyboard.down("Control");
+  await page.mouse.wheel(0, 200);
+  await page.keyboard.up("Control");
+  await page.waitForTimeout(150);
+  check("Ctrl + rueda en la tarjeta cambia su zoom, no el de la pizarra", parseInt(await tn.locator(".pz-ref-pct").innerText()) < 130 && (await vista()) === vZ, await tn.locator(".pz-ref-pct").innerText());
+  const es = await tn.locator(".pz-esquina").boundingBox();
+  await page.mouse.move(es.x + 8, es.y + 8);
+  await page.mouse.down();
+  await page.mouse.move(es.x - 60, es.y - 30, { steps: 5 });
+  await page.mouse.up();
+  await page.waitForTimeout(150);
+  const bt2 = await tn.boundingBox();
+  check("la esquina cambia ancho y alto de una tarjeta normal", bt2.width < bt.width - 40 && bt2.height < bt.height - 20 && (await tn.evaluate((e) => e.classList.contains("con-alto"))), `${Math.round(bt.width)}×${Math.round(bt.height)} → ${Math.round(bt2.width)}×${Math.round(bt2.height)}`);
+  await tn.hover();
+  await page.screenshot({ path: `${OUT}/tarjeta-normal.png`, clip: { x: Math.max(0, bt2.x - 40), y: Math.max(0, bt2.y - 40), width: Math.min(500, 1300 - Math.max(0, bt2.x - 40)), height: 300 } });
+  await tn.locator(".pz-asa button[aria-label='Alto automático']").click();
+  await page.waitForTimeout(150);
+  check("Alto automático la devuelve a crecer con su contenido", !(await tn.evaluate((e) => e.classList.contains("con-alto"))));
   // Guardar y estudiante
   await page.click(".pz-guardado");
   await page.waitForSelector(".pz-guardado.listo", { timeout: 8000 });

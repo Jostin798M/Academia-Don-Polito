@@ -67,22 +67,79 @@ function useArrastre(b: Block, zoom: number) {
   return { pz, g: vivo ?? pz, arrastrar };
 }
 
+const ajustarZoom = (z: number) => Math.round(Math.max(0.5, Math.min(3, z)) * 20) / 20;
+
+/** −, porcentaje y +: el zoom propio de una tarjeta. */
+function ControlZoom({ z, poner }: { z: number; poner: (z: number) => void }) {
+  return (
+    <span className="pz-ref-zoom" role="group" aria-label="Zoom del contenido" onPointerDown={(e) => e.stopPropagation()}>
+      <button onClick={() => poner(z / 1.15)} aria-label="Alejar" title="Alejar" disabled={z <= 0.5}>
+        <Icon.minus className="ico" size={14} />
+      </button>
+      <button className="pz-ref-pct" onClick={() => poner(1)} title="Volver al 100 %">
+        {Math.round(z * 100)} %
+      </button>
+      <button onClick={() => poner(z * 1.15)} aria-label="Acercar" title="Acercar" disabled={z >= 3}>
+        <Icon.plus className="ico" size={14} />
+      </button>
+    </span>
+  );
+}
+
+/** Ctrl + rueda sobre la tarjeta cambia su zoom, no el de la pizarra ni el del navegador. */
+function useZoomRueda(el: React.RefObject<HTMLElement | null>, activo: boolean, poner: (factor: number) => void) {
+  const fn = useRef(poner);
+  fn.current = poner;
+  useEffect(() => {
+    const n = el.current;
+    if (!n || !activo) return;
+    const rueda = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      e.stopPropagation();
+      fn.current(Math.exp(-e.deltaY * 0.004));
+    };
+    n.addEventListener("wheel", rueda, { passive: false });
+    return () => n.removeEventListener("wheel", rueda);
+  }, [el, activo]);
+}
+
+/** Esquina para cambiar ancho y alto a la vez. */
+const esquina = (pz: Pz, altoActual: number) => (dx: number, dy: number): Pz => ({ ...pz, w: Math.max(180, Math.min(1600, Math.round(pz.w + dx))), h: Math.max(80, Math.min(1600, Math.round((pz.h ?? altoActual) + dy))) });
+
 function Tarjeta({ b, pageId, zoom, editable, soloLectura }: { b: Block; pageId: ID; zoom: number; editable: boolean; soloLectura: boolean }) {
   const { pz, g, arrastrar } = useArrastre(b, zoom);
+  const caja = useRef<HTMLDivElement>(null);
+  const z = pz.z ?? 1;
+  const ponerZoom = (nuevo: number) => {
+    const n = ajustarZoom(nuevo);
+    const actual = A.getBlock(b.id)?.format.pz ?? pz;
+    if (n !== (actual.z ?? 1)) A.setFormat(b.id, { pz: { ...actual, z: n === 1 ? undefined : n } });
+  };
+  useZoomRueda(caja, editable, (f) => ponerZoom((A.getBlock(b.id)?.format.pz?.z ?? 1) * f));
   return (
-    <div className={`pz-tarjeta${editable ? " editable" : ""}`} data-tarjeta={b.id} style={{ left: g.x, top: g.y, width: g.w }}>
+    <div ref={caja} className={`pz-tarjeta${editable ? " editable" : ""}${g.h ? " con-alto" : ""}`} data-tarjeta={b.id} style={{ left: g.x, top: g.y, width: g.w, height: g.h }}>
       {editable && (
         <div className="pz-asa" onPointerDown={(e) => arrastrar(e, (dx, dy) => ({ ...pz, x: Math.round(pz.x + dx), y: Math.round(pz.y + dy) }))} title="Arrastra para mover la tarjeta">
           <Icon.grip className="ico" />
+          <ControlZoom z={z} poner={ponerZoom} />
+          {pz.h && (
+            <button onPointerDown={(e) => e.stopPropagation()} onClick={() => A.setFormat(b.id, { pz: { ...pz, h: undefined } })} aria-label="Alto automático" title="Alto automático: la tarjeta crece con su contenido">
+              <Icon.arrowDown className="ico" size={14} />
+            </button>
+          )}
           <button onPointerDown={(e) => e.stopPropagation()} onClick={() => A.deleteBlocks([b.id])} aria-label="Eliminar tarjeta" title="Eliminar tarjeta">
             <Icon.close className="ico" size={14} />
           </button>
         </div>
       )}
       <div className="pz-contenido">
-        <BlockList ids={b.content} pageId={pageId} depth={0} readOnly={soloLectura} />
+        <div style={z !== 1 ? { zoom: z } : undefined}>
+          <BlockList ids={b.content} pageId={pageId} depth={0} readOnly={soloLectura} />
+        </div>
       </div>
-      {editable && <div className="pz-ancho" title="Arrastra para cambiar el ancho" onPointerDown={(e) => arrastrar(e, (dx) => ({ ...pz, w: Math.max(180, Math.min(1400, Math.round(pz.w + dx))) }))} />}
+      {editable && <div className="pz-ancho" title="Arrastra para cambiar el ancho" onPointerDown={(e) => arrastrar(e, (dx) => ({ ...pz, w: Math.max(180, Math.min(1600, Math.round(pz.w + dx))) }))} />}
+      {editable && <div className="pz-esquina" title="Arrastra para cambiar el tamaño" onPointerDown={(e) => arrastrar(e, esquina(pz, caja.current?.offsetHeight ?? 120))} />}
     </div>
   );
 }
@@ -110,7 +167,7 @@ function TarjetaRef({ b, zoom, controles, cambiar }: { b: Block; zoom: number; c
   zoomRef.current = { ref, z };
   const ponerZoom = (nuevo: number) => {
     const { ref: actual, z: antes } = zoomRef.current;
-    const n = Math.round(Math.max(0.5, Math.min(3, nuevo)) * 20) / 20;
+    const n = ajustarZoom(nuevo);
     if (n === antes) return;
     A.setFormat(b.id, { ref: { ...actual, zoom: n === 1 ? undefined : n, scroll: Math.round(((cuerpo.current?.scrollTop ?? 0) * n) / antes) } });
   };
@@ -119,18 +176,7 @@ function TarjetaRef({ b, zoom, controles, cambiar }: { b: Block; zoom: number; c
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [z]);
   // Ctrl + rueda sobre una tarjeta no bloqueada cambia su zoom, no el de la página.
-  useEffect(() => {
-    const el = cuerpo.current;
-    if (!el || !controles || ref.bloqueado) return;
-    const rueda = (e: WheelEvent) => {
-      if (!e.ctrlKey && !e.metaKey) return;
-      e.preventDefault();
-      ponerZoom(zoomRef.current.z * Math.exp(-e.deltaY * 0.004));
-    };
-    el.addEventListener("wheel", rueda, { passive: false });
-    return () => el.removeEventListener("wheel", rueda);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [controles, ref.bloqueado]);
+  useZoomRueda(cuerpo, controles && !ref.bloqueado, (f) => ponerZoom(zoomRef.current.z * f));
   return (
     <div className={`pz-tarjeta pz-ref ${ref.bloqueado ? "bloqueada" : "pz-libre"}`} data-tarjeta={b.id} style={{ left: g.x, top: g.y, width: g.w, height: g.h ?? REF_ALTO }}>
       <div className="pz-ref-cab" onPointerDown={(e) => controles && arrastrar(e, (dx, dy) => ({ ...pz, x: Math.round(pz.x + dx), y: Math.round(pz.y + dy) }))} title={controles ? "Arrastra para mover la tarjeta" : undefined}>
@@ -140,17 +186,7 @@ function TarjetaRef({ b, zoom, controles, cambiar }: { b: Block; zoom: number; c
         </span>
         {controles ? (
           <>
-            <span className="pz-ref-zoom" role="group" aria-label="Zoom del contenido" onPointerDown={(e) => e.stopPropagation()}>
-              <button onClick={() => ponerZoom(z / 1.15)} aria-label="Alejar" title="Alejar" disabled={z <= 0.5}>
-                <Icon.minus className="ico" size={14} />
-              </button>
-              <button className="pz-ref-pct" onClick={() => ponerZoom(1)} title="Volver al 100 %">
-                {Math.round(z * 100)} %
-              </button>
-              <button onClick={() => ponerZoom(z * 1.15)} aria-label="Acercar" title="Acercar" disabled={z >= 3}>
-                <Icon.plus className="ico" size={14} />
-              </button>
-            </span>
+            <ControlZoom z={z} poner={ponerZoom} />
             <button className={`pz-boton${ref.bloqueado ? " on" : ""}`} onPointerDown={(e) => e.stopPropagation()} onClick={alternar} aria-pressed={!!ref.bloqueado} title={ref.bloqueado ? "Bloqueado: no se desplaza y puedes dibujar encima. Pulsa para desbloquear" : "No bloqueado: puedes desplazarte por dentro. Pulsa para bloquear y dibujar encima"}>
               {ref.bloqueado ? <Icon.lock className="ico" /> : <Icon.candadoAbierto className="ico" />}
               {ref.bloqueado ? "Bloqueado" : "No bloqueado"}
@@ -171,7 +207,7 @@ function TarjetaRef({ b, zoom, controles, cambiar }: { b: Block; zoom: number; c
           <CuerpoRef r={ref} />
         </div>
       </div>
-      {controles && <div className="pz-esquina" title="Arrastra para cambiar el tamaño" onPointerDown={(e) => arrastrar(e, (dx, dy) => ({ ...pz, w: Math.max(260, Math.min(1600, Math.round(pz.w + dx))), h: Math.max(160, Math.min(1600, Math.round((pz.h ?? REF_ALTO) + dy))) }))} />}
+      {controles && <div className="pz-esquina" title="Arrastra para cambiar el tamaño" onPointerDown={(e) => arrastrar(e, esquina(pz, REF_ALTO))} />}
     </div>
   );
 }

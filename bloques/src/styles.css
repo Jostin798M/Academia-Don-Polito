@@ -2549,13 +2549,18 @@ a { color: inherit; }
 .pz-tarjeta { position: absolute; box-sizing: border-box; padding: 10px 14px; border: 1px solid var(--vidrio-borde, var(--border)); border-radius: 16px; background: var(--bg-elevated); box-shadow: 0 8px 24px rgba(9, 43, 96, .14); color: var(--text); }
 .pz-tarjeta.editable:hover, .pz-tarjeta.editable:focus-within { border-color: var(--accent); }
 .pz-contenido { min-height: 26px; }
+.pz-tarjeta.con-alto { display: flex; flex-direction: column; }
+.pz-tarjeta.con-alto .pz-contenido { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.pz-asa .pz-ref-zoom { border-color: var(--border); }
+.pz-asa .pz-ref-zoom button { min-width: 22px; height: 20px; padding: 0 4px; font-size: 11px; }
+.pz-asa .pz-ref-pct { min-width: 40px !important; }
 .pz-contenido .block-gutter { display: none !important; }
 .pz-contenido .block-row { margin-left: 0; padding-left: 0; }
 .pz-asa { position: absolute; top: -13px; left: 50%; display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; transform: translateX(-50%); border: 1px solid var(--border); border-radius: 999px; background: var(--bg-elevated); color: var(--text-muted); font-size: 12px; cursor: grab; touch-action: none; opacity: 0; transition: opacity .12s; }
 .pz-tarjeta.editable:hover .pz-asa, .pz-tarjeta.editable:focus-within .pz-asa, .entrada-tableta .pz-asa { opacity: 1; }
 .pz-asa:active { cursor: grabbing; }
-.pz-asa button { color: inherit; font-size: 15px; line-height: 1; }
-.pz-asa button:hover { color: var(--c-red); }
+.pz-asa > button { color: inherit; font-size: 15px; line-height: 1; }
+.pz-asa > button:last-child:hover { color: var(--c-red); }
 .pz-ancho { position: absolute; top: 12px; right: -5px; bottom: 12px; width: 10px; border-radius: 6px; cursor: ew-resize; touch-action: none; }
 .pz-ancho:hover, .entrada-tableta .pz-ancho { background: var(--accent); opacity: .35; }
 
