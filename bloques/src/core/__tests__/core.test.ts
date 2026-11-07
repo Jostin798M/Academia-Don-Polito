@@ -199,3 +199,24 @@ describe("persistencia IndexedDB", () => {
     expect(await p.load()).toEqual([]);
   });
 });
+
+describe("potencia dentro de una negrita", () => {
+  const texto = (md: string) => fromMarkdown(md).map((s) => s[0]).join("");
+  const codigos = (md: string) => fromMarkdown(md).filter((s) => (s[1] ?? []).some((m) => m[0] === "c")).map((s) => s[0]);
+
+  it("no confunde ** de código con el cierre de la negrita", () => {
+    const md = "**`**` potencia:** `2 ** 3` da 8.";
+    expect(texto(md)).toBe("** potencia: 2 ** 3 da 8.");
+    expect(codigos(md)).toEqual(["**", "2 ** 3"]);
+  });
+
+  it("muestra expresiones con varias potencias", () => {
+    expect(codigos("- **`2 ** 3 ** 2`:** Resultado: `512`".slice(2))).toEqual(["2 ** 3 ** 2", "512"]);
+  });
+
+  it("sigue leyendo la negrita normal", () => {
+    const [primero] = fromMarkdown("**Hola** mundo");
+    expect(primero[0]).toBe("Hola");
+    expect((primero[1] ?? []).some((m) => m[0] === "b")).toBe(true);
+  });
+});

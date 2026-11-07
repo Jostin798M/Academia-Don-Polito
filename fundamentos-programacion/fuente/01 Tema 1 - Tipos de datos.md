@@ -108,7 +108,7 @@ print(round(0.1 + 0.2, 2))
 
 **`//` división entera y `%` residuo:** `17 // 5` da 3 y `17 % 5` da 2. El residuo sirve para saber si un número es par.
 
-**`` potencia:** `2 ** 3` da 8.
+**`**` potencia:** `2 ** 3` da 8.
 
 **Mezclar `int` y `float` da `float`:** `4 + 0.5` da `4.5`.
 
@@ -130,7 +130,7 @@ print(round(0.1 + 0.2, 2))
 - **`/`:** Significa: División: siempre da `float` · Ejemplo: `7 / 2` · Resultado real: `3.5`
 - **`//`:** Significa: División entera: redondea hacia abajo · Ejemplo: `7 // 2` · Resultado real: `3`
 - **`%`:** Significa: Residuo de la división · Ejemplo: `7 % 2` · Resultado real: `1`
-- **``:** Significa: Potencia · Ejemplo: `7  2` · Resultado real: `49`
+- **`**`:** Significa: Potencia · Ejemplo: `7 ** 2` · Resultado real: `49`
 - **Caso especial:** Significa: `//` con negativos redondea hacia abajo · Ejemplo: `-7 // 2` · Resultado real: `-4`
 - **Caso especial:** Significa: Dividir entre cero · Ejemplo: `7 / 0` · Resultado real: `ZeroDivisionError`
 
@@ -138,10 +138,10 @@ print(round(0.1 + 0.2, 2))
 
 - **`2 + 3 * 4`:** Se calcula como: Primero `*`, después `+` · Resultado real: `14`
 - **`(2 + 3) * 4`:** Se calcula como: Los paréntesis van primero · Resultado real: `20`
-- **`2  3  2`:** Se calcula como: La potencia se agrupa de derecha a izquierda · Resultado real: `512`
+- **`2 ** 3 ** 2`:** Se calcula como: La potencia se agrupa de derecha a izquierda · Resultado real: `512`
 - **`10 - 4 - 3`:** Se calcula como: Restas de izquierda a derecha · Resultado real: `3`
 - **`8 / 2 * 4`:** Se calcula como: `/` y `*` de izquierda a derecha · Resultado real: `16.0`
-- **`-3  2`:** Se calcula como: La potencia va antes que el signo · Resultado real: `-9`
+- **`-3 ** 2`:** Se calcula como: La potencia va antes que el signo · Resultado real: `-9`
 
 Ante la duda, usa paréntesis: hacen el código más claro y evitan errores.
 

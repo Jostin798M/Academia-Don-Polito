@@ -320,7 +320,7 @@ export function toMarkdown(rt: RichText | undefined, pageTitle?: (id: ID) => str
 export function fromMarkdown(md: string): RichText {
   const out: RichText = [];
   const re =
-    /(\\[*_`~[\]\\$])|(`[^`]+`)|(\*\*[^*]+\*\*)|(__[^_]+__)|(~~[^~]+~~)|(\*[^*\s][^*]*\*)|(_[^_\s][^_]*_)|(\[[^\]]+\]\([^)\s]+\))|(\$[^$]+\$)|(<u>.*?<\/u>)/g;
+    /(\\[*_`~[\]\\$])|(`[^`]+`)|(\*\*(?:`[^`]+`|[^*])+\*\*)|(__[^_]+__)|(~~[^~]+~~)|(\*[^*\s][^*]*\*)|(_[^_\s][^_]*_)|(\[[^\]]+\]\([^)\s]+\))|(\$[^$]+\$)|(<u>.*?<\/u>)/g;
   let last = 0;
   let m: RegExpExecArray | null;
   const push = (t: string, marks: Mark[] = []) => t && out.push(seg(t, marks));

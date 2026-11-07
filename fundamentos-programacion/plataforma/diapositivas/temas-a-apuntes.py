@@ -100,12 +100,17 @@ def leer_diapositiva(z, n):
     return formas
 
 
+def sin_negrita(texto):
+    """Quita las marcas de negrita, pero no el operador ** cuando está dentro de código."""
+    return "".join(t if i % 2 else t.replace("**", "") for i, t in enumerate(re.split(r"(`[^`]*`)", texto)))
+
+
 def tabla_md(filas):
     """El importador de apuntes no tiene tablas: cada fila es un punto con sus columnas, que además cabe en el teléfono."""
-    cab = [re.sub(r"\*\*", "", c) for c in filas[0]]
+    cab = [sin_negrita(c) for c in filas[0]]
     salida = []
     for f in filas[1:]:
-        f = [re.sub(r"\*\*", "", c) for c in f]
+        f = [sin_negrita(c) for c in f]
         resto = " · ".join(f"{h}: {v}" if h else v for h, v in zip(cab[1:], f[1:]) if v)
         salida.append(f"- **{f[0]}:** {resto}" if resto else f"- **{f[0]}**")
     return "\n".join(salida)
@@ -156,7 +161,7 @@ def texto_forma(f):
         return ""
     if len(lineas) == 1:
         return lineas[0]
-    titulo = re.sub(r"\*\*", "", lineas[0])
+    titulo = sin_negrita(lineas[0])
     negrita = any(b for t, c, b in ps[0] if t.strip())
     if negrita or (len(titulo) < 40 and not titulo.endswith((".", "?", ":"))):
         titulo = {"Pregunta para la clase": "Piensa"}.get(titulo, titulo)
