@@ -1,0 +1,90 @@
+=== Fácil | 13.2 | Ficha desde parámetros
+Escribe `edad_de(nombre, edad, ciudad)`. Crea un diccionario con esos datos y devuelve la edad usando su clave.
+--- sol
+def edad_de(nombre, edad, ciudad):
+    ficha = {"nombre": nombre, "edad": edad, "ciudad": ciudad}
+    return ficha["edad"]
+--- llamadas
+print(edad_de("Rita", 19, "Loja"))
+--- rev
+Las claves van como texto, entre comillas.
+
+=== Intermedio | 13.3 | Actualizar existencias
+Escribe `sumar_stock(inventario, producto, cantidad)`. Suma si existe y crea la clave si no. Devuelve el mismo diccionario.
+--- sol
+def sumar_stock(inventario, producto, cantidad):
+    inventario[producto] = inventario.get(producto, 0) + cantidad
+    return inventario
+--- llamadas
+print(sumar_stock({"pan": 3}, "pan", 2))
+print(sumar_stock({"pan": 3}, "sal", 1))
+--- rev
+`get` con 0 cubre los dos casos en una línea.
+
+=== Intermedio | 13.3 | Quitar con cuidado
+Escribe `quitar(precios, producto)`. Si existe, lo elimina y devuelve su precio. Si no, devuelve `No encontrado`.
+--- sol
+def quitar(precios, producto):
+    if producto in precios:
+        return precios.pop(producto)
+    return "No encontrado"
+--- llamadas
+tabla = {"te": 1.5, "cafe": 2}
+print(quitar(tabla, "te"))
+print(quitar(tabla, "ron"))
+print(tabla)
+--- rev
+`in` mira las claves.
+
+=== Intermedio | 13.2 | Productos en bodega
+Las claves de un diccionario son códigos y sus valores son listas `[nombre, precio, disponible]`. Escribe `disponibles(productos)`, que devuelve un diccionario de código y precio solo de los disponibles.
+--- sol
+def disponibles(productos):
+    salida = {}
+    for codigo in productos:
+        datos = productos[codigo]
+        if datos[2]:
+            salida[codigo] = datos[1]
+    return salida
+--- llamadas
+print(disponibles({"A1": ["pan", 0.3, True], "B2": ["te", 1.2, False]}))
+--- rev
+Se accede primero a la clave y luego a la posición.
+--- flags
+diapositiva
+
+=== Avanzado | 13.4 | Matrículas en común
+Escribe `comunes(niveles, grupo_a, grupo_b)`. `niveles` relaciona matrícula con nivel. Devuelve un diccionario con el nivel de quienes están en ambos grupos.
+--- sol
+def comunes(niveles, grupo_a, grupo_b):
+    salida = {}
+    for m in grupo_a:
+        if m in grupo_b and m in niveles:
+            salida[m] = niveles[m]
+    return salida
+--- llamadas
+print(comunes({"101": 2, "102": 3, "103": 1}, ["101", "103", "109"], ["103", "101", "102"]))
+--- rev
+Deben cumplirse las dos pertenencias y que exista en `niveles`.
+
+=== Avanzado | 13.3 | Codificar con palabras
+Con un diccionario `{"a": "alfa", "b": "bravo", "c": "charlie", "d": "delta", "e": "eco"}`, escribe `codificar(texto)` y `decodificar(texto)`. Lo que no esté en la tabla se conserva o se ignora, respectivamente.
+--- sol
+def codificar(texto):
+    tabla = {"a": "alfa", "b": "bravo", "c": "charlie", "d": "delta", "e": "eco"}
+    salida = []
+    for letra in texto:
+        salida.append(tabla.get(letra, letra))
+    return " ".join(salida)
+
+def decodificar(texto):
+    tabla = {"alfa": "a", "bravo": "b", "charlie": "c", "delta": "d", "eco": "e"}
+    salida = ""
+    for palabra in texto.split():
+        salida += tabla.get(palabra, "")
+    return salida
+--- llamadas
+print(codificar("cab1"))
+print(decodificar("charlie alfa zulu bravo"))
+--- rev
+La misma tabla, al revés, resuelve el otro sentido.

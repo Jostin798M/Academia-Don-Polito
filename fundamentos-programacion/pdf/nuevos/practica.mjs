@@ -1,3 +1,5 @@
+import { leerCarpeta } from "./formato.mjs";
+
 // Ejercicios de práctica para los temas que tenían poco o nada. Van al final de cada unidad: los códigos existentes no cambian.
 export const PRACTICA = {
   1: [
@@ -50,3 +52,5 @@ export const PRACTICA = {
       solucion: `import numpy as np\n\nmatriz = np.array([[10, 20, 30], [5, 15, 25]])\nprint(matriz.sum(axis=0))\nprint(matriz.sum(axis=1))\nprint(matriz[1, 2])`, casos: [{}], revisar: "`axis=0` resume columnas y `axis=1`, filas." },
   ],
 };
+// Más práctica de clase: se ofrece en Ejercicios sin ser obligatoria en la Ruta. Los marcados «diapositiva» van solo en las diapositivas.
+for (const origen of [1, 2, 3, 4, 5]) PRACTICA[origen].push(...leerCarpeta("clase", origen).filter((e) => !e.diapositiva).map((e) => ({ ...e, masPractica: true })));

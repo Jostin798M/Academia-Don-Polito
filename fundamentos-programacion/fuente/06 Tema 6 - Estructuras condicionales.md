@@ -190,6 +190,18 @@ print("Aprobado")
 IndentationError: expected an indented block after 'if' statement on line 2
 ```
 
+### Ejercicio: Clasificación de peso
+
+Pide peso en kg y estatura en metros. Calcula el índice (peso entre estatura al cuadrado). Muestra `Bajo` con menos de 18.5, `Normal` hasta 24.9 y `Alto` por encima.
+
+**Salida esperada:**
+
+```text
+Peso: 50
+Estatura: 1.75
+Bajo
+```
+
 **Practica también:** Aprobar con asistencia, en la sección Ejercicios.
 
 ## 6.3 El orden importa

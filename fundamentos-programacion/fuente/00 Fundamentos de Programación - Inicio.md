@@ -2,7 +2,7 @@
 
 Material para preparar y dictar la materia Fundamentos de Programación (FIEC, ESPOL), en Python, organizado en 16 temas.
 
-**Fuentes:** las diapositivas de los 16 temas de Academia Don Polito, que marcan el orden y el contenido; programacion.espol.edu.ec, consultada el 4 de noviembre de 2026; el sílabo CCPG1043; los exámenes del repositorio DSpace de ESPOL; tu archivo de la materia; y las ayudantías de John Carreño.
+**Fuentes:** las diapositivas de los 16 temas de Academia Don Polito, que marcan el orden y el contenido; programacion.espol.edu.ec, consultada el 4 de noviembre de 2026; el sílabo CCPG1043; los exámenes del repositorio DSpace de ESPOL; y tu archivo de la materia.
 
 > Cada apunte sale de las diapositivas de su tema. El código de los apuntes se ejecuta al generarlos, así que su salida es la real.
 
@@ -20,7 +20,6 @@ Cada tema es una página con su objetivo, sus apartados, ejemplos con salida rea
 
 - **Sílabo y programa:** programa detallado de los 16 temas y su relación con el sílabo CCPG1043.
 - **Exámenes y recursos desde 2023:** evaluaciones de DSpace con sus temas, qué se repite en ellas y material de Studocu aún sin verificar.
-- **Ayudantías:** videos y cuadernos de II PAO 2025 y PAE 2026.
 - **PyWeekend:** qué es y sus ediciones recientes.
 
 ## Reglas de estilo del curso
@@ -41,9 +40,9 @@ Marcan lo que se espera al corregir. Todos los ejemplos de estas páginas las cu
 Puntos que conviene confirmar con la coordinación:
 
 - [ ] **Horas por tema:** el reparto del sílabo del curso es una propuesta que suma 48 horas. Ajústalo a tu calendario real.
-- [ ] **NumPy:** las diapositivas lo enseñan en el Tema 15, con 3 horas, y el sílabo oficial le da 10 a los arreglos. La plataforma tiene ejercicios, tarea y preguntas de ese tema. Las guías y hojas en PDF siguen sin NumPy.
+- [ ] **NumPy:** las diapositivas lo enseñan en el Tema 15, con 3 horas, y el sílabo oficial le da 10 a los arreglos. La plataforma tiene ejercicios, tarea, preguntas, guía y hoja de ese tema.
 - [ ] **Archivos:** el sílabo oficial les da 4 horas. Aquí se ven solo como CSV en el Tema 16, sin `open` como tema propio.
-- [ ] **Introducción:** el sílabo oficial le asigna 2 horas. Aquí no hay un tema de instalación: decidir si se usa Google Colab o se explica aparte.
+- [ ] **Introducción:** el sílabo oficial le asigna 2 horas. Aquí no hay un tema de instalación: decidir cómo se explica.
 - [ ] **Depuración:** es un objetivo del sílabo y se practica con los ejercicios «Corregir un programa», sin tema propio.
 - [ ] **Funciones de los exámenes:** sus hojas de referencia incluyen métodos que no se enseñan, como `setdefault` e `idxmax`. La lista completa está en «Exámenes y recursos desde 2023».
 - [ ] **Vigencia:** la web muestra II-PAO 2025. Confirmar que temario y reglas siguen vigentes en tu periodo.

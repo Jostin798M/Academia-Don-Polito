@@ -49,7 +49,7 @@ async function maquetarInicio(A, inicio, subpaginas) {
   const documentos = docs.cuerpo.filter((b) => b.type === "bulleted_list");
   const datosDocs = documentos.map(detalle);
   const nombresUnidades = unidades.map((b) => texto(b).split(" — ")[0]);
-  if (unidades.length !== 16 || documentos.length !== 4) throw new Error("Mapa o documentos con otro tamaño");
+  if (unidades.length !== 16 || documentos.length !== 3) throw new Error("Mapa o documentos con otro tamaño");
 
   const gris = { block_color: "gray" };
   const fila = (despuesDe) => {
@@ -87,8 +87,7 @@ async function maquetarInicio(A, inicio, subpaginas) {
   A.setTitle(docs.titulo.id, [["Documentos"]]);
   tarjeta(f1.b, pagina("Sílabo y programa"), datosDocs[0]);
   tarjeta(f1.b, pagina("Exámenes y recursos desde 2023"), datosDocs[1]);
-  tarjeta(f1.b, pagina("Ayudantías"), datosDocs[2]);
-  tarjeta(f1.b, pagina("PyWeekend"), datosDocs[3]);
+  tarjeta(f1.b, pagina("PyWeekend"), datosDocs[2]);
 
   // Fila 2: reglas | recursos y fuentes.
   const f2 = fila(f1.lista);

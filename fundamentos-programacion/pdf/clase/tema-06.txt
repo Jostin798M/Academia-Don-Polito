@@ -1,0 +1,63 @@
+=== Fácil | 6.2 | Signo de un número
+Pide un número y muestra `Positivo`, `Negativo` o `Cero`.
+--- sol
+n = float(input("n: "))
+if n > 0:
+    print("Positivo")
+elif n < 0:
+    print("Negativo")
+else:
+    print("Cero")
+--- casos
+5 
+-2
+0
+--- rev
+Los tres caminos deben probarse.
+
+=== Intermedio | 6.1 | Filtro de números
+Pide un entero. Muestra un solo `True` o `False`. Es válido si: está entre 30 y 70, y no es 50; o si es par y su cuadrado es menor que 900.
+--- sol
+n = int(input("n: "))
+print((30 <= n <= 70 and n != 50) or (n % 2 == 0 and n ** 2 < 900))
+--- casos
+40
+50
+-4
+31
+100
+--- rev
+Los paréntesis hacen explícita la agrupación, aunque `and` se resuelva primero.
+
+=== Intermedio | 6.2 | ¿Se lee igual al revés?
+Pide un texto, en cualquier combinación de mayúsculas. Muestra `True` si se lee igual al revés, y en todo caso muéstralo en mayúsculas.
+--- sol
+texto = input("Texto: ").strip().upper()
+print(texto)
+print(texto == texto[::-1])
+--- casos
+Reconocer
+python
+--- rev
+Debe normalizar antes de comparar.
+
+=== Intermedio | 6.2 | Clasificación de peso
+Pide peso en kg y estatura en metros. Calcula el índice (peso entre estatura al cuadrado). Muestra `Bajo` con menos de 18.5, `Normal` hasta 24.9 y `Alto` por encima.
+--- sol
+peso = float(input("Peso: "))
+estatura = float(input("Estatura: "))
+indice = peso / estatura ** 2
+if indice < 18.5:
+    print("Bajo")
+elif indice <= 24.9:
+    print("Normal")
+else:
+    print("Alto")
+--- casos
+50 | 1.75
+70 | 1.75
+90 | 1.75
+--- rev
+El orden de los límites evita condiciones dobles.
+--- flags
+diapositiva

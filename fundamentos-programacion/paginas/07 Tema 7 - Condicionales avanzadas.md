@@ -231,6 +231,17 @@ else:
 
 Con `texto = "abc"`, `lista = []` y `divisor = 0`. Pon primero la condición que protege a la segunda.
 
+### Ejercicio: Boleto válido
+
+Un boleto tiene 5 dígitos. Es válido si los dos últimos forman un número divisible para el primer dígito (que no puede ser 0), y si el doble de los dos primeros es menor que el cuadrado de los dos últimos. Pide un boleto y responde `Válido` o `No válido`.
+
+**Salida esperada:**
+
+```text
+Boleto: 24612
+Válido
+```
+
 **Practica también:** Dividir con cuidado, en la sección Ejercicios.
 
 ## 7.3 if anidados

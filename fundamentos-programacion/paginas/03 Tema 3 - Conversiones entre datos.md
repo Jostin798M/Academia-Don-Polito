@@ -283,6 +283,18 @@ Total: $8.25
 8 8
 ```
 
+### Ejercicio: Etiqueta de bodega
+
+Los datos llegan como texto: `codigo = "A17"`, `peso = "12.456"`, `unidades = "8"`. Muestra una etiqueta con el código, el peso con un decimal, y el peso total con dos decimales y separador de miles si hiciera falta.
+
+**Salida esperada:**
+
+```text
+Código: A17
+Peso: 12.5 kg
+Total: 99.65 kg
+```
+
 **Practica también:** Etiqueta de precio, en la sección Ejercicios.
 
 ## Resumen del tema

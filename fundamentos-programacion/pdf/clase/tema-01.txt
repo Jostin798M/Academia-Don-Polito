@@ -1,0 +1,10 @@
+=== Intermedio | 1.2 | Reparto de buses
+Un colegio lleva 437 personas en buses de 42 asientos. Sin crear variables, muestra por líneas cuántos buses se llenan, cuántas personas quedan sin asiento y cuántos buses hacen falta en total.
+--- sol
+print(437 // 42)
+print(437 % 42)
+print((437 + 41) // 42)
+--- rev
+Sumar 41 antes de dividir redondea hacia arriba sin usar condiciones.
+--- flags
+diapositiva

@@ -152,6 +152,17 @@ Con `precios = np.array([12.5, 8, 30, 4.75, 15])`, aplica un 20 % de descuento a
 56.2
 ```
 
+### Ejercicio: Índice de un equipo
+
+Con `alturas = np.array([180, 215, 176, 200])` en centímetros y `pesos = np.array([69, 104, 70, 85])` en kilos, calcula el índice de cada jugador, sin bucles. Muestra el arreglo redondeado a un decimal y cuántos están sobre 25.
+
+**Salida esperada:**
+
+```text
+[21.3 22.5 22.6 21.2]
+0
+```
+
 **Practica también:** Filtrar temperaturas, en la sección Ejercicios.
 
 ## 15.3 Matrices

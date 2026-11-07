@@ -73,14 +73,14 @@ aside em { display: block; margin-top: 2px; font-size: 8.5pt; font-style: normal
 .hljs-subst { color: #1f2733; }
 `;
 
-export async function imprimir(html, destino, etiqueta) {
+export async function imprimir(html, destino, etiqueta, { landscape = false } = {}) {
   const nav = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? "/usr/bin/brave", headless: true });
   const pagina = await nav.newPage();
   await pagina.setContent(html, { waitUntil: "load" });
   await pagina.evaluate(() => document.fonts.ready);
   const pie = `<div style="width:100%;font:8pt Inter,'Noto Sans','Liberation Sans',sans-serif;color:#5a6678;padding:0 17mm;display:flex;justify-content:space-between"><span>${MARCA}</span><span>${etiqueta} · Página <span class="pageNumber"></span> de <span class="totalPages"></span></span></div>`;
   await pagina.pdf({
-    path: destino, format: "A4", printBackground: true, tagged: true, outline: true,
+    path: destino, format: "A4", landscape, printBackground: true, tagged: true, outline: true,
     displayHeaderFooter: true, headerTemplate: "<span></span>", footerTemplate: pie,
     margin: { top: "16mm", bottom: "18mm", left: "17mm", right: "17mm" },
   });

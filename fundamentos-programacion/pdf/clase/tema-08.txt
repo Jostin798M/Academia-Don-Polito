@@ -1,0 +1,117 @@
+=== Intermedio | 8.1 | Lista plana de notas
+La lista `registro = ["Danna", 90, 80, "Joel", 75, 95, "Mia", 98, 91]` mezcla nombre, parcial 1 y parcial 2. Sin bucles, muestra todos los nombres, la nota más alta del parcial 1 y la más baja del parcial 2.
+--- sol
+registro = ["Danna", 90, 80, "Joel", 75, 95, "Mia", 98, 91]
+print(registro[::3])
+print(max(registro[1::3]))
+print(min(registro[2::3]))
+--- rev
+El paso de la rebanada separa las columnas.
+--- flags
+permitir=if
+
+=== Intermedio | 8.4 | Palabra al azar invertida
+Con `random.seed(4)` y `palabras = ["cielo", "tierra", "fuego", "agua"]`, elige una con `random.choice` y muéstrala invertida y repetida dos veces.
+--- sol
+import random
+random.seed(4)
+palabras = ["cielo", "tierra", "fuego", "agua"]
+elegida = random.choice(palabras)
+print(elegida[::-1] * 2)
+--- rev
+La semilla permite repetir el resultado para comprobarlo.
+
+=== Intermedio | 8.4 | Hora al azar
+Con `random.seed(11)`, genera con `randint` una hora (0 a 23), un minuto y un segundo (0 a 59), en ese orden. Muestra `Hh Mm Ss` y el total de segundos.
+--- sol
+import random
+random.seed(11)
+h = random.randint(0, 23)
+m = random.randint(0, 59)
+s = random.randint(0, 59)
+print(f"{h}h {m}m {s}s")
+print(h * 3600 + m * 60 + s)
+--- rev
+`randint` incluye sus dos extremos.
+
+=== Avanzado | 8.4 | Adivina la carta
+Con `random.seed(5)` y las cartas `["A", "2", "3", "J", "Q", "K"]`, elige una con `choice`. Pide un intento, sin distinguir mayúsculas. Muestra `Acertaste` o `Era X`.
+--- sol
+import random
+random.seed(5)
+cartas = ["A", "2", "3", "J", "Q", "K"]
+carta = random.choice(cartas)
+intento = input("Carta: ").strip().upper()
+if intento == carta:
+    print("Acertaste")
+else:
+    print("Era", carta)
+--- casos
+j
+5
+--- rev
+La normalización va antes de comparar.
+--- flags
+permitir=if
+
+=== Avanzado | 8.4 | Cajas con premio
+Con `random.seed(3)`, crea una lista de 8 cajas: 3 premios (`libro`, `taza`, `gorra`) y 5 textos `vacía`. Desordénala con `shuffle`. Pide dos números de caja, del 1 al 8. Muestra lo que hay en cada una y, al final, `Sin premio` si ambas estaban vacías.
+--- sol
+import random
+random.seed(3)
+cajas = ["libro", "taza", "gorra"] + ["vacía"] * 5
+random.shuffle(cajas)
+a = cajas[int(input("Caja 1: ")) - 1]
+b = cajas[int(input("Caja 2: ")) - 1]
+print(a)
+print(b)
+if a == "vacía" and b == "vacía":
+    print("Sin premio")
+--- casos
+1 | 2
+4 | 8
+--- rev
+Las cajas se numeran desde 1 para la persona, pero desde 0 para la lista.
+--- flags
+permitir=if
+
+=== Avanzado | 8.2 | Duelo de robots
+Con `robots = ["Atlas-49", "Nova-52", "Orion-104", "Zeta-48"]`, pide un robot propio con el mismo formato y un número del 0 al 3 para elegir rival. Compara sus poderes y muestra `Gana` con el nombre, o `Empate`.
+--- sol
+robots = ["Atlas-49", "Nova-52", "Orion-104", "Zeta-48"]
+propio = input("Robot: ").split("-")
+rival = robots[int(input("Rival: "))].split("-")
+if int(propio[1]) > int(rival[1]):
+    print("Gana", propio[0])
+elif int(propio[1]) < int(rival[1]):
+    print("Gana", rival[0])
+else:
+    print("Empate")
+--- casos
+Rex-60 | 1
+Rex-60 | 2
+Rex-48 | 3
+--- rev
+Sin `int`, `"104" < "60"` sería verdadero al comparar como texto.
+--- flags
+permitir=if
+
+=== Intermedio | 8.2 | ¿Son familia?
+Con `personas = ["Xiomara Vera", "carlos leon", "ANA VERA", "Luis Ponce"]`, pide dos posiciones. Son familia si comparten apellido, sin distinguir mayúsculas. Muestra los dos nombres en forma de título y `Familia` o `Sin relación`.
+--- sol
+personas = ["Xiomara Vera", "carlos leon", "ANA VERA", "Luis Ponce"]
+a = personas[int(input("Primera: "))].title()
+b = personas[int(input("Segunda: "))].title()
+print(a)
+print(b)
+if a.split()[-1] == b.split()[-1]:
+    print("Familia")
+else:
+    print("Sin relación")
+--- casos
+0 | 2
+0 | 1
+--- rev
+`split()[-1]` da la última palabra.
+--- flags
+permitir=if diapositiva

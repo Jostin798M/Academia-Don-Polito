@@ -26,6 +26,8 @@ Todos los ejercicios de la plataforma, por tema y apartado.
 - **4.3:** Partes de una palabra (fácil)
 - **4.3:** Preguntar sobre un código (intermedio)
 
+**Más práctica:** Primeras letras, Palabra espejo, Cambiar solo la última, Cuatro vistas de una clave, Pista para adivinar, Clave desde un nombre, Limpiar un correo.
+
 ## Tema 5 · Entradas con input
 
 - **5.1:** Total de una compra (fácil)
@@ -35,17 +37,23 @@ Todos los ejercicios de la plataforma, por tema y apartado.
 - **5.2:** Procesar un registro (intermedio)
 - **5.3:** Generar un usuario (avanzado)
 
+**Más práctica:** Sumar dos precios, Decenas y unidades, Eco de una palabra, Ficha personal, Registro en una cadena, Vuelto en caja.
+
 ## Tema 6 · Estructuras condicionales
 
 - **6.2:** Aprobar con asistencia (fácil)
 - **6.3:** Clasificar una nota (fácil)
 - **6.3:** Descuento por compra (intermedio)
 
+**Más práctica:** Signo de un número, Filtro de números, ¿Se lee igual al revés?.
+
 ## Tema 7 · Condicionales avanzadas
 
 - **7.2:** Dividir con cuidado (intermedio)
 - **7.4:** Validar un código (avanzado)
 - **7.4:** Nombre del día con match (fácil)
+
+**Más práctica:** Conceder un crédito, Correo con dominio educativo, Fecha con año bisiesto.
 
 ## Tema 8 · Listas y tuplas
 
@@ -61,10 +69,14 @@ Todos los ejercicios de la plataforma, por tema y apartado.
 - **8.5:** ¿Qué imprime? (intermedio)
 - **8.5:** Corregir un programa (avanzado)
 
+**Más práctica:** Lista plana de notas, Palabra al azar invertida, Hora al azar, Adivina la carta, Cajas con premio, Duelo de robots.
+
 ## Tema 9 · for y while: cuándo usar cada uno
 
 - **9.2:** Contar con los dos bucles (fácil)
 - **9.3:** Años hasta duplicar (intermedio)
+
+**Más práctica:** Cuenta de vocales.
 
 ## Tema 10 · Bucle for
 
@@ -82,6 +94,8 @@ Todos los ejercicios de la plataforma, por tema y apartado.
 - **10.7:** Palabras sin repetir (intermedio)
 - **10.8:** De for a comprehension (intermedio)
 
+**Más práctica:** Mayor de una lista, Palabras largas, La palabra más larga, Siglas sin palabras comunes, Quitar coincidencias, Cuánto cambió un orden, Datos de temperatura, Calendario de premios, Sensor de temperatura, Códigos sin duplicar, Ganadores con empate, Registro en una cadena.
+
 ## Tema 11 · Bucle while
 
 - **11.1:** Validar una edad (intermedio)
@@ -90,6 +104,8 @@ Todos los ejercicios de la plataforma, por tema y apartado.
 - **11.3:** Índices: invertir en la misma lista (avanzado)
 - **11.4:** ¿Qué imprime? (intermedio)
 - **11.4:** Corregir un programa (avanzado)
+
+**Más práctica:** Al menos cinco palabras, Contar una palabra en frases, Contar antes del cero, Tiro al blanco, Adivina en cinco.
 
 ## Tema 12 · Funciones
 
@@ -111,12 +127,16 @@ Todos los ejercicios de la plataforma, por tema y apartado.
 - **12.7:** Revisar código de una IA (intermedio)
 - **12.7:** Corregir un programa (avanzado)
 
+**Más práctica:** Reflejar y recortar, Tres promedios y una temperatura, Sin vocales, Mayor de edad y lista de invitados, Divisibles y palíndromos, Estadísticas de una lista, Sorteo con valor por defecto, Usuario y correo, Reemplazar por pares, Revisar una expresión, Texto cifrado ordenado, Costo de un viaje, Producto punto, Descuento al azar, Clave mezclada.
+
 ## Tema 13 · Diccionarios
 
 - **13.2:** Consultar sin error (fácil)
 - **13.3:** Sumar valores (fácil)
 - **13.3:** Índices: una lista dentro de un diccionario (fácil)
 - **13.4:** Agenda desde el teclado (intermedio)
+
+**Más práctica:** Ficha desde parámetros, Actualizar existencias, Quitar con cuidado, Matrículas en común, Codificar con palabras.
 
 ## Tema 14 · Bucles con diccionarios
 
@@ -134,11 +154,15 @@ Todos los ejercicios de la plataforma, por tema y apartado.
 - **14.6:** ¿Qué imprime? (intermedio)
 - **14.6:** Corregir un programa (avanzado)
 
+**Más práctica:** Frecuencia de palabras (práctica), Solo los aprobados, Promedios por persona, Puntajes de una partida, Resumen de compras, Tutorías por tutor, Reglas que fallan, Red de amigos, Etiquetas de moda, Agenda con menú, Combate por turnos, Ventas desde texto, Envíos por ciudad, Becas por carrera, Costo por palabras, Elecciones, Catálogo con descuento, Reporte por departamento.
+
 ## Tema 15 · NumPy: vectores y matrices
 
 - **15.1:** Estadísticas de un arreglo (fácil)
 - **15.2:** Filtrar temperaturas (intermedio)
 - **15.4:** Resumen por filas y columnas (avanzado)
+
+**Más práctica:** Población por continente, Animales por región.
 
 ## Tema 16 · Pandas
 
@@ -159,36 +183,4 @@ Todos los ejercicios de la plataforma, por tema y apartado.
 - **16.9:** ¿Qué imprime? (intermedio)
 - **16.9:** Corregir un programa (avanzado)
 
-## Enlaces de la web del curso
-
-Ejercicios originales de programacion.espol.edu.ec. Pendiente: estos cuadernos no se han abierto.
-
-### Variables y Tipos de Datos
-
-- [ ] **Fácil:** [Ejercicio Basico - Variables y Tipos de Datos](https://colab.research.google.com/drive/1Im_in899j7PS8_gLldZs9k8ELvYnRj_o?usp=sharing)
-- [ ] **Intermedio:** [Ejercicio Intermedio - Variables y Tipos de Datos](https://colab.research.google.com/drive/1Im_in899j7PS8_gLldZs9k8ELvYnRj_o?usp=sharing)
-- [ ] **Avanzado:** [Ejercicio Avanzado - Variables y Tipos de Datos](https://colab.research.google.com/drive/1Im_in899j7PS8_gLldZs9k8ELvYnRj_o?usp=sharing)
-
-### Estructuras de Control
-
-- [ ] **Fácil:** [Ejercicio Basico - Estructuras de Control](https://colab.research.google.com/drive/1qMz8N1KjLoLFgaoemU61nje0loXNX37a?usp=sharing)
-- [ ] **Intermedio:** [Ejercicio Intermedio - Estructuras de Control](https://colab.research.google.com/drive/1qMz8N1KjLoLFgaoemU61nje0loXNX37a?usp=sharing)
-- [ ] **Avanzado:** [Ejercicio Avanzado - Estructuras de Control](https://colab.research.google.com/drive/1qMz8N1KjLoLFgaoemU61nje0loXNX37a?usp=sharing)
-
-### Funciones
-
-- [ ] **Fácil:** [Ejercicio Basico - Funciones](https://colab.research.google.com/drive/1Im_in899j7PS8_gLldZs9k8ELvYnRj_o?usp=sharing)
-- [ ] **Intermedio:** [Ejercicio Intermedio - Funciones](https://colab.research.google.com/drive/1Im_in899j7PS8_gLldZs9k8ELvYnRj_o?usp=sharing)
-- [ ] **Avanzado:** [Ejercicio Avanzado - Funciones](https://colab.research.google.com/drive/1Im_in899j7PS8_gLldZs9k8ELvYnRj_o?usp=sharing)
-
-### Diccionarios
-
-- [ ] **Fácil:** [Ejercicio Basico - Diccionarios](https://colab.research.google.com/drive/1qMz8N1KjLoLFgaoemU61nje0loXNX37a?usp=sharing)
-- [ ] **Intermedio:** [Ejercicio Intermedio - Diccionarios](https://colab.research.google.com/drive/1qMz8N1KjLoLFgaoemU61nje0loXNX37a?usp=sharing)
-- [ ] **Avanzado:** [Ejercicio Avanzado - Diccionarios](https://colab.research.google.com/drive/1qMz8N1KjLoLFgaoemU61nje0loXNX37a?usp=sharing)
-
-### Procesamiento de Datos
-
-- [ ] **Fácil:** [Ejercicio Basico - NumPy y Pandas](https://colab.research.google.com/drive/1aTvPxPSIb5Mqstwbo4nB3PWhaPQg89p5?usp=sharing)
-- [ ] **Intermedio:** [Ejercicio Intermedio - CSV, Filtros y Sort con Pandas](https://colab.research.google.com/drive/1XNbBF2ea8tkVD74iM4TUDUMvWRn5HAX5?usp=sharing)
-- [ ] **Avanzado:** [Ejercicio Avanzado - GroupBy y Agregaciones](https://colab.research.google.com/drive/1up_PXoU2Qx-RGKlLoVRw4k5QPp6uYT0P?usp=sharing)
+**Más práctica:** Serie de localidades, Notas con índice, Series de condición, Bono e ingreso, Categoría, grupo y orden, Consulta con mínimo, Ventas por ciudad y fecha, Pasajeros de un barco, Tienda en línea, Consumo por persona, Notas que llegan como texto, Ventas de una cafetería, Pedidos de una tienda.

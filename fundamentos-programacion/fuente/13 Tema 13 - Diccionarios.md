@@ -124,6 +124,16 @@ Caso especial: `in` busca entre las claves, no entre los valores. Para buscar un
 
 **Practica:** Consultar sin error (fácil), en la sección Ejercicios.
 
+### Ejercicio: Productos en bodega
+
+Las claves de un diccionario son códigos y sus valores son listas `[nombre, precio, disponible]`. Escribe `disponibles(productos)`, que devuelve un diccionario de código y precio solo de los disponibles. Prueba con: `print(disponibles({"A1": ["pan", 0.3, True], "B2": ["te", 1.2, False]}))`
+
+**Salida esperada:**
+
+```text
+{'A1': 0.3}
+```
+
 ## 13.3 Modificar y métodos
 
 ### Modificar

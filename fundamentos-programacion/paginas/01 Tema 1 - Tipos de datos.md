@@ -199,6 +199,18 @@ Salida:
 
 Ante la duda, usa paréntesis: hacen el código más claro y evitan errores.
 
+### Ejercicio: Reparto de buses
+
+Un colegio lleva 437 personas en buses de 42 asientos. Sin crear variables, muestra por líneas cuántos buses se llenan, cuántas personas quedan sin asiento y cuántos buses hacen falta en total.
+
+**Salida esperada:**
+
+```text
+10
+17
+11
+```
+
 **Practica también:** Operaciones sin variables, en la sección Ejercicios.
 
 ## 1.3 Texto y valores booleanos

@@ -158,6 +158,20 @@ Caso especial: `split()` sin argumento corta por cualquier cantidad de espacios;
 
 **Practica:** Cambiar el formato de una fecha (intermedio), en la sección Ejercicios.
 
+### Ejercicio: Datos de un viaje
+
+Pide una línea con este formato: `BUS-204, Quito - Cuenca, 08:30 - 15:45`. Muestra por líneas el código, el origen, el destino y la duración en minutos.
+
+**Salida esperada:**
+
+```text
+Viaje: BUS-204, Quito - Cuenca, 08:30 - 15:45
+BUS-204
+Quito
+Cuenca
+435
+```
+
 **Practica también:** Procesar un registro, en la sección Ejercicios.
 
 ## 5.3 Errores típicos y práctica

@@ -1,0 +1,98 @@
+=== Fácil | 5.1 | Sumar dos precios
+Pide dos precios y muestra su suma con dos decimales.
+--- sol
+a = float(input("Precio 1: "))
+b = float(input("Precio 2: "))
+print(f"{a + b:.2f}")
+--- casos
+1.5 | 2.25
+10 | 0.5
+--- rev
+Sin convertir, `+` uniría los textos.
+
+=== Fácil | 5.1 | Decenas y unidades
+Pide un entero de dos cifras y muestra sus decenas y sus unidades con ese nombre.
+--- sol
+n = int(input("Número: "))
+print("Decenas:", n // 10)
+print("Unidades:", n % 10)
+--- casos
+34
+70
+--- rev
+Debe usar `//` y `%`, no texto.
+
+=== Intermedio | 5.1 | Eco de una palabra
+Pide una palabra y un número. Muestra `«palabra» tiene N letras` y luego la palabra repetida esa cantidad de veces, separada por `;` y sin `;` al final.
+--- sol
+palabra = input("Palabra: ").strip()
+n = int(input("Veces: "))
+print(f"«{palabra}» tiene {len(palabra)} letras")
+print((palabra + ";") * (n - 1) + palabra)
+--- casos
+Guayaquil | 3
+sol | 1
+--- rev
+El truco es repetir `n - 1` veces con separador y agregar la última.
+
+=== Intermedio | 5.1 | Ficha personal
+Pide nombre, apellido, edad y estatura en metros. Muestra `Apellido, Nombre`, ambos con mayúscula inicial; la edad del próximo año y la estatura en centímetros, sin decimales.
+--- sol
+nombre = input("Nombre: ").strip().capitalize()
+apellido = input("Apellido: ").strip().capitalize()
+edad = int(input("Edad: "))
+estatura = float(input("Estatura: "))
+print(f"{apellido}, {nombre}")
+print(edad + 1)
+print(f"{estatura * 100:.0f} cm")
+--- casos
+mArIa | RODAS | 20 | 1.68
+--- rev
+Limpia y convierte en la misma línea en que recibe.
+
+=== Avanzado | 5.2 | Datos de un viaje
+Pide una línea con este formato: `BUS-204, Quito - Cuenca, 08:30 - 15:45`. Muestra por líneas el código, el origen, el destino y la duración en minutos.
+--- sol
+partes = input("Viaje: ").split(", ")
+ruta = partes[1].split(" - ")
+horas = partes[2].split(" - ")
+salida = horas[0].split(":")
+llegada = horas[1].split(":")
+print(partes[0])
+print(ruta[0])
+print(ruta[1])
+print(int(llegada[0]) * 60 + int(llegada[1]) - int(salida[0]) * 60 - int(salida[1]))
+--- casos
+BUS-204, Quito - Cuenca, 08:30 - 15:45
+--- rev
+Se separa por niveles: primero bloques y después dentro de cada bloque.
+--- flags
+diapositiva
+
+=== Avanzado | 5.2 | Registro en una cadena
+Pide un registro como `7.5,6,8#Ana`. Muestra el nombre y el promedio de sus tres notas con dos decimales.
+--- sol
+notas, nombre = input("Registro: ").split("#")
+n = notas.split(",")
+print(nombre, f"{(float(n[0]) + float(n[1]) + float(n[2])) / 3:.2f}")
+--- casos
+7.5,6,8#Ana
+10,9,9.5#Luis
+--- rev
+`#` separa nombre y notas; la coma, cada nota.
+
+=== Intermedio | 5.1 | Vuelto en caja
+La caja solo tiene billetes de 5, billetes de 1 y monedas de 0.10. Pide el total y lo que entrega el cliente. Muestra el vuelto y cuántos de cada uno entrega, trabajando en centavos para evitar errores de decimales.
+--- sol
+total = float(input("Total: "))
+pago = float(input("Pago: "))
+centavos = round((pago - total) * 100)
+print(f"Vuelto: {centavos / 100:.2f}")
+print(centavos // 500)
+print(centavos % 500 // 100)
+print(centavos % 100 // 10)
+--- casos
+13.40 | 20
+2.90 | 10
+--- rev
+Pasar a enteros evita los errores de `float`, y `round` corrige el producto.

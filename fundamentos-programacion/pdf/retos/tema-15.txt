@@ -1,0 +1,189 @@
+=== Intermedio | 15.1 | Lista frente a arreglo
+Sin ejecutarlo, escribe lo que imprime cada línea.
+--- sol
+import numpy as np
+
+lista = [1, 2, 3]
+arreglo = np.array([1, 2, 3])
+print(lista * 2)
+print(arreglo * 2)
+print(lista + [4])
+print(arreglo + 4)
+print(np.array([1, 2.5]).dtype)
+print(arreglo.shape)
+--- rev
+En una lista, `*` y `+` trabajan con la lista completa; en un arreglo, con cada elemento.
+--- flags
+traza
+
+=== Intermedio | 15.1 | Crear arreglos
+Muestra, sin escribirlos a mano: los enteros de 0 a 9, los pares de 2 a 20, 5 valores igualmente separados entre 0 y 1, y un arreglo de 3 ceros.
+--- sol
+import numpy as np
+
+print(np.arange(10))
+print(np.arange(2, 21, 2))
+print(np.linspace(0, 1, 5))
+print(np.zeros(3))
+--- rev
+`arange` excluye el final; `linspace` lo incluye.
+
+=== Intermedio | 15.2 | Temperaturas de la semana
+Con `t = np.array([24, 31, 28, 35, 22, 29, 33])`, muestra promedio con dos decimales, la temperatura más alta y su día (desde 0), cuántos días superaron 30, y esos valores pasados a Fahrenheit (`c * 1.8 + 32`).
+--- sol
+import numpy as np
+
+t = np.array([24, 31, 28, 35, 22, 29, 33])
+print(f"{t.mean():.2f}")
+print(t.max(), t.argmax())
+print((t > 30).sum())
+print(t[t > 30] * 1.8 + 32)
+--- rev
+Contar con una máscara, y filtrar y operar en una sola expresión.
+
+=== Intermedio | 15.2 | Dos listas, un total
+Con `cantidades = np.array([3, 0, 5, 2])` y `precios = np.array([1.5, 4, 0.75, 10])`, sin bucles, muestra el valor por producto, el total, y el precio de los productos que sí se vendieron.
+--- sol
+import numpy as np
+
+cantidades = np.array([3, 0, 5, 2])
+precios = np.array([1.5, 4, 0.75, 10])
+print(cantidades * precios)
+print((cantidades * precios).sum())
+print(precios[cantidades > 0])
+--- rev
+Una máscara de un arreglo puede filtrar a otro del mismo tamaño.
+
+=== Avanzado | 15.2 | Filtro combinado
+Con `notas = np.array([4, 8.5, 6, 9, 3, 7, 10])`, muestra las notas de 6 a 9 inclusive, el promedio de las aprobadas (7 o más) con dos decimales, y las posiciones de las reprobadas con `np.where`. Reemplaza después las menores que 5 por 5 en una copia y muestra ambos arreglos.
+--- sol
+import numpy as np
+
+notas = np.array([4, 8.5, 6, 9, 3, 7, 10])
+print(notas[(notas >= 6) & (notas <= 9)])
+print(f"{notas[notas >= 7].mean():.2f}")
+print(np.where(notas < 7)[0])
+copia = notas.copy()
+copia[copia < 5] = 5
+print(copia)
+print(notas)
+--- rev
+`&` necesita paréntesis y `.copy()` protege el original.
+
+=== Avanzado | 15.3 | Vista o copia
+Sin ejecutarlo, escribe lo que imprime este programa.
+--- sol
+import numpy as np
+
+m = np.array([[1, 2, 3], [4, 5, 6]])
+fila = m[0]
+fila[0] = 99
+copia = m[1].copy()
+copia[0] = 77
+print(m)
+print(copia)
+print(m[:, 1:])
+print(m[1, 2], m.shape)
+--- rev
+Una rebanada apunta a los mismos datos; `copy` crea otros.
+--- flags
+traza
+
+=== Avanzado | 15.3 | Partes de una matriz
+Con `m = np.arange(1, 13).reshape(3, 4)`, muestra la matriz, la segunda fila, la última columna, el bloque central formado por las filas 0 y 1 con las columnas 1 y 2, y las esquinas sumadas.
+--- sol
+import numpy as np
+
+m = np.arange(1, 13).reshape(3, 4)
+print(m)
+print(m[1])
+print(m[:, -1])
+print(m[:2, 1:3])
+print(m[0, 0] + m[0, -1] + m[-1, 0] + m[-1, -1])
+--- rev
+Primero las filas, luego las columnas, separadas por coma.
+
+=== Avanzado | 15.4 | Notas por estudiante y examen
+En `notas = np.array([[7, 8, 9], [5, 6, 10], [9, 9, 4], [6, 7, 7]])`, cada fila es una persona y cada columna un examen. Muestra el promedio por persona con un decimal, el promedio por examen con un decimal, quién tuvo el mejor promedio, qué examen fue el más difícil y cuántas notas son menores que 6.
+--- sol
+import numpy as np
+
+notas = np.array([[7, 8, 9], [5, 6, 10], [9, 9, 4], [6, 7, 7]])
+print(notas.mean(axis=1).round(1))
+print(notas.mean(axis=0).round(1))
+print(notas.mean(axis=1).argmax())
+print(notas.mean(axis=0).argmin())
+print((notas < 6).sum())
+--- rev
+`axis=1` da un valor por fila y `axis=0`, por columna.
+
+=== Avanzado | 15.4 | Ventas de tres tiendas
+En `v = np.array([[120, 90, 60], [80, 110, 70], [50, 40, 90]])`, las filas son tiendas y las columnas productos. Con `precios = np.array([2, 1.5, 3])`, muestra los ingresos de cada tienda, los de cada producto, y la tienda más rentable.
+--- sol
+import numpy as np
+
+v = np.array([[120, 90, 60], [80, 110, 70], [50, 40, 90]])
+precios = np.array([2, 1.5, 3])
+ingresos = v * precios
+print(ingresos.sum(axis=1))
+print(ingresos.sum(axis=0))
+print(ingresos.sum(axis=1).argmax())
+--- rev
+La difusión aplica el precio a cada fila de la matriz.
+
+=== Avanzado | 15.5 | Producto de matrices
+Con `a = np.array([[1, 2], [3, 4]])` y `b = np.array([[0, 1], [1, 0]])`, muestra el producto elemento por elemento, el producto matricial, la transpuesta de `a`, y `a` como una sola fila con `reshape`.
+--- sol
+import numpy as np
+
+a = np.array([[1, 2], [3, 4]])
+b = np.array([[0, 1], [1, 0]])
+print(a * b)
+print(a @ b)
+print(a.T)
+print(a.reshape(1, 4))
+--- rev
+`*` y `@` son operaciones distintas: se debe saber cuál pide el problema.
+
+=== Desafío | 15.4 | Nota final ponderada
+En una matriz con 4 personas y 3 evaluaciones, las ponderaciones son `pesos = np.array([0.3, 0.3, 0.4])`. Con `n = np.array([[70, 80, 75], [85, 88, 90], [60, 70, 20], [95, 40, 60]])`, muestra la nota final de cada persona con un decimal, cuántas aprobaron con 70 o más y sus posiciones, y la evaluación con mayor desviación con `.std(axis=0)`.
+--- sol
+import numpy as np
+
+n = np.array([[70, 80, 75], [85, 88, 90], [60, 70, 20], [95, 40, 60]])
+pesos = np.array([0.3, 0.3, 0.4])
+final = (n * pesos).sum(axis=1)
+print(final.round(1))
+print((final >= 70).sum())
+print(np.where(final >= 70)[0])
+print(n.std(axis=0).argmax())
+--- rev
+Multiplicar y luego sumar por fila es un promedio ponderado sin bucles.
+
+=== Desafío | 15.3 | Control de calidad
+En `lecturas = np.array([[21, 22, 90], [20, -5, 23], [22, 21, 24], [95, 20, 19]])`, cada fila es una hora y cada columna un sensor. Un valor es inválido si es menor que 0 o mayor que 50. Muestra cuántos inválidos hay, cuántos por sensor, las horas sin ningún inválido y el promedio de los válidos con dos decimales.
+--- sol
+import numpy as np
+
+lecturas = np.array([[21, 22, 90], [20, -5, 23], [22, 21, 24], [95, 20, 19]])
+malas = (lecturas < 0) | (lecturas > 50)
+print(malas.sum())
+print(malas.sum(axis=0))
+print(np.where(malas.sum(axis=1) == 0)[0])
+print(f"{lecturas[~malas].mean():.2f}")
+--- rev
+Una máscara también es una matriz, y `~` la invierte.
+
+=== Desafío | 15.5 | Normalizar por columna
+En `d = np.array([[10, 200], [20, 400], [30, 600]])`, cada columna tiene otra escala. Lleva cada columna al rango de 0 a 1 restando su mínimo y dividiendo para su rango, sin bucles. Muestra el resultado y el promedio de cada fila.
+--- sol
+import numpy as np
+
+d = np.array([[10, 200], [20, 400], [30, 600]])
+minimo = d.min(axis=0)
+rango = d.max(axis=0) - minimo
+normal = (d - minimo) / rango
+print(normal)
+print(normal.mean(axis=1))
+--- rev
+La difusión aplica una fila de mínimos a toda la matriz.

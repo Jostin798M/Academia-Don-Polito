@@ -1,0 +1,77 @@
+=== Fácil | 4.3 | Primeras letras
+Con `palabra = "programacion"`, muestra sus tres primeros caracteres, los dos últimos y la palabra al revés.
+--- sol
+palabra = "programacion"
+print(palabra[:3])
+print(palabra[-2:])
+print(palabra[::-1])
+--- rev
+Que combine rebanadas con índices negativos.
+
+=== Fácil | 4.3 | Palabra espejo
+Con `base = "tambor"`, muestra la palabra seguida de su reflejo: `tamborrobmat`.
+--- sol
+base = "tambor"
+print(base + base[::-1])
+--- rev
+`[::-1]` invierte y `+` une.
+
+=== Intermedio | 4.3 | Cambiar solo la última
+Con `frase = "los locos sonrien"`, reemplaza por `a` únicamente la última `o`. `rfind` da la posición de la última aparición.
+--- sol
+frase = "los locos sonrien"
+p = frase.rfind("o")
+print(frase[:p] + "a" + frase[p + 1:])
+--- rev
+`replace` cambiaría todas: se arma con rebanadas.
+
+=== Intermedio | 4.2 | Cuatro vistas de una clave
+Con `clave = "Guayas"`, muestra: la clave cambiando cada `a` por `e`, sus dos últimos caracteres, la clave al revés, y tantos asteriscos como letras tenga, separados por espacios.
+--- sol
+clave = "Guayas"
+print(clave.replace("a", "e"))
+print(clave[-2:])
+print(clave[::-1])
+print("* " * len(clave))
+--- rev
+Cada vista parte del original, porque los métodos no lo modifican.
+
+=== Intermedio | 4.3 | Pista para adivinar
+Con `secreta = "biblioteca"`, muestra la primera letra, tantos guiones bajos como letras intermedias, y la última.
+--- sol
+secreta = "biblioteca"
+print(secreta[0] + "_" * (len(secreta) - 2) + secreta[-1])
+--- rev
+La cantidad de guiones debe calcularse con `len`.
+
+=== Avanzado | 4.2 | Clave desde un nombre
+Con `nombre = "Valeria Quinde Mora"`, crea una clave: los 7 primeros caracteres más los 2 últimos, en minúsculas y sin espacios; después cambia cada `a` por `@`, cada `e` por `3` y agrega la longitud del nombre original al final.
+--- sol
+nombre = "Valeria Quinde Mora"
+base = (nombre[:7] + nombre[-2:]).lower().replace(" ", "")
+print(base.replace("a", "@").replace("e", "3") + str(len(nombre)))
+--- rev
+Se trabaja con rebanadas y una cadena de métodos, en el orden pedido.
+
+=== Avanzado | 4.2 | Limpiar un correo
+Con `sucio = "  MaRiA.Paz@EsPoL.Edu.Ec;  "`, quita los espacios y el punto y coma final, pasa todo a minúsculas y cambia los puntos por guiones bajos. Muestra además en qué posición quedó la arroba.
+--- sol
+sucio = "  MaRiA.Paz@EsPoL.Edu.Ec;  "
+limpio = sucio.strip().replace(";", "").lower().replace(".", "_")
+print(limpio)
+print(limpio.find("@"))
+--- rev
+El orden importa: primero se limpia y luego se transforma.
+
+=== Intermedio | 4.3 | Serial de un equipo
+Con `serial = "EQ-2026-00731-X"`, muestra por líneas el prefijo, el año, el número sin los ceros de la izquierda y la letra final. Usa rebanadas, y `lstrip("0")` para los ceros.
+--- sol
+serial = "EQ-2026-00731-X"
+print(serial[:2])
+print(serial[3:7])
+print(serial[8:13].lstrip("0"))
+print(serial[-1])
+--- rev
+`lstrip` quita caracteres solo por la izquierda.
+--- flags
+diapositiva

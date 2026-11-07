@@ -262,6 +262,20 @@ Salida:
 
 **Practica:** Columna calculada (fácil), en la sección Ejercicios.
 
+### Ejercicio: Nota ponderada y piso
+
+Crea una tabla con `Parcial`, `Proyecto` y `Examen` para `Rosa` (70, 80, 75), `Saul` (85, 88, 90) e `Ivan` (60, 70, 20), con los nombres como índice. Sube a 50 cualquier examen menor con `mask`. Crea `Final` con 30 %, 30 % y 40 %. Muestra quién tiene la mejor nota con `idxmax`, y cuántos aprobaron con 70 o más.
+
+**Salida esperada:**
+
+```text
+Rosa    75.0
+Saul    87.9
+Ivan    59.0
+Saul
+2
+```
+
 ## 16.4 Mirar y describir la tabla
 
 ### Lo primero: mirar los datos

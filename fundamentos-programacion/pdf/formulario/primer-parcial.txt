@@ -1,0 +1,81 @@
+## Mostrar y pedir datos
+print() ¦ Cualquier tipo ¦ Muestra valores en pantalla. `sep` va entre valores y `end` al final. ¦ print(1, 2, sep="-", end="!\n") ¦ No
+input() ¦ Devuelve str ¦ Espera lo que se escribe y lo devuelve siempre como texto. ¦ #edad = int(input("Edad: ")) ¦ No
+type() ¦ Cualquier tipo ¦ Dice de qué tipo es un valor. ¦ print(type(8.5)) ¦ No
+len() ¦ str, list, tuple, range, dict ¦ Cuenta caracteres o elementos. ¦ print(len("hola"), len([1, 2])) ¦ No
+## Convertir y redondear
+int() ¦ str, float, bool ¦ Crea un entero. Recorta decimales hacia el cero. ¦ print(int("42"), int(7.9), int(-7.9)) ¦ No: devuelve otro valor
+float() ¦ str, int ¦ Crea un decimal. Usa punto, no coma. ¦ print(float("3.5"), float(4)) ¦ No: devuelve otro valor
+str() ¦ Cualquier tipo ¦ Crea un texto con el valor. ¦ print(str(100) + " puntos") ¦ No: devuelve otro valor
+bool() ¦ Cualquier tipo ¦ Es falso con cero, vacío o None; verdadero en lo demás. ¦ print(bool(0), bool(""), bool("no")) ¦ No: devuelve otro valor
+round() ¦ int, float ¦ Redondea; con .5 va al par más cercano. ¦ print(round(7.456, 2), round(2.5), round(3.5)) ¦ No: devuelve otro valor
+abs() ¦ int, float ¦ Da el valor absoluto. ¦ print(abs(-3.5)) ¦ No: devuelve otro valor
+## Operadores
+// ¦ int, float ¦ División entera, hacia abajo. ¦ print(17 // 5, -7 // 2) ¦ No
+% ¦ int, float ¦ Resto de la división. ¦ print(17 % 5, 4827 % 10) ¦ No
+** ¦ int, float ¦ Potencia; va de derecha a izquierda. ¦ print(2 ** 5, 2 ** 3 ** 2, 144 ** 0.5) ¦ No
++= -= *= /= //= %= ¦ Números; += y *= también con str y list ¦ Calcula y guarda en la misma variable. ¦ n = 5; n += 2; print(n) ¦ Sí: la variable pasa a otro valor; con list cambia la misma lista
+in, not in ¦ str, list, tuple, dict (claves) ¦ Pregunta si algo está. ¦ print("a" in "casa", 3 in [1, 2]) ¦ No
+and, or, not ¦ bool ¦ Combinan condiciones. and y or se detienen apenas saben la respuesta. ¦ print(True and False, True or False, not True) ¦ No
+## f-strings
+f"{x:.2f}" ¦ int, float ¦ Muestra con 2 decimales. ¦ print(f"{8.6666:.2f}") ¦ No: crea otro texto
+f"{x:,.2f}" ¦ int, float ¦ Agrega separador de miles. ¦ print(f"{1234567.891:,.2f}") ¦ No: crea otro texto
+f"{x:.1%}" ¦ int, float ¦ Muestra como porcentaje. ¦ print(f"{0.256:.1%}") ¦ No: crea otro texto
+f"{x:>8}" f"{x:<8}" f"{x:^8}" ¦ Cualquier tipo ¦ Alinea en un ancho: derecha, izquierda o centro. ¦ print(f"[{'Ana':>6}][{'Ana':<6}][{'Ana':^6}]") ¦ No: crea otro texto
+f"{x:02d}" ¦ int ¦ Rellena con ceros hasta ese ancho. ¦ print(f"{7:02d}:{5:02d}") ¦ No: crea otro texto
+## Texto: índices y rebanadas
+t[i] ¦ str, list, tuple ¦ Da el elemento en la posición i; -1 es el último. Fuera de rango da IndexError. ¦ t = "Python"; print(t[0], t[-1]) ¦ No
+t[a:b:paso] ¦ str, list, tuple ¦ Da una parte. b no se incluye. Nunca da error de índice. ¦ t = "Python"; print(t[0:3], t[::-1], t[::2]) ¦ No: crea otra secuencia
+## Métodos de texto (str)
+.upper() ¦ str ¦ Devuelve todo en mayúsculas. ¦ print("ana".upper()) ¦ No: str es inmutable
+.lower() ¦ str ¦ Devuelve todo en minúsculas. ¦ print("ANA".lower()) ¦ No: str es inmutable
+.title() ¦ str ¦ Inicial mayúscula en cada palabra. ¦ print("ana paz".title()) ¦ No: str es inmutable
+.capitalize() ¦ str ¦ Inicial mayúscula solo en la primera palabra. ¦ print("ana PAZ".capitalize()) ¦ No: str es inmutable
+.strip() ¦ str ¦ Quita espacios y saltos de línea de los extremos. ¦ print("[" + "  ana ".strip() + "]") ¦ No: str es inmutable
+.lstrip() .rstrip() ¦ str ¦ Quita solo a la izquierda o a la derecha. Admiten qué caracteres quitar. ¦ print("00731".lstrip("0"), "ok!!".rstrip("!")) ¦ No: str es inmutable
+.replace(a, b) ¦ str ¦ Cambia todas las apariciones de a por b. ¦ print("casa".replace("a", "e")) ¦ No: str es inmutable
+.count(x) ¦ str, list, tuple ¦ Cuenta cuántas veces aparece. ¦ print("banana".count("a")) ¦ No
+.find(x) ¦ str ¦ Da la primera posición, o -1 si no está. ¦ print("casa".find("s"), "casa".find("z")) ¦ No
+.rfind(x) ¦ str ¦ Da la última posición, o -1. ¦ print("casa".rfind("a")) ¦ No
+.index(x) ¦ str, list, tuple ¦ Da la primera posición. Si no está, da error. ¦ print("casa".index("a"), [5, 7].index(7)) ¦ No
+.startswith(x) .endswith(x) ¦ str ¦ Pregunta cómo empieza o termina. ¦ print("a.ec".endswith(".ec"), "ana".startswith("x")) ¦ No
+.isdigit() ¦ str ¦ Verdadero si no está vacío y son solo dígitos. "-5" y "3.5" dan False. ¦ print("42".isdigit(), "-5".isdigit(), "".isdigit()) ¦ No
+.isalpha() ¦ str ¦ Verdadero si son solo letras. ¦ print("ana".isalpha(), "ana1".isalpha()) ¦ No
+.isalnum() ¦ str ¦ Verdadero si son solo letras y dígitos. ¦ print("a1".isalnum(), "a 1".isalnum()) ¦ No
+.split(sep) ¦ str ¦ Corta y devuelve una lista de textos. Sin argumento, ignora espacios de más. ¦ print("a,b".split(","), " a  b ".split()) ¦ No: devuelve una lista nueva
+sep.join(lista) ¦ str, con lista de textos ¦ Une los textos con ese separador. ¦ print(" - ".join(["a", "b"])) ¦ No: devuelve otro texto
+## Listas (list)
+list() ¦ str, tuple, range, dict ¦ Crea una lista nueva. ¦ print(list("abc"), list(range(3))) ¦ No: crea otra lista
+.append(x) ¦ list ¦ Agrega x al final. Devuelve None. ¦ l = [1]; l.append(2); print(l) ¦ Sí
+.extend(otra) ¦ list ¦ Agrega cada elemento de otra. ¦ l = [1]; l.extend([2, 3]); print(l) ¦ Sí
+.insert(i, x) ¦ list ¦ Coloca x antes de la posición i. Lo demás se mueve. ¦ l = [1, 3]; l.insert(1, 2); print(l) ¦ Sí
+.pop(i) ¦ list, dict ¦ Quita y devuelve; sin i, el último. ¦ l = [1, 2, 3]; print(l.pop(), l) ¦ Sí
+.remove(x) ¦ list ¦ Quita la primera aparición. Si no está, da error. ¦ l = [1, 2, 1]; l.remove(1); print(l) ¦ Sí
+.sort() ¦ list ¦ Ordena la misma lista. Devuelve None. ¦ l = [3, 1, 2]; l.sort(reverse=True); print(l) ¦ Sí
+.reverse() ¦ list ¦ Invierte la misma lista. Devuelve None. ¦ l = [1, 2, 3]; l.reverse(); print(l) ¦ Sí
+.clear() ¦ list, dict ¦ Vacía el contenido. ¦ l = [1, 2]; l.clear(); print(l) ¦ Sí
+.copy() ¦ list, dict ¦ Crea una copia superficial. Igual que l[:]. ¦ l = [1]; c = l.copy(); c.append(2); print(l, c) ¦ No: la copia es otra lista
+sorted() ¦ list, str, tuple, dict ¦ Devuelve una lista nueva ordenada. ¦ l = [3, 1]; print(sorted(l), l) ¦ No
+sum() ¦ list, tuple, range (números) ¦ Suma los elementos. ¦ print(sum([1, 2, 3])) ¦ No
+max() min() ¦ list, tuple, str, varios valores ¦ Dan el mayor o el menor. ¦ print(max([4, 9]), min(4, 9)) ¦ No
+b = a ¦ list, dict ¦ No copia: crea otro nombre para la misma lista. ¦ a = [1]; b = a; b.append(2); print(a) ¦ Sí: ambos nombres ven el cambio
+## Tuplas (tuple)
+tuple() ¦ list, str, range ¦ Crea una tupla, que no se puede modificar. ¦ print(tuple([1, 2])) ¦ No: crea otra
+a, b = t ¦ tuple, list ¦ Desempaqueta: cada variable recibe un elemento. ¦ a, b = (3, 4); print(a, b) ¦ No cambia t; crea las variables
+## Recorrer
+range() ¦ int ¦ Da una secuencia de enteros. El final no se incluye. ¦ print(list(range(2, 9, 3))) ¦ No
+enumerate() ¦ list, str, tuple ¦ Da la posición y el elemento en cada vuelta. ¦ print(list(enumerate(["a", "b"], 1))) ¦ No
+zip() ¦ Dos o más secuencias ¦ Forma parejas. Se detiene en la más corta. ¦ print(list(zip([1, 2], ["a", "b"]))) ¦ No
+[x for x in l if c] ¦ list, str, range ¦ Crea una lista: el if del final filtra. ¦ print([x * 2 for x in [1, 2, 3] if x > 1]) ¦ No: crea otra lista
+## Módulo random (import random)
+random.seed(n) ¦ int ¦ Fija la secuencia para poder repetirla. ¦ random.seed(7); print(random.randint(1, 6)) ¦ Cambia el estado del generador, no tus datos
+random.randint(a, b) ¦ int ¦ Entero al azar, incluidos a y b. ¦ random.seed(1); print(random.randint(1, 100)) ¦ No
+random.random() ¦ Sin datos ¦ Decimal al azar entre 0 y 1. ¦ random.seed(1); print(round(random.random(), 3)) ¦ No
+random.choice(l) ¦ list, str, tuple ¦ Elige un elemento. ¦ random.seed(1); print(random.choice(["a", "b", "c"])) ¦ No
+random.sample(l, k) ¦ list, range ¦ Elige k elementos sin repetir, en una lista nueva. ¦ random.seed(1); print(random.sample(range(10), 3)) ¦ No
+random.shuffle(l) ¦ list ¦ Desordena la misma lista. Devuelve None. ¦ random.seed(1); l = [1, 2, 3]; random.shuffle(l); print(l) ¦ Sí
+## Funciones
+def f(a, b=1): ¦ Cualquier tipo ¦ Define una función. b tiene un valor por defecto, que va al final. ¦ def doble(x=2): return x * 2
+print(doble(), doble(5)) ¦ No, salvo que modifique una lista recibida
+return ¦ Cualquier tipo ¦ Termina y entrega un valor. Sin return, devuelve None. ¦ def f(): return 1, 2
+print(f()) ¦ No

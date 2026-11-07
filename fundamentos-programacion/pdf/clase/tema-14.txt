@@ -1,0 +1,355 @@
+=== Intermedio | 14.2 | Frecuencia de palabras (práctica)
+Escribe `contar_palabras(texto)`, que devuelve un diccionario con la frecuencia de cada palabra, sin distinguir mayúsculas.
+--- sol
+def contar_palabras(texto):
+    cuenta = {}
+    for p in texto.lower().split():
+        cuenta[p] = cuenta.get(p, 0) + 1
+    return cuenta
+--- llamadas
+print(contar_palabras("Sol mar sol"))
+--- rev
+Es el patrón de acumular con `get`.
+
+=== Intermedio | 14.5 | Solo los aprobados
+Escribe `aprobados(notas)`, que devuelve un diccionario con quienes tienen 70 o más. Después `invertir(d)`, para valores únicos.
+--- sol
+def aprobados(notas):
+    salida = {}
+    for nombre, nota in notas.items():
+        if nota >= 70:
+            salida[nombre] = nota
+    return salida
+
+def invertir(d):
+    salida = {}
+    for k, v in d.items():
+        salida[v] = k
+    return salida
+--- llamadas
+print(aprobados({"Rita": 90, "Saul": 55}))
+print(invertir({"a": 1, "b": 2}))
+--- rev
+No se modifica el original mientras se recorre.
+
+=== Intermedio | 14.3 | Promedios por persona
+Escribe `promedios(notas)`. Las claves son nombres y los valores son listas. Devuelve el promedio de cada persona, redondeado a dos decimales.
+--- sol
+def promedios(notas):
+    salida = {}
+    for nombre, lista in notas.items():
+        salida[nombre] = round(sum(lista) / len(lista), 2)
+    return salida
+--- llamadas
+print(promedios({"Rita": [80, 90, 75], "Saul": [60, 70]}))
+--- rev
+`items` entrega nombre y lista a la vez.
+
+=== Intermedio | 14.4 | Puntajes de una partida
+Lee entradas `nombre, puntaje` hasta `FIN`. Sin distinguir mayúsculas en `FIN`. Si un nombre se repite, suma. Muestra cada persona y el total del equipo.
+--- sol
+puntos = {}
+linea = input("Entrada: ")
+while linea.upper() != "FIN":
+    nombre, valor = linea.split(",")
+    nombre = nombre.strip()
+    puntos[nombre] = puntos.get(nombre, 0) + int(valor)
+    linea = input("Entrada: ")
+for nombre, valor in puntos.items():
+    print(nombre, valor)
+print(sum(puntos.values()))
+--- casos
+ana, 30 | luis, 25 | ana, 5 | fin
+--- rev
+`strip` limpia el espacio después de la coma.
+
+=== Avanzado | 14.3 | Agrupar por categoría
+Escribe `agrupar(productos)`. Recibe una lista de diccionarios con `nombre` y `categoria`. Devuelve un diccionario con la lista de nombres por categoría.
+--- sol
+def agrupar(productos):
+    salida = {}
+    for p in productos:
+        categoria = p["categoria"]
+        if categoria not in salida:
+            salida[categoria] = []
+        salida[categoria].append(p["nombre"])
+    return salida
+--- llamadas
+print(agrupar([{"nombre": "pan", "categoria": "comida"}, {"nombre": "sal", "categoria": "comida"}]))
+--- rev
+Primero la lista vacía, después `append`.
+--- flags
+diapositiva
+
+=== Avanzado | 14.3 | Resumen de compras
+Escribe `resumen(compras)`. Recibe una lista de diccionarios con `cliente`, `item` y `costo`. Devuelve dos diccionarios: los ítems por cliente y el total gastado por cliente.
+--- sol
+def resumen(compras):
+    items = {}
+    gastos = {}
+    for c in compras:
+        cliente = c["cliente"]
+        if cliente not in items:
+            items[cliente] = []
+        items[cliente].append(c["item"])
+        gastos[cliente] = gastos.get(cliente, 0) + c["costo"]
+    return items, gastos
+--- llamadas
+print(resumen([{"cliente": "a1", "item": "pan", "costo": 2}, {"cliente": "b2", "item": "te", "costo": 3}, {"cliente": "a1", "item": "sal", "costo": 1}]))
+--- rev
+Dos acumuladores paralelos, uno por dato.
+
+=== Avanzado | 14.5 | Tutorías por tutor
+Escribe `por_tutor(asignaciones)`. Cada elemento tiene `matricula`, `tutor` y `alumno`. Devuelve, por matrícula del tutor, su nombre y la lista de alumnos, sin repetir. El valor será una lista `[nombre, alumnos]`.
+--- sol
+def por_tutor(asignaciones):
+    salida = {}
+    for a in asignaciones:
+        m = a["matricula"]
+        if m not in salida:
+            salida[m] = [a["tutor"], []]
+        if a["alumno"] not in salida[m][1]:
+            salida[m][1].append(a["alumno"])
+    return salida
+--- llamadas
+print(por_tutor([{"matricula": "2019", "tutor": "Eva", "alumno": "Rui"}, {"matricula": "2019", "tutor": "Eva", "alumno": "Sol"}, {"matricula": "2020", "tutor": "Ian", "alumno": "Rui"}, {"matricula": "2019", "tutor": "Eva", "alumno": "Rui"}]))
+--- rev
+La posición 1 del valor contiene otra lista.
+--- flags
+permitir=anidada
+
+=== Avanzado | 14.5 | Reglas que fallan
+Escribe `validar(usuarios)`. Cada usuario tiene `nombre`, `edad` y `correo`. Devuelve un diccionario con estas claves: `MenorEdad` (menos de 18), `CorreoInvalido` (sin `@`) y `SinNombre` (vacío). Cada una lleva la lista de posiciones que incumplen. Solo aparecen las reglas incumplidas.
+--- sol
+def validar(usuarios):
+    errores = {}
+    for i, u in enumerate(usuarios):
+        fallas = []
+        if u["edad"] < 18:
+            fallas.append("MenorEdad")
+        if "@" not in u["correo"]:
+            fallas.append("CorreoInvalido")
+        if u["nombre"] == "":
+            fallas.append("SinNombre")
+        for falla in fallas:
+            errores[falla] = errores.get(falla, []) + [i]
+    return errores
+--- llamadas
+print(validar([{"nombre": "Rita", "edad": 20, "correo": "r@a.ec"}, {"nombre": "", "edad": 15, "correo": "sinarroba"}, {"nombre": "Ian", "edad": 17, "correo": "i@a.ec"}]))
+--- rev
+Una persona puede fallar varias reglas: son `if` separados.
+
+=== Avanzado | 14.1 | Red de amigos
+Las claves son usuarios y los valores la lista de quienes siguen. Escribe `seguidores(red, usuario)`, `mutuos(red)`, que devuelve las parejas ordenadas en tuplas que se siguen mutuamente, sin repetir.
+--- sol
+def seguidores(red, usuario):
+    salida = []
+    for quien, lista in red.items():
+        if usuario in lista:
+            salida.append(quien)
+    return salida
+
+def mutuos(red):
+    parejas = []
+    for a, lista in red.items():
+        for b in lista:
+            if a < b and a in red.get(b, []):
+                parejas.append((a, b))
+    return parejas
+--- llamadas
+red = {"@ana": ["@leo", "@mia"], "@leo": ["@ana"], "@mia": ["@leo"]}
+print(seguidores(red, "@leo"))
+print(mutuos(red))
+--- rev
+`a < b` evita registrar la misma pareja dos veces.
+
+=== Avanzado | 14.2 | Etiquetas de moda
+Escribe `tendencias(publicaciones)`. Las claves son usuarios y los valores son listas de mensajes. Una etiqueta es cualquier palabra que empiece con `#`. Devuelve un diccionario de frecuencia de etiquetas, en minúsculas, y la más usada.
+--- sol
+def tendencias(publicaciones):
+    cuenta = {}
+    for mensajes in publicaciones.values():
+        for mensaje in mensajes:
+            for p in mensaje.split():
+                if p.startswith("#"):
+                    p = p.lower()
+                    cuenta[p] = cuenta.get(p, 0) + 1
+    mejor = ""
+    mayor = 0
+    for etiqueta, veces in cuenta.items():
+        if veces > mayor:
+            mayor = veces
+            mejor = etiqueta
+    return cuenta, mejor
+--- llamadas
+print(tendencias({"@ana": ["hola #Gye", "#gye y #mar"], "@leo": ["vamos #MAR #gye"]}))
+--- rev
+Tres niveles de recorrido: usuario, mensaje, palabra.
+
+=== Avanzado | 14.4 | Agenda con menú
+Parte de una agenda vacía. Lee opciones: `a` agrega o reemplaza (pide nombre y teléfono), `b` busca (muestra el teléfono o `No está`), `l` lista en orden alfabético, `s` sale.
+--- sol
+agenda = {}
+op = input("Opción: ")
+while op != "s":
+    if op == "a":
+        nombre = input("Nombre: ")
+        agenda[nombre] = input("Teléfono: ")
+    elif op == "b":
+        print(agenda.get(input("Nombre: "), "No está"))
+    elif op == "l":
+        for nombre in sorted(agenda):
+            print(nombre, agenda[nombre])
+    op = input("Opción: ")
+--- casos
+a | Rita | 099 | a | Ian | 098 | b | Rita | b | Eva | l | s
+--- rev
+Asignar sirve para agregar y para reemplazar.
+
+=== Avanzado | 14.4 | Combate por turnos
+`a = {"nombre": "Kira", "ataque": 7, "vida": 20}` y `b = {"nombre": "Thor", "ataque": 5, "vida": 25}`. `a` empieza. En cada turno, quien ataca le resta su ataque a la vida del otro. Termina cuando la vida de alguien llega a 0 o menos. Muestra cuántos turnos hubo y el ganador.
+--- sol
+a = {"nombre": "Kira", "ataque": 7, "vida": 20}
+b = {"nombre": "Thor", "ataque": 5, "vida": 25}
+turnos = 0
+atacante = a
+defensor = b
+while a["vida"] > 0 and b["vida"] > 0:
+    defensor["vida"] -= atacante["ataque"]
+    atacante, defensor = defensor, atacante
+    turnos += 1
+print(turnos)
+print(a["nombre"] if a["vida"] > 0 else b["nombre"])
+--- rev
+Intercambiar los nombres evita duplicar el código del turno.
+
+=== Avanzado | 14.4 | Ventas desde texto
+Lee líneas `producto;cantidad;precio` hasta `FIN`. Muestra el producto con mayores ingresos, cuánto dio y el total general con dos decimales.
+--- sol
+ingresos = {}
+linea = input("Venta: ")
+while linea != "FIN":
+    p, c, v = linea.split(";")
+    ingresos[p] = ingresos.get(p, 0) + int(c) * float(v)
+    linea = input("Venta: ")
+mejor = ""
+mayor = 0
+for p, valor in ingresos.items():
+    if valor > mayor:
+        mayor = valor
+        mejor = p
+print(mejor, f"{mayor:.2f}")
+print(f"{sum(ingresos.values()):.2f}")
+--- casos
+Teclado;3;25.5 | Mouse;2;10 | Teclado;1;25.5 | FIN
+--- rev
+Acumular y buscar el mayor son dos pasos separados.
+
+=== Avanzado | 14.5 | Envíos por ciudad
+Las claves son ciudades y los valores listas de envíos con `cliente` y `peso`. Escribe `pesos_altos(envios, limite)`, que devuelve por ciudad la lista de clientes que superan el límite, incluyendo solo ciudades con alguno; y `ciudad_mas_cargada(envios)`.
+--- sol
+def pesos_altos(envios, limite):
+    salida = {}
+    for ciudad, lista in envios.items():
+        for e in lista:
+            if e["peso"] > limite:
+                salida[ciudad] = salida.get(ciudad, []) + [e["cliente"]]
+    return salida
+
+def ciudad_mas_cargada(envios):
+    mejor = ""
+    mayor = -1
+    for ciudad, lista in envios.items():
+        total = 0
+        for e in lista:
+            total += e["peso"]
+        if total > mayor:
+            mayor = total
+            mejor = ciudad
+    return mejor
+--- llamadas
+datos = {"Quito": [{"cliente": "Rui", "peso": 12}, {"cliente": "Sol", "peso": 3}], "Loja": [{"cliente": "Ian", "peso": 4}]}
+print(pesos_altos(datos, 10))
+print(ciudad_mas_cargada(datos))
+--- rev
+Un diccionario de listas de diccionarios se recorre por capas.
+
+=== Avanzado | 14.3 | Becas por carrera
+Cada línea de `filas` es `nombre,carrera,promedio`. Escribe `becas(filas)`, que devuelve por carrera el nombre de quien tiene mejor promedio, y si empatan, de la que apareció primero.
+--- sol
+def becas(filas):
+    mejor = {}
+    nota = {}
+    for fila in filas:
+        nombre, carrera, promedio = fila.split(",")
+        promedio = float(promedio)
+        if promedio > nota.get(carrera, -1):
+            nota[carrera] = promedio
+            mejor[carrera] = nombre
+    return mejor
+--- llamadas
+print(becas(["Ana,Telematica,8.9", "Luis,Computacion,9.1", "Eva,Telematica,9.4", "Ian,Computacion,9.1"]))
+--- rev
+`get(carrera, -1)` hace que la primera persona siempre entre.
+
+=== Avanzado | 14.6 | Costo por palabras
+Un mensaje cuesta 0.10 por palabra corta (hasta `m` letras), 0.25 por palabra larga, y 0.50 si es un verbo en infinitivo (termina en `ar`, `er` o `ir`). Escribe `costo(mensaje, m)`, que devuelve un diccionario con la cantidad de cada tipo y el costo total redondeado.
+--- sol
+def costo(mensaje, m):
+    tipos = {"corta": 0, "larga": 0, "verbo": 0}
+    for p in mensaje.lower().split():
+        if p.endswith("ar") or p.endswith("er") or p.endswith("ir"):
+            tipos["verbo"] += 1
+        elif len(p) <= m:
+            tipos["corta"] += 1
+        else:
+            tipos["larga"] += 1
+    total = tipos["corta"] * 0.10 + tipos["larga"] * 0.25 + tipos["verbo"] * 0.50
+    return tipos, round(total, 2)
+--- llamadas
+print(costo("quiero comer una manzana hoy", 4))
+--- rev
+El verbo se revisa primero porque es el caso más específico.
+
+=== Intermedio | 14.2 | Elecciones
+Con `votos = ["Ana", "Luis", "Ana", "Eva", "Ana", "Luis"]`, crea un diccionario con los votos por candidato, muestra el porcentaje de cada uno con un decimal y al ganador.
+--- sol
+votos = ["Ana", "Luis", "Ana", "Eva", "Ana", "Luis"]
+cuenta = {}
+for v in votos:
+    cuenta[v] = cuenta.get(v, 0) + 1
+ganador = ""
+for nombre, n in cuenta.items():
+    print(f"{nombre}: {n / len(votos):.1%}")
+    if ganador == "" or n > cuenta[ganador]:
+        ganador = nombre
+print(ganador)
+--- rev
+Primero se cuenta y luego se recorre lo contado.
+
+=== Intermedio | 14.4 | Catálogo con descuento
+Con `nombres = ["pan", "te", "sal"]` y `precios = [1.2, 4, 0.5]`, crea un catálogo con `zip`. Rebaja 10 % a lo que cuesta más de 1 y muestra el catálogo, con valores redondeados a dos decimales.
+--- sol
+nombres = ["pan", "te", "sal"]
+precios = [1.2, 4, 0.5]
+catalogo = dict(zip(nombres, precios))
+for producto, precio in catalogo.items():
+    if precio > 1:
+        catalogo[producto] = round(precio * 0.9, 2)
+print(catalogo)
+--- rev
+Cambiar el valor de una clave existente sí está permitido al recorrer.
+
+=== Avanzado | 14.6 | Reporte por departamento
+Con `personal = {"Ana": "TI", "Luis": "RRHH", "Eva": "TI", "Ian": "Ventas"}`, crea un diccionario con la lista de personas por departamento y muestra cada departamento en orden alfabético con su cantidad.
+--- sol
+personal = {"Ana": "TI", "Luis": "RRHH", "Eva": "TI", "Ian": "Ventas"}
+inverso = {}
+for nombre, area in personal.items():
+    if area not in inverso:
+        inverso[area] = []
+    inverso[area].append(nombre)
+for area in sorted(inverso):
+    print(area, len(inverso[area]), inverso[area])
+--- rev
+Es invertir un diccionario cuyos valores se repiten.

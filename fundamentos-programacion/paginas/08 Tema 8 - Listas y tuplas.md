@@ -323,6 +323,20 @@ Lista de ejemplo: `colores = ["rojo", "azul", "verde", "azul"]`. Para evitar el 
 
 **Practica:** Contar una palabra exacta (intermedio), en la sección Ejercicios.
 
+### Ejercicio: ¿Son familia?
+
+Con `personas = ["Xiomara Vera", "carlos leon", "ANA VERA", "Luis Ponce"]`, pide dos posiciones. Son familia si comparten apellido, sin distinguir mayúsculas. Muestra los dos nombres en forma de título y `Familia` o `Sin relación`.
+
+**Salida esperada:**
+
+```text
+Primera: 0
+Segunda: 2
+Xiomara Vera
+Ana Vera
+Familia
+```
+
 **Practica también:** Índices: rebanadas con salto, Índices: ¿qué imprime?, Renovar un código de producto, Índices: intercambiar posiciones, en la sección Ejercicios.
 
 ## 8.3 Tuplas

@@ -145,6 +145,26 @@ while opcion != "3":
 print("Adiós")
 ```
 
+### Ejercicio: Menú de dos programas
+
+Menú: `1` pide una cantidad y luego esa cantidad de números, y muestra su suma; `2` pide una palabra y muestra si se lee igual al revés; `3` sale. Otra opción muestra `No existe`.
+
+**Salida esperada:**
+
+```text
+Opción: 1
+Cantidad: 2
+Número: 4
+Número: 6
+10.0
+Opción: 2
+Palabra: Oso
+True
+Opción: 9
+No existe
+Opción: 3
+```
+
 ## 11.3 Terminar sin break
 
 ### Terminar sin break

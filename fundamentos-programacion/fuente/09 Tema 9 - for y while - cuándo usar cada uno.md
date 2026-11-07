@@ -182,6 +182,17 @@ while i < len(numeros) and numeros[i] >= 0:
 print(i)
 ```
 
+### Ejercicio: Dígitos de un entero
+
+Pide un entero positivo y cuenta sus dígitos con `while`, sin convertirlo a texto.
+
+**Salida esperada:**
+
+```text
+n: 90210
+5
+```
+
 **Practica también:** Contar con los dos bucles, en la sección Ejercicios.
 
 ## 9.3 Cómo elegir el bucle

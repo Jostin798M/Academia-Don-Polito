@@ -1,0 +1,87 @@
+=== Intermedio | 7.3 | Conceder un crédito
+Pide ingresos anuales, y si está casado (`s` o `n`). Se concede si gana más de 15000, o si gana más de 9000 y no está casado, o si gana más de 6000, está casado y además tiene casa propia, que solo se pregunta en este caso (`s` o `n`). Muestra `Concedido` o `Negado`.
+--- sol
+ingresos = float(input("Ingresos: "))
+casado = input("¿Casado? ").strip().lower()
+if ingresos > 15000:
+    print("Concedido")
+elif ingresos > 9000 and casado == "n":
+    print("Concedido")
+elif ingresos > 6000 and casado == "s":
+    casa = input("¿Casa propia? ").strip().lower()
+    print("Concedido" if casa == "s" else "Negado")
+else:
+    print("Negado")
+--- casos
+20000 | s
+10000 | n
+10000 | s | s
+7000 | s | n
+5000 | n
+--- rev
+La pregunta extra solo existe en una rama, y por eso va anidada.
+
+=== Avanzado | 7.2 | Correo con dominio educativo
+Pide un correo. Es válido si tiene exactamente una arroba, algo antes de ella, y si termina en `.edu.ec`. Si falla, indica el primer motivo.
+--- sol
+correo = input("Correo: ").strip().lower()
+if correo.count("@") != 1:
+    print("Debe tener una arroba")
+elif correo.find("@") == 0:
+    print("Falta el usuario")
+elif not correo.endswith(".edu.ec"):
+    print("Dominio inválido")
+else:
+    print("Válido")
+--- casos
+ana@espol.edu.ec
+ana@@espol.edu.ec
+@espol.edu.ec
+ana@gmail.com
+--- rev
+Cada comprobación sirve de premisa a la siguiente.
+
+=== Avanzado | 7.2 | Fecha con año bisiesto
+Pide una fecha `dd/mm/aaaa`. Muestra `Válida` o `Inválida`, considerando el formato, el rango del mes y los días exactos de cada mes con años bisiestos.
+--- sol
+p = input("Fecha: ").split("/")
+if len(p) != 3 or not (p[0].isdigit() and p[1].isdigit() and p[2].isdigit()):
+    print("Inválida")
+else:
+    d = int(p[0])
+    m = int(p[1])
+    a = int(p[2])
+    if m == 2:
+        ultimo = 29 if (a % 4 == 0 and a % 100 != 0) or a % 400 == 0 else 28
+    elif m == 4 or m == 6 or m == 9 or m == 11:
+        ultimo = 30
+    else:
+        ultimo = 31
+    print("Válida" if 1 <= m <= 12 and 1 <= d <= ultimo else "Inválida")
+--- casos
+29/02/2024
+29/02/2026
+31/04/2026
+12-02-2026
+--- rev
+Nunca se convierte antes de saber que son dígitos.
+
+=== Avanzado | 7.2 | Boleto válido
+Un boleto tiene 5 dígitos. Es válido si los dos últimos forman un número divisible para el primer dígito (que no puede ser 0), y si el doble de los dos primeros es menor que el cuadrado de los dos últimos. Pide un boleto y responde `Válido` o `No válido`.
+--- sol
+b = input("Boleto: ").strip()
+if len(b) != 5 or not b.isdigit() or b[0] == "0":
+    print("No válido")
+elif int(b[3:]) % int(b[0]) == 0 and int(b[:2]) * 2 < int(b[3:]) ** 2:
+    print("Válido")
+else:
+    print("No válido")
+--- casos
+24612
+24613
+03333
+12
+--- rev
+`b[0] == "0"` evita dividir para cero.
+--- flags
+diapositiva

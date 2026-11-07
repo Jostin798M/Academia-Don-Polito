@@ -5,9 +5,9 @@ import { ejecutarPython, leerEntradas, prepararPython, TEXTO_ESTADO, usaInput } 
 import type { PythonResult } from "../../python/protocol";
 import { datosAtom, recargarDatos, sesionAtom } from "../plataforma/almacen";
 import { avisosDeReglas, revisarEjercicio, type Revision } from "../plataforma/evaluar";
-import { estadoTarea, paraleloDe, temaVisible } from "../plataforma/modelo";
+import { apunteDeTema, estadoTarea, paraleloDe, temaVisible } from "../plataforma/modelo";
 import { EntregarEjercicio } from "../plataforma/MisTareas";
-import { navegarCurso, navegarPractica, routeAtom, useAtom } from "../state";
+import { apartadoDestinoAtom, navegarCurso, navegarPractica, routeAtom, useAtom } from "../state";
 import { RecursosPorTema } from "./RecursosTema";
 import { actualizarProgreso, materiaAtom, progresoAtom, type Ejercicio, type Tema } from "./modelo";
 import { recortar, SalidaPython } from "./PythonCell";
@@ -21,6 +21,62 @@ function EnLinea({ texto }: { texto: string }) {
     return <Fragment key={i}>{p}</Fragment>;
   });
   return <>{partes}</>;
+}
+
+/** Cómo abrir un tema o apartado en el apunte, o null si la persona aún no tiene ese apunte disponible. */
+function useAbrirApunte() {
+  const sesion = useAtom(sesionAtom);
+  const datos = useAtom(datosAtom);
+  const profesor = sesion.rol === "profesor";
+  const propio = sesion.correo ? paraleloDe(datos, sesion.correo) : undefined;
+  const cursos = profesor ? datos.paralelos : propio ? [propio] : [];
+  return (destino: string) => {
+    const tema = Number(destino.split(".")[0]);
+    for (const curso of cursos) {
+      const item = apunteDeTema(curso, tema, profesor);
+      if (item)
+        return () => {
+          if (destino.includes(".")) apartadoDestinoAtom.set(destino);
+          navegarCurso(curso.id, "modulos", item.id);
+        };
+    }
+    return null;
+  };
+}
+
+/** «Tema 4.2 y 8.1» con cada apartado enlazado a su parte del apunte. */
+function TemaConEnlaces({ tema }: { tema: string }) {
+  const abrir = useAbrirApunte();
+  return (
+    <>
+      {tema.split(/(\d+\.\d+)/).map((parte, i) => {
+        const accion = i % 2 ? abrir(parte) : null;
+        return accion ? (
+          <button key={i} className="pr-apunte" title={`Abrir el apartado ${parte} en el apunte`} aria-label={`Abrir el apartado ${parte} en el apunte`} onClick={accion}>
+            {parte}
+          </button>
+        ) : (
+          <Fragment key={i}>{parte}</Fragment>
+        );
+      })}
+    </>
+  );
+}
+
+function AyudaApunte({ tema }: { tema: string }) {
+  const abrir = useAbrirApunte();
+  if (!(/\d+\.\d+/.exec(tema) && abrir(/\d+\.\d+/.exec(tema)![0]))) return null;
+  return <small className="pr-apunte-ayuda"> · Pulsa el tema para consultarlo en el apunte</small>;
+}
+
+function VerApunteTema({ tema }: { tema: number }) {
+  const accion = useAbrirApunte()(String(tema));
+  if (!accion) return null;
+  return (
+    <button className="btn ghost xs" aria-label={`Ver el apunte del Tema ${tema}`} onClick={accion}>
+      Ver apunte
+    </button>
+  );
 }
 
 export function Practica() {
@@ -77,6 +133,7 @@ export function ListaTemas({ temas }: { temas: Tema[] }) {
                 <h2>
                   Tema {t.tema} · {t.titulo}
                 </h2>
+                <VerApunteTema tema={t.tema} />
                 <span className="muted">
                   {hechos} de {t.ejercicios.length}
                 </span>
@@ -186,7 +243,8 @@ function VistaEjercicio({ tema, ejercicio: e, volverATareas }: { tema: Tema; eje
           </button>
         )}
         <p className="pr-ruta muted">
-          Tema {e.tema} · {e.nivel}
+          Tema <TemaConEnlaces tema={e.tema} /> · {e.nivel}
+          <AyudaApunte tema={e.tema} />
         </p>
         <h1>
           {e.titulo} {progreso?.estado === "resuelto" && <span className="pr-resuelto">Resuelto</span>}

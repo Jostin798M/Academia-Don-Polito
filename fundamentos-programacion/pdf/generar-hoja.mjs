@@ -120,7 +120,7 @@ const est = documento(false);
 const doc = documento(true);
 // El código y las salidas pueden contener potencias; el texto, no: ahí ** sería Markdown sin convertir.
 const sinCodigo = visible(est.replace(/<(pre|code)\b[^>]*>[\s\S]*?<\/\1>/g, " "));
-const fuga = visible(est).match(/qué revisar|versión para el profesor|numpy/i) ?? sinCodigo.match(/respuesta\.|\*\*/i);
+const fuga = visible(est).match(numeroTema === 15 ? /qué revisar|versión para el profesor/i : /qué revisar|versión para el profesor|numpy/i) ?? sinCodigo.match(/respuesta\.|\*\*/i);
 if (fuga) throw new Error(`Texto no apto en la hoja del estudiante: ${fuga[0]}`);
 // Las soluciones solo pueden aparecer en la hoja del estudiante si el ejercicio es «¿qué imprime?».
 for (const e of HOJA.ejercicios) {

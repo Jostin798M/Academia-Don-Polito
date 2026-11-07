@@ -46,7 +46,7 @@ for (const [n, prefijo, destino] of [1, 2, 3, 4, 5].map((x) => [x, "u", practica
     const id = `${prefijo}${n}-${String(k).padStart(2, "0")}`;
     const prohibir = HOJA.prohibir.filter((p) => !(e.permitir ?? []).includes(p));
     const reglas = { prohibir, sinUsar: e.sinUsar, exige: e.exige };
-    const base = { id, nivel: e.nivel, tema: e.tema, titulo: e.titulo, enunciado: e.enunciado, llamadas: e.llamadas, archivos: e.archivos, ...reglas };
+    const base = { id, nivel: e.nivel, tema: e.tema, titulo: e.titulo, enunciado: e.enunciado, llamadas: e.llamadas, archivos: e.archivos, masPractica: e.masPractica, ...reglas };
 
     if (e.pregunta) {
       ejercicios.push({ ...base, tipo: "pregunta", codigoDado: e.dado, casos: [] });
@@ -86,7 +86,7 @@ const entrada = (t, ejercicios) => ({ tema: t.n, titulo: t.titulo, indicacion: `
 const temas = TEMARIO.map((t) => entrada(t, t.apartados.flatMap((a) => a.ejercicios).map((id) => {
   if (!porId.has(id)) throw new Error(`El temario pide ${id}, que no existe`);
   return porId.get(id);
-})));
+}).concat(practica.filter((e) => e.masPractica && temaDe(e) === t.n))));
 const asignados = new Set(temas.flatMap((t) => t.ejercicios.map((e) => e.id)));
 for (const e of practica) if (!asignados.has(e.id)) throw new Error(`${e.id} no está en el temario`);
 const bancoTareas = TEMARIO.map((t) => entrada(t, enunciados.filter((e) => temaDe(e) === t.n))).filter((t) => t.ejercicios.length);
@@ -132,7 +132,7 @@ mkdirSync(join(publico, "pdfs"), { recursive: true });
 const pdfs = [];
 for (const archivo of readdirSync(join(RAIZ, "pdfs")).filter((f) => f.endsWith(".pdf")).sort()) {
   copyFileSync(join(RAIZ, "pdfs", archivo), join(publico, "pdfs", archivo));
-  pdfs.push({ titulo: archivo.replace(/\.pdf$/, "").replace(/^Hoja de ejercicios /, "").replace(/^Guía /, "").replace(/^Diapositivas /, ""), grupo: archivo.startsWith("Guía") ? "Guías" : archivo.startsWith("Diapositivas") ? "Diapositivas" : "Hojas de ejercicios", archivo });
+  pdfs.push({ titulo: archivo.replace(/\.pdf$/, "").replace(/^Hoja de ejercicios /, "").replace(/^Guía /, "").replace(/^Diapositivas /, ""), grupo: archivo.startsWith("Guía") ? "Guías" : archivo.startsWith("Diapositivas") ? "Diapositivas" : archivo.startsWith("Formulario") ? "Formularios" : "Hojas de ejercicios", archivo });
 }
 
 const titulosPractica = new Set(practica.map((e) => e.titulo));

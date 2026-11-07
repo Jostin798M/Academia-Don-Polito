@@ -1,0 +1,186 @@
+=== Fácil | 16.1 | Serie de localidades
+Crea una Serie de precios `[95.5, 61.8, 37.2, 15.2]` con etiquetas `VIP`, `Platea`, `Palco` y `General`. Muestra su tamaño, el precio de `Palco`, el promedio con dos decimales y las localidades de menos de 50 como lista.
+--- sol
+import pandas as pd
+
+precios = pd.Series([95.5, 61.8, 37.2, 15.2], index=["VIP", "Platea", "Palco", "General"])
+print(precios.size)
+print(precios["Palco"])
+print(f"{precios.mean():.2f}")
+print(precios[precios < 50].index.tolist())
+--- rev
+El índice permite usar la etiqueta como una clave.
+
+=== Intermedio | 16.2 | Notas con índice
+Crea un DataFrame con `Nombre`, `Parcial`, `Proyecto` y `Examen` para `Rosa` (70, 80, 75), `Saul` (85, 88, 90) e `Ivan` (60, 70, 20). Usa `Nombre` como índice con `set_index`. Muestra el proyecto de Saul con `loc` y con `iloc`.
+--- sol
+import pandas as pd
+
+df = pd.DataFrame({"Nombre": ["Rosa", "Saul", "Ivan"], "Parcial": [70, 85, 60], "Proyecto": [80, 88, 70], "Examen": [75, 90, 20]})
+df = df.set_index("Nombre")
+print(df.loc["Saul", "Proyecto"])
+print(df.iloc[1, 1])
+--- rev
+Si se reordena la tabla, solo `loc` sigue encontrando a Saul.
+
+=== Intermedio | 16.3 | Nota ponderada y piso
+Crea una tabla con `Parcial`, `Proyecto` y `Examen` para `Rosa` (70, 80, 75), `Saul` (85, 88, 90) e `Ivan` (60, 70, 20), con los nombres como índice. Sube a 50 cualquier examen menor con `mask`. Crea `Final` con 30 %, 30 % y 40 %. Muestra quién tiene la mejor nota con `idxmax`, y cuántos aprobaron con 70 o más.
+--- sol
+import pandas as pd
+
+df = pd.DataFrame({"Parcial": [70, 85, 60], "Proyecto": [80, 88, 70], "Examen": [75, 90, 20]}, index=["Rosa", "Saul", "Ivan"])
+df["Examen"] = df["Examen"].mask(df["Examen"] < 50, 50)
+df["Final"] = df["Parcial"] * 0.3 + df["Proyecto"] * 0.3 + df["Examen"] * 0.4
+print(df["Final"].round(1).to_string())
+print(df["Final"].idxmax())
+print((df["Final"] >= 70).sum())
+--- rev
+`idxmax` devuelve la etiqueta, no el valor.
+--- flags
+diapositiva
+
+=== Intermedio | 16.6 | Series de condición
+Lee `empleados.csv`. Muestra cuántos ganan más de 1200, cuántos tienen 5 años o más, y cuántos cumplen ambas cosas. Después muestra nombres de quienes están en `Sistemas` o ganan más de 1400.
+--- sol
+alto = df["sueldo"] > 1200
+antiguo = df["anios"] >= 5
+print(alto.sum(), antiguo.sum(), (alto & antiguo).sum())
+print(df[(df["area"] == "Sistemas") | (df["sueldo"] > 1400)]["nombre"].tolist())
+--- rev
+Una condición guardada se puede reutilizar.
+--- flags
+csv
+
+=== Intermedio | 16.3 | Bono e ingreso
+Lee `empleados.csv`. Crea `bono` con el 10 % del sueldo e `ingreso` como la suma. Muestra el nombre de quien tiene mayor ingreso y su valor, y el de menor antigüedad.
+--- sol
+df["bono"] = df["sueldo"] * 0.10
+df["ingreso"] = df["sueldo"] + df["bono"]
+mejor = df.loc[df["ingreso"].idxmax()]
+print(mejor["nombre"], mejor["ingreso"])
+print(df.loc[df["anios"].idxmin(), "nombre"])
+--- rev
+`idxmax` da la etiqueta para buscar la fila completa.
+--- flags
+csv
+
+=== Avanzado | 16.8 | Categoría, grupo y orden
+Lee `empleados.csv`. Crea `banda`: `Alto` si gana 1500 o más, `Medio` si gana 1000 o más, y `Bajo` en otro caso, sin bucles. Agrupa por banda: número y promedio. Quédate solo con bandas de más de una persona y ordénalas por promedio de mayor a menor.
+--- sol
+df["banda"] = "Bajo"
+df["banda"] = df["banda"].mask(df["sueldo"] >= 1000, "Medio")
+df["banda"] = df["banda"].mask(df["sueldo"] >= 1500, "Alto")
+g = df.groupby("banda")["sueldo"].agg(["count", "mean"])
+print(g[g["count"] > 1].sort_values("mean", ascending=False).round(2).to_string())
+--- rev
+El orden de los `mask` va de menor a mayor exigencia.
+--- flags
+csv
+
+=== Avanzado | 16.9 | Consulta con mínimo
+Lee `empleados.csv`. Pide un sueldo mínimo. Filtra, agrupa por área, calcula promedio de sueldo y máximo de años con `agg`, y ordénalo por promedio descendente.
+--- sol
+minimo = float(input("Mínimo: "))
+g = df[df["sueldo"] >= minimo].groupby("area").agg({"sueldo": "mean", "anios": "max"})
+print(g.sort_values("sueldo", ascending=False).round(2).to_string())
+--- casos
+1000
+1400
+--- rev
+Primero se filtra, después se agrupa.
+--- flags
+csv
+
+=== Avanzado | 16.9 | Ventas por ciudad y fecha
+En esta tabla las filas son ciudades y las columnas fechas: `pd.DataFrame({"lun": [5, 2, 9], "mar": [0, 7, 3], "mie": [8, 1, 4]}, index=["Quito", "Loja", "Manta"])`. Muestra la ciudad que más vendió, la fecha con menos ventas y los valores de `Manta` como lista.
+--- sol
+import pandas as pd
+
+t = pd.DataFrame({"lun": [5, 2, 9], "mar": [0, 7, 3], "mie": [8, 1, 4]}, index=["Quito", "Loja", "Manta"])
+print(t.sum(axis=1).idxmax())
+print(t.sum(axis=0).idxmin())
+print(t.loc["Manta"].tolist())
+--- rev
+`axis=1` resume filas y `axis=0` resume columnas.
+
+=== Avanzado | 16.5 | Pasajeros de un barco
+Usa esta tabla: `pd.DataFrame({"clase": [1, 3, 3, 2, 1], "edad": [38, 22, 26, 35, 54], "sexo": ["F", "M", "F", "M", "M"], "vivio": [1, 0, 1, 0, 0]})`. Muestra dimensiones, edad promedio, cuántos sobrevivieron y el porcentaje de sobrevivientes por sexo y por clase, redondeado a un decimal.
+--- sol
+import pandas as pd
+
+t = pd.DataFrame({"clase": [1, 3, 3, 2, 1], "edad": [38, 22, 26, 35, 54], "sexo": ["F", "M", "F", "M", "M"], "vivio": [1, 0, 1, 0, 0]})
+print(t.shape)
+print(t["edad"].mean())
+print(t["vivio"].sum())
+print((t.groupby("sexo")["vivio"].mean() * 100).round(1).to_string())
+print((t.groupby("clase")["vivio"].mean() * 100).round(1).to_string())
+--- rev
+El promedio de una columna de ceros y unos es un porcentaje.
+
+=== Avanzado | 16.7 | Tienda en línea
+En `t = pd.DataFrame({"marca": ["Alfa", "Beta", "Alfa", "Gama"], "precio": [150, 80, 300, 120], "stock": [0, 5, 2, 0], "calificacion": [4.5, 3.8, 4.9, 4.1]})`, marca como `sin stock` los productos con 0 unidades en una columna `estado`. Muestra el precio promedio por marca, los productos con calificación de 4 o más que sí tienen stock, y cuánto valdría el inventario con todos a 10 % de descuento.
+--- sol
+import pandas as pd
+
+t = pd.DataFrame({"marca": ["Alfa", "Beta", "Alfa", "Gama"], "precio": [150, 80, 300, 120], "stock": [0, 5, 2, 0], "calificacion": [4.5, 3.8, 4.9, 4.1]})
+t["estado"] = "disponible"
+t["estado"] = t["estado"].mask(t["stock"] == 0, "sin stock")
+print(t.groupby("marca")["precio"].mean().to_string())
+print(t[(t["calificacion"] >= 4) & (t["stock"] > 0)][["marca", "precio"]].to_string(index=False))
+print((t["precio"] * 0.9 * t["stock"]).sum())
+--- rev
+Multiplicar columnas calcula fila a fila sin bucles.
+
+=== Avanzado | 16.9 | Consumo por persona
+En `t = pd.DataFrame({"paciente": ["p1", "p1", "p2", "p2"], "edad": [40, 40, 25, 25], "mes": [1, 2, 1, 2], "calorias": [1800, 2100, 2500, 2300]})`, muestra las calorías promedio por paciente, el mes con el mayor total y a los mayores de 30 con calorías sobre 2000.
+--- sol
+import pandas as pd
+
+t = pd.DataFrame({"paciente": ["p1", "p1", "p2", "p2"], "edad": [40, 40, 25, 25], "mes": [1, 2, 1, 2], "calorias": [1800, 2100, 2500, 2300]})
+print(t.groupby("paciente")["calorias"].mean().to_string())
+print(t.groupby("mes")["calorias"].sum().idxmax())
+print(t[(t["edad"] > 30) & (t["calorias"] > 2000)].to_string(index=False))
+--- rev
+Cada pregunta se traduce: agrupar, resumir o filtrar.
+
+=== Intermedio | 16.3 | Notas que llegan como texto
+En `t = pd.DataFrame({"nombre": ["Ana", "Luis", "Eva"], "practica": ["80", "55", "90"], "examen": ["70", "65", "60"], "horas": [10, 4, 7]})`, las notas son texto. Conviértelas con `astype(float)`. Crea `final`, con 40 % y 60 %. Muestra el promedio de la clase con dos decimales, los aprobados con 70 o más y las horas promedio de ellos.
+--- sol
+import pandas as pd
+
+t = pd.DataFrame({"nombre": ["Ana", "Luis", "Eva"], "practica": ["80", "55", "90"], "examen": ["70", "65", "60"], "horas": [10, 4, 7]})
+t["practica"] = t["practica"].astype(float)
+t["examen"] = t["examen"].astype(float)
+t["final"] = t["practica"] * 0.4 + t["examen"] * 0.6
+print(f"{t['final'].mean():.2f}")
+aprobados = t[t["final"] >= 70]
+print(aprobados["nombre"].tolist())
+print(aprobados["horas"].mean())
+--- rev
+Sin convertir, multiplicar un texto por un decimal daría error.
+
+=== Avanzado | 16.7 | Ventas de una cafetería
+En `t = pd.DataFrame({"producto": ["cafe", "te", "cafe", "pan"], "cantidad": [2, 1, 3, 5], "precio": [1.5, 1.2, 1.5, 0.4], "pago": ["efectivo", "tarjeta", "tarjeta", "efectivo"]})`, calcula `ingreso`. Con `mask` aplica 5 % de descuento a los pagos en efectivo. Muestra los ingresos por producto de mayor a menor y el total por forma de pago, con dos decimales.
+--- sol
+import pandas as pd
+
+t = pd.DataFrame({"producto": ["cafe", "te", "cafe", "pan"], "cantidad": [2, 1, 3, 5], "precio": [1.5, 1.2, 1.5, 0.4], "pago": ["efectivo", "tarjeta", "tarjeta", "efectivo"]})
+t["ingreso"] = t["cantidad"] * t["precio"]
+t["ingreso"] = t["ingreso"].mask(t["pago"] == "efectivo", t["ingreso"] * 0.95)
+print(t.groupby("producto")["ingreso"].sum().sort_values(ascending=False).round(2).to_string())
+print(t.groupby("pago")["ingreso"].sum().round(2).to_string())
+--- rev
+`mask` también acepta una columna como valor de reemplazo.
+
+=== Avanzado | 16.9 | Pedidos de una tienda
+En `t = pd.DataFrame({"categoria": ["hogar", "ropa", "hogar", "ropa", "tec"], "precio": [20, 15, 40, 30, 200], "cantidad": [1, 2, 2, 1, 1], "ciudad": ["Quito", "Loja", "Quito", "Quito", "Loja"]})`, calcula el total de cada pedido. Muestra la categoría con mayor total, el ticket promedio por ciudad, y los pedidos sobre el promedio general, ordenados de mayor a menor.
+--- sol
+import pandas as pd
+
+t = pd.DataFrame({"categoria": ["hogar", "ropa", "hogar", "ropa", "tec"], "precio": [20, 15, 40, 30, 200], "cantidad": [1, 2, 2, 1, 1], "ciudad": ["Quito", "Loja", "Quito", "Quito", "Loja"]})
+t["total"] = t["precio"] * t["cantidad"]
+print(t.groupby("categoria")["total"].sum().idxmax())
+print(t.groupby("ciudad")["total"].mean().round(2).to_string())
+print(t[t["total"] > t["total"].mean()].sort_values("total", ascending=False)[["categoria", "total"]].to_string(index=False))
+--- rev
+La comparación con el promedio se calcula una sola vez y se usa para filtrar.

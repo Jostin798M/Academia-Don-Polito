@@ -3,6 +3,14 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { extname, join, normalize, sep } from "node:path";
 import { gzipSync } from "node:zlib";
 
+// Un PDF de tema se abre con su tema publicado; un formulario, con cualquier tema de su parcial.
+const pdfDisponible = (temas, archivo) => {
+  if (!temas) return false;
+  if (/Formulario.Primer/.test(archivo)) return [...temas].some((t) => t <= 12);
+  if (/Formulario.Segundo/.test(archivo)) return [...temas].some((t) => t >= 13);
+  return temas.has(Number(/Tema (\d+)/.exec(archivo)?.[1] ?? 0));
+};
+
 export const TIPOS = { ".webmanifest": "application/manifest+json", ".pdf": "application/pdf", ".png": "image/png", ".json": "application/json", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".html": "text/html; charset=utf-8", ".svg": "image/svg+xml", ".wasm": "application/wasm", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".otf": "font/otf", ".ico": "image/x-icon", ".map": "application/json", ".txt": "text/plain; charset=utf-8", ".typ": "text/plain; charset=utf-8", ".webmanifest": "application/manifest+json" };
 
 export function crearRutas({ API, PUBLICO, PRIVADO }) {
@@ -68,7 +76,6 @@ export function crearRutas({ API, PUBLICO, PRIVADO }) {
         };
       }
         if (acceso.todo) return responder(todo), true;
-        const temaDe = (p) => Number(/Tema (\d+)/.exec(p.titulo)?.[1] ?? 0);
         responder({
           version: todo.version,
           temas: todo.temas
@@ -77,7 +84,7 @@ export function crearRutas({ API, PUBLICO, PRIVADO }) {
             .filter((u) => acceso.temas.has(u.tema) || u.ejercicios.length),
           ruta: todo.ruta,
           bancoTareas: (todo.bancoTareas ?? []).map(sinRespuestas).map((u) => ({ ...u, ejercicios: u.ejercicios.filter((e) => acceso.tareas?.has(e.id)) })).filter((u) => u.ejercicios.length),
-          pdfs: todo.pdfs.filter((p) => acceso.temasPdf?.has(temaDe(p)) && !acceso.pdfOculto?.(p.archivo)),
+          pdfs: todo.pdfs.filter((p) => pdfDisponible(acceso.temasPdf, p.archivo) && !acceso.pdfOculto?.(p.archivo)),
           bloqueadas: todo.temas.filter((u) => acceso.bloqueadas.has(u.tema)).map((u) => ({ tema: u.tema, titulo: u.titulo, parcial: acceso.bloqueadas.get(u.tema) })),
         });
         return true;
@@ -86,9 +93,8 @@ export function crearRutas({ API, PUBLICO, PRIVADO }) {
       if (!archivo) return false;
       if (ruta.startsWith("/pdfs/")) {
         const acceso = API.accesoMaterial(req);
-        const tema = Number(/Tema (\d+)/.exec(ruta)?.[1] ?? 0);
         const nombre = ruta.slice("/pdfs/".length);
-        if (!acceso.todo && !acceso.pdfsModulo?.has(nombre) && (!acceso.temasPdf?.has(tema) || acceso.pdfOculto?.(nombre))) {
+        if (!acceso.todo && !acceso.pdfsModulo?.has(nombre) && (!pdfDisponible(acceso.temasPdf, nombre) || acceso.pdfOculto?.(nombre))) {
           res.statusCode = 403;
           res.setHeader("Content-Type", "text/plain; charset=utf-8");
           res.end("Este material no está incluido en tus parciales.");

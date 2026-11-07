@@ -1,0 +1,279 @@
+=== Fácil | 12.1 | Reflejar y recortar
+Escribe `reflejar(texto)`, que devuelve el texto seguido de su reverso, y `primeras(texto)`, que devuelve sus tres primeros caracteres.
+--- sol
+def reflejar(texto):
+    return texto + texto[::-1]
+
+def primeras(texto):
+    return texto[:3]
+--- llamadas
+print(reflejar("sol"))
+print(primeras("montaña"))
+--- rev
+Devuelven; no imprimen.
+
+=== Fácil | 12.2 | Tres promedios y una temperatura
+Escribe `promedio(a, b, c)` y `a_celsius(f)`, que convierte de Fahrenheit con `(f - 32) / 1.8`.
+--- sol
+def promedio(a, b, c):
+    return (a + b + c) / 3
+
+def a_celsius(f):
+    return (f - 32) / 1.8
+--- llamadas
+print(promedio(7, 8, 9))
+print(round(a_celsius(212), 1))
+--- rev
+Los paréntesis son imprescindibles en ambas.
+
+=== Intermedio | 12.1 | Sin vocales
+Escribe `sin_vocales(texto)`, que devuelve el texto sin vocales, en mayúsculas ni minúsculas.
+--- sol
+def sin_vocales(texto):
+    resultado = ""
+    for c in texto:
+        if c.lower() not in "aeiou":
+            resultado += c
+    return resultado
+--- llamadas
+print(sin_vocales("Murcielago"))
+print(sin_vocales("xyz"))
+--- rev
+El acumulador de texto empieza en `""`.
+
+=== Intermedio | 12.6 | Mayor de edad y lista de invitados
+Escribe `es_mayor(edad)`, `esta_invitado(lista, nombre)` y `primera_posicion(lista, nombre)`, que devuelve la primera posición o `-1`. Recorre con índice en la última.
+--- sol
+def es_mayor(edad):
+    return edad >= 18
+
+def esta_invitado(lista, nombre):
+    return nombre in lista
+
+def primera_posicion(lista, nombre):
+    i = 0
+    while i < len(lista) and lista[i] != nombre:
+        i += 1
+    return i if i < len(lista) else -1
+--- llamadas
+invitados = ["Rita", "Saul", "Teo", "Rita"]
+print(es_mayor(18), es_mayor(17))
+print(esta_invitado(invitados, "Teo"))
+print(primera_posicion(invitados, "Rita"))
+print(primera_posicion(invitados, "Uma"))
+--- rev
+Una función booleana devuelve la comparación directamente.
+
+=== Intermedio | 12.4 | Divisibles y palíndromos
+Escribe `divisibles(numeros, d)`, que devuelve la lista de múltiplos de `d`, y `palindromos(mensaje)`, que devuelve las palabras de dos o más letras que se leen igual al revés.
+--- sol
+def divisibles(numeros, d):
+    salida = []
+    for n in numeros:
+        if n % d == 0:
+            salida.append(n)
+    return salida
+
+def palindromos(mensaje):
+    salida = []
+    for p in mensaje.split():
+        if len(p) >= 2 and p == p[::-1]:
+            salida.append(p)
+    return salida
+--- llamadas
+print(divisibles([3, 8, 12, 7, 20], 4))
+print(palindromos("ana vio a oso y salas"))
+--- rev
+Crea una lista nueva; no modifica la recibida.
+
+=== Intermedio | 12.4 | Estadísticas de una lista
+Escribe `estadisticas(lista)`, que devuelve suma, promedio y mayor. Úsala con una lista creada con `random.seed(6)` y 5 `randint(1, 50)`, y muestra los tres valores.
+--- sol
+import random
+
+def estadisticas(lista):
+    return sum(lista), sum(lista) / len(lista), max(lista)
+--- llamadas
+random.seed(6)
+valores = []
+for i in range(5):
+    valores.append(random.randint(1, 50))
+suma, promedio, mayor = estadisticas(valores)
+print(valores)
+print(suma, promedio, mayor)
+--- rev
+`return` con comas devuelve una tupla.
+
+=== Intermedio | 12.3 | Sorteo con valor por defecto
+Escribe `sorteo(participantes, ganadores=1)`. Desordena una copia con `random.shuffle` y devuelve los primeros `ganadores`. No debe cambiar la lista recibida.
+--- sol
+import random
+
+def sorteo(participantes, ganadores=1):
+    copia = participantes[:]
+    random.shuffle(copia)
+    return copia[:ganadores]
+--- llamadas
+random.seed(1)
+gente = ["Rosa", "Hugo", "Lina", "Omar", "Ines"]
+print(sorteo(gente))
+print(sorteo(gente, 3))
+print(gente)
+--- rev
+Sin la copia, `shuffle` cambiaría la lista de quien llama.
+
+=== Intermedio | 12.5 | Usuario y correo
+Escribe `usuario(nombre, apellido)`, que devuelve la inicial del nombre más el apellido, en minúsculas, y `correo(nombre, apellido, anio)`, que usa la anterior y agrega las dos últimas cifras del año con `@empresa.ec`.
+--- sol
+def usuario(nombre, apellido):
+    return (nombre[0] + apellido).lower()
+
+def correo(nombre, apellido, anio):
+    return usuario(nombre, apellido) + str(anio)[-2:] + "@empresa.ec"
+--- llamadas
+print(usuario("Lucia", "Mena"))
+print(correo("Lucia", "Mena", 2004))
+--- rev
+Reutilizar evita duplicar la regla del usuario.
+
+=== Avanzado | 12.4 | Reemplazar por pares
+Escribe `reemplazar(mensaje, cambios)`. `cambios` es una lista de textos `vieja|nueva`. Reemplaza solo palabras exactas y devuelve el mensaje nuevo.
+--- sol
+def reemplazar(mensaje, cambios):
+    palabras = mensaje.split()
+    for cambio in cambios:
+        vieja, nueva = cambio.split("|")
+        for i in range(len(palabras)):
+            if palabras[i] == vieja:
+                palabras[i] = nueva
+    return " ".join(palabras)
+--- llamadas
+print(reemplazar("el gato y el gatito", ["gato|perro", "y|o"]))
+--- rev
+`replace` también cambiaría parte de `gatito`.
+
+=== Avanzado | 12.6 | Número perfecto
+Escribe `es_perfecto(n)`, para un entero mayor que 1: es verdadero si la suma de sus divisores propios es igual a `n`. Luego `perfectos(limite)`, que devuelve los perfectos hasta ese número.
+--- sol
+def es_perfecto(n):
+    suma = 0
+    for d in range(1, n):
+        if n % d == 0:
+            suma += d
+    return suma == n
+
+def perfectos(limite):
+    salida = []
+    for n in range(2, limite + 1):
+        if es_perfecto(n):
+            salida.append(n)
+    return salida
+--- llamadas
+print(es_perfecto(6), es_perfecto(8))
+print(perfectos(500))
+--- rev
+Los divisores propios no incluyen al propio número.
+--- flags
+diapositiva
+
+=== Avanzado | 12.6 | Revisar una expresión
+Escribe `revisar(expresion)`. Recibe algo como `"12 + 4 * 2"`. Es correcta si tiene una cantidad impar de elementos, si en las posiciones pares hay enteros positivos y si en las impares hay `+`, `-`, `*` o `/`. Devuelve `True` o `False`.
+--- sol
+def revisar(expresion):
+    partes = expresion.split()
+    if len(partes) % 2 == 0:
+        return False
+    for i, p in enumerate(partes):
+        if i % 2 == 0 and not p.isdigit():
+            return False
+        if i % 2 == 1 and p not in ["+", "-", "*", "/"]:
+            return False
+    return True
+--- llamadas
+print(revisar("12 + 4 * 2"))
+print(revisar("12 + +"))
+print(revisar("12 +"))
+print(revisar("a - 2"))
+--- rev
+Sale con `return False` en el primer error y solo al final confirma.
+
+=== Avanzado | 12.4 | Texto cifrado ordenado
+Escribe `cifrar(palabras)`. Ordena de Z a A, pasa a minúsculas, cambia `a`, `e`, `i`, `o` por `4`, `3`, `1`, `0`, y devuelve todo unido con guiones.
+--- sol
+def cifrar(palabras):
+    minusculas = []
+    for p in palabras:
+        minusculas.append(p.lower())
+    minusculas.sort(reverse=True)
+    texto = "-".join(minusculas)
+    return texto.replace("a", "4").replace("e", "3").replace("i", "1").replace("o", "0")
+--- llamadas
+print(cifrar(["Mesa", "sol", "ARBOL"]))
+--- rev
+Primero se normaliza: ordenar con mayúsculas daría otro orden.
+
+=== Avanzado | 12.3 | Costo de un viaje
+Escribe `costo_viaje(paquetes, presupuesto, precios)`. `paquetes` es una lista de posiciones y `precios` la lista de precios. Devuelve el total y si alcanza el presupuesto.
+--- sol
+def costo_viaje(paquetes, presupuesto, precios):
+    total = 0
+    for p in paquetes:
+        total += precios[p]
+    return total, total <= presupuesto
+--- llamadas
+tarifas = [120, 80, 310, 95]
+print(costo_viaje([0, 3], 300, tarifas))
+print(costo_viaje([2, 2], 500, tarifas))
+--- rev
+La segunda parte es una comparación, no un `if`.
+
+=== Intermedio | 12.4 | Producto punto
+Escribe `producto_punto(a, b)`, que recibe dos listas del mismo tamaño y devuelve la suma de los productos de cada posición. Y `es_perpendicular(a, b)`, que la usa.
+--- sol
+def producto_punto(a, b):
+    total = 0
+    for i in range(len(a)):
+        total += a[i] * b[i]
+    return total
+
+def es_perpendicular(a, b):
+    return producto_punto(a, b) == 0
+--- llamadas
+print(producto_punto([1, 2, 3], [4, 5, 6]))
+print(es_perpendicular([1, 0], [0, 5]))
+--- rev
+El índice recorre las dos listas a la vez.
+
+=== Intermedio | 12.3 | Descuento al azar
+Escribe `aplicar_descuento(valor)`. Elige un porcentaje con `random.randint(1, 20)` y devuelve una lista con el valor final redondeado a dos decimales y el porcentaje aplicado.
+--- sol
+import random
+
+def aplicar_descuento(valor):
+    porcentaje = random.randint(1, 20)
+    return [round(valor * (1 - porcentaje / 100), 2), porcentaje]
+--- llamadas
+random.seed(12)
+print(aplicar_descuento(100))
+print(aplicar_descuento(49.9))
+--- rev
+El módulo se importa arriba y la función no depende de variables externas.
+
+=== Avanzado | 12.4 | Clave mezclada
+Escribe `mezclar(texto)`, que devuelve el texto con sus caracteres desordenados usando `random.shuffle` sobre una lista de letras, y `generar_clave(texto, simbolos)`, que mezcla el texto, le agrega un símbolo con `random.choice` y su longitud.
+--- sol
+import random
+
+def mezclar(texto):
+    letras = list(texto)
+    random.shuffle(letras)
+    return "".join(letras)
+
+def generar_clave(texto, simbolos):
+    return mezclar(texto) + random.choice(simbolos) + str(len(texto))
+--- llamadas
+random.seed(21)
+print(mezclar("python"))
+print(generar_clave("espol", ["#", "!", "$"]))
+--- rev
+Las cadenas no se pueden desordenar: se pasa a lista y se vuelve a unir.

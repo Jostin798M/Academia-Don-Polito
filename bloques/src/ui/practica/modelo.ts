@@ -157,10 +157,10 @@ export function pdfsPorTema(pdfs: PdfPublicado[]): { tema: number; titulo: strin
   for (const p of pdfs) {
     const m = /Tema (\d+) - (.+)$/.exec(p.titulo);
     const tema = m ? Number(m[1]) : 0;
-    if (!grupos.has(tema)) grupos.set(tema, { tema, titulo: m ? `Tema ${tema} · ${m[2].replace(" - ", ": ")}` : "Otros", pdfs: [] });
+    if (!grupos.has(tema)) grupos.set(tema, { tema, titulo: m ? `Tema ${tema} · ${m[2].replace(" - ", ": ")}` : "Formularios", pdfs: [] });
     grupos.get(tema)!.pdfs.push({ ...p, nombre: m ? (NOMBRE_RECURSO[p.grupo] ?? p.grupo) : p.titulo });
   }
-  return [...grupos.values()].sort((a, b) => (a.tema || 99) - (b.tema || 99));
+  return [...grupos.values()].sort((a, b) => a.tema - b.tema);
 }
 
 // ---- Lo que el estudiante abrió y leyó, para completar la ruta ----

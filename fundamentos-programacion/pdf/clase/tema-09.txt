@@ -1,0 +1,31 @@
+=== Fácil | 9.1 | Cuenta de vocales
+Pide una palabra y cuenta sus vocales con un `for`, sin `count`.
+--- sol
+palabra = input("Palabra: ").lower()
+vocales = 0
+for letra in palabra:
+    if letra in "aeiou":
+        vocales += 1
+print(vocales)
+--- casos
+Murcielago
+sky
+--- rev
+`in` sobre una cadena reemplaza cinco comparaciones.
+
+=== Fácil | 9.2 | Dígitos de un entero
+Pide un entero positivo y cuenta sus dígitos con `while`, sin convertirlo a texto.
+--- sol
+n = int(input("n: "))
+digitos = 0
+while n > 0:
+    n //= 10
+    digitos += 1
+print(digitos)
+--- casos
+90210
+8
+--- rev
+`//=` quita la última cifra en cada vuelta.
+--- flags
+diapositiva

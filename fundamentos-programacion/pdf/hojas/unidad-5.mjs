@@ -27,7 +27,7 @@ export const HOJA = {
   titulo: "Procesamiento de Datos",
   colores: ["#0f172a", "#1d4ed8"],
   prohibir: ["break", "continue", "pass", "externas", "anidada", "dict_anidado", "numpy"],
-  indicacion: "Resuelve con Pandas y sin bucles, salvo que el enunciado lo pida. Combina condiciones con `&` y `|`, cada una entre paréntesis. Los archivos de cada ejercicio están en el enunciado: créalos con ese contenido en tu carpeta o en Colab.",
+  indicacion: "Resuelve con Pandas y sin bucles, salvo que el enunciado lo pida. Combina condiciones con `&` y `|`, cada una entre paréntesis. Los archivos de cada ejercicio están en el enunciado: créalos con ese contenido en tu carpeta.",
   referencia: [
     ["Crear y leer", ["pd.DataFrame(datos)", "pd.Series(lista)", "pd.read_csv(archivo)", "df.to_csv(archivo, index=False)"]],
     ["Explorar", ["df.head(n)", "df.tail(n)", "df.info()", "df.describe()", "df.columns", "len(df)"]],

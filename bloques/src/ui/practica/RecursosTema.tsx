@@ -2,6 +2,8 @@
 import type { ReactNode } from "react";
 import { pdfsPorTema, type PdfPublicado } from "./modelo";
 
+const VSCODE = "https://vscode.dev/?vscode-lang=es-es";
+
 const TIPOS: Record<string, { clase: string; ayuda: string; icono: ReactNode }> = {
   Diapositivas: {
     clase: "rc-diapositivas",
@@ -18,6 +20,16 @@ const TIPOS: Record<string, { clase: string; ayuda: string; icono: ReactNode }> 
     ayuda: "Teoría con ejemplos",
     icono: <path d="M12 6.5C10.5 5 8 4.5 4 4.5v14c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-14c-4 0-6.5.5-8 2zM12 6.5v14" />,
   },
+  Formularios: {
+    clase: "rc-formulario",
+    ayuda: "Funciones y métodos, con ejemplos",
+    icono: (
+      <>
+        <rect x="4" y="3" width="16" height="18" rx="2" />
+        <path d="M8 8h8M8 12h8M8 16h5" />
+      </>
+    ),
+  },
   "Hojas de ejercicios": {
     clase: "rc-hoja",
     ayuda: "Ejercicios para resolver",
@@ -33,6 +45,25 @@ const TIPOS: Record<string, { clase: string; ayuda: string; icono: ReactNode }> 
 export function RecursosPorTema({ pdfs, acciones, oculto }: { pdfs: PdfPublicado[]; acciones?: (p: PdfPublicado) => ReactNode; oculto?: (archivo: string) => boolean }) {
   return (
     <>
+      <section className="rc-tema">
+        <h2>Sección de pruebas</h2>
+        <div className="rc-tipos">
+          <div className="rc-recurso rc-pruebas">
+            <a className="rc-enlace" href={VSCODE} target="_blank" rel="noopener noreferrer">
+              <span className="rc-icono" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14" />
+                </svg>
+              </span>
+              <span className="rc-texto">
+                <strong>VS Code en el navegador</strong>
+                <small>Un editor para escribir y probar código</small>
+              </span>
+              <span className="rc-formato">Abrir</span>
+            </a>
+          </div>
+        </div>
+      </section>
       {pdfsPorTema(pdfs).map((g) => (
         <section key={g.tema} className="rc-tema">
           <h2>{g.titulo}</h2>

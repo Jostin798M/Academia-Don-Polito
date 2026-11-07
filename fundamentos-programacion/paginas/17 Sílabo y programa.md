@@ -257,7 +257,7 @@ El sílabo reparte 48 horas y no detalla subtemas. El reparto por tema es una pr
 
 ## Diferencias que hay que resolver
 
-- [ ] **Arreglos:** es el tema con más horas del sílabo (10 h) y aquí tiene 3. Los exámenes revisados no preguntan NumPy, y en las ayudantías solo aparece una vez en II PAO 2025 y nunca en PAE 2026.
+- [ ] **Arreglos:** es el tema con más horas del sílabo (10 h) y aquí tiene 3. Los exámenes revisados no preguntan NumPy.
 - [ ] **Archivos:** falta confirmar si basta con CSV en Pandas o también se espera `open`.
 - [ ] **Colecciones:** el sílabo no aclara si incluye conjuntos además de tuplas y diccionarios. Aquí los conjuntos solo se mencionan al clasificar los tipos de datos.
 - [ ] **Depuración y entorno:** son un objetivo del sílabo, y no hay un tema dedicado. Se practican en los ejercicios «Corregir un programa».

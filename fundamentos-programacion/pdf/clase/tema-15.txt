@@ -1,0 +1,39 @@
+=== Intermedio | 15.2 | Población por continente
+Con arreglos `poblacion_am = np.array([18, 214, 28, 45])` y `poblacion_eu = np.array([84, 10, 47, 65])`, en millones. Muestra la población total, cuántos países superan 40 millones y el promedio de ambos continentes con un decimal.
+--- sol
+import numpy as np
+
+poblacion_am = np.array([18, 214, 28, 45])
+poblacion_eu = np.array([84, 10, 47, 65])
+print(poblacion_am.sum() + poblacion_eu.sum())
+print((poblacion_am > 40).sum() + (poblacion_eu > 40).sum())
+print(f"{np.concatenate((poblacion_am, poblacion_eu)).mean():.1f}")
+--- rev
+Contar es sumar una máscara.
+
+=== Intermedio | 15.2 | Índice de un equipo
+Con `alturas = np.array([180, 215, 176, 200])` en centímetros y `pesos = np.array([69, 104, 70, 85])` en kilos, calcula el índice de cada jugador, sin bucles. Muestra el arreglo redondeado a un decimal y cuántos están sobre 25.
+--- sol
+import numpy as np
+
+alturas = np.array([180, 215, 176, 200])
+pesos = np.array([69, 104, 70, 85])
+indice = pesos / (alturas / 100) ** 2
+print(indice.round(1))
+print((indice > 25).sum())
+--- rev
+La conversión a metros también se aplica a todo el arreglo.
+--- flags
+diapositiva
+
+=== Avanzado | 15.4 | Animales por región
+Una matriz tiene una fila por zoológico y una columna por animal: `m = np.array([[4, 0, 2], [1, 3, 5], [0, 2, 2], [6, 1, 0]])`. Las dos primeras filas son de la costa y las otras de la sierra. Muestra el total por animal, el total de la costa, y el zoológico con más animales.
+--- sol
+import numpy as np
+
+m = np.array([[4, 0, 2], [1, 3, 5], [0, 2, 2], [6, 1, 0]])
+print(m.sum(axis=0))
+print(m[:2, :].sum())
+print(m.sum(axis=1).argmax())
+--- rev
+Una rebanada de filas se puede resumir como cualquier otra matriz.

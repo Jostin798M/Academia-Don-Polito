@@ -1,0 +1,14 @@
+=== Intermedio | 2.2 | Propina compartida
+Una cuenta de 48.60 se paga entre 4 personas con 10 % de propina. Con variables de buen nombre, muestra la propina, el total y lo que paga cada una, redondeado a dos decimales con `round`.
+--- sol
+cuenta = 48.60
+personas = 4
+propina = cuenta * 0.10
+total = cuenta + propina
+print(round(propina, 2))
+print(round(total, 2))
+print(round(total / personas, 2))
+--- rev
+Cambiar una sola variable debe actualizar todo el resultado.
+--- flags
+diapositiva

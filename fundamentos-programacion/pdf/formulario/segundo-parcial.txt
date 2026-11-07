@@ -1,0 +1,78 @@
+## Diccionarios (dict)
+@pre d = {"pan": 2, "sal": 1}
+{} y dict() ¦ dict; dict(zip(a, b)) ¦ Crean un diccionario, que relaciona claves con valores. ¦ print(dict(zip(["a", "b"], [1, 2]))) ¦ No
+d[k] ¦ dict ¦ Da el valor. Si la clave no existe, da KeyError. ¦ print(d["pan"]) ¦ No
+d[k] = v ¦ dict ¦ Crea la clave o reemplaza su valor. ¦ d["te"] = 4; d["pan"] = 9; print(d) ¦ Sí
+.get(k, otro) ¦ dict ¦ Da el valor; si no existe, otro (o None). ¦ print(d.get("pan"), d.get("ron", 0)) ¦ No
+d[k] = d.get(k, 0) + 1 ¦ dict ¦ Patrón para contar y acumular. ¦ d["ron"] = d.get("ron", 0) + 1; print(d) ¦ Sí
+k in d ¦ dict ¦ Pregunta si existe la clave; no mira los valores. ¦ print("pan" in d, 2 in d) ¦ No
+.keys() ¦ dict ¦ Da las claves. ¦ print(list(d.keys())) ¦ No
+.values() ¦ dict ¦ Da los valores. ¦ print(list(d.values()), sum(d.values())) ¦ No
+.items() ¦ dict ¦ Da parejas (clave, valor), para usarlas en un for. ¦ print(list(d.items())) ¦ No
+.update(otro) ¦ dict ¦ Agrega o reemplaza varias claves. ¦ d.update({"pan": 5, "te": 1}); print(d) ¦ Sí
+.pop(k, otro) ¦ dict ¦ Quita y devuelve el valor. Con otro, no da error. ¦ print(d.pop("pan"), d.pop("ron", 0), d) ¦ Sí
+.setdefault(k, v) ¦ dict ¦ Si k no existe, la crea con v. Devuelve su valor. ¦ d.setdefault("te", []).append(1); print(d) ¦ Sí si la clave no existía
+.clear() ¦ dict ¦ Quita todo. ¦ d.clear(); print(d) ¦ Sí
+.copy() y dict(d) ¦ dict ¦ Copia superficial: una lista interna sigue compartida. ¦ c = d.copy(); c["pan"] = 0; print(d["pan"], c["pan"]) ¦ No: la copia es otra
+sorted(d) ¦ dict ¦ Lista de las claves ordenadas. ¦ print(sorted(d)) ¦ No
+max(d.values()) ¦ dict ¦ Mayor valor. max(d) compararía las claves. ¦ print(max(d.values()), max(d)) ¦ No
+len(d) ¦ dict ¦ Cuántas claves hay. ¦ print(len(d)) ¦ No
+## NumPy: crear arreglos (import numpy as np)
+@pre a = np.array([4, 8, 6]); m = np.array([[1, 2, 3], [4, 5, 6]])
+np.array() ¦ list, lista de listas ¦ Crea un arreglo de un solo tipo. ¦ print(np.array([1, 2.5])) ¦ No cambia la lista
+np.arange(a, b, p) ¦ Números ¦ Como range, en un arreglo. El final no se incluye. ¦ print(np.arange(2, 9, 2)) ¦ No
+np.linspace(a, b, n) ¦ Números ¦ n valores igualmente separados, con b incluido. ¦ print(np.linspace(0, 1, 3)) ¦ No
+np.zeros(n) np.ones(n) ¦ int o tupla ¦ Arreglos de ceros o unos. ¦ print(np.zeros(2), np.ones((1, 2))) ¦ No
+np.concatenate((a, b)) ¦ ndarray ¦ Une arreglos en uno nuevo. ¦ print(np.concatenate((a, a))) ¦ No
+## NumPy: consultar y resumir
+.shape .size .ndim .dtype ¦ ndarray ¦ Forma, total, dimensiones y tipo. Van sin paréntesis. ¦ print(m.shape, m.size, m.ndim, m.dtype) ¦ No
+.sum() .mean() .std() ¦ ndarray ¦ Suma, promedio y desviación. ¦ print(a.sum(), a.mean()) ¦ No
+.max() .min() ¦ ndarray ¦ Mayor y menor. ¦ print(a.max(), a.min()) ¦ No
+.argmax() .argmin() ¦ ndarray ¦ Posición del mayor y del menor. ¦ print(a.argmax(), a.argmin()) ¦ No
+axis=0, axis=1 ¦ Matrices ¦ axis=0 da un resultado por columna; axis=1, por fila. ¦ print(m.sum(axis=0), m.sum(axis=1)) ¦ No
+a[a > x] ¦ ndarray ¦ Filtra con una máscara. Con & y |, cada condición entre paréntesis. ¦ print(a[a > 5], (a > 5).sum()) ¦ No: crea otro arreglo
+np.where(c) ¦ ndarray ¦ Da las posiciones donde se cumple. ¦ print(np.where(a > 5)[0]) ¦ No
+m[f, c] ¦ Matrices ¦ Selecciona por fila y columna; : significa todo. ¦ print(m[1, 2], m[0, :], m[:, 1]) ¦ No; es una vista: cambiarla cambia m
+## NumPy: operar y transformar
+a + 1, a * 2 ¦ ndarray ¦ Opera con cada elemento. ¦ print(a * 2, a + 1) ¦ No: crea otro arreglo
+a[a < 5] = 5 ¦ ndarray ¦ Asigna solo donde se cumple. ¦ b = a.copy(); b[b < 5] = 5; print(b) ¦ Sí
+m * m, m @ n ¦ Matrices ¦ * multiplica celda por celda; @ es el producto matricial. ¦ print(m * m); print(m @ m.T) ¦ No
+.T ¦ Matrices ¦ Transpone: filas por columnas. ¦ print(m.T) ¦ No: vista de los mismos datos
+.reshape(f, c) ¦ ndarray ¦ Da otra forma con el mismo total. ¦ print(m.reshape(3, 2)) ¦ No: vista de los mismos datos
+.round(n) ¦ ndarray, Series ¦ Devuelve el redondeo. ¦ print((a / 3).round(1)) ¦ No
+.copy() ¦ ndarray, Series, DataFrame ¦ Copia independiente. ¦ b = a.copy(); b[0] = 0; print(a[0], b[0]) ¦ No: la copia es otra
+.sort() y np.sort(a) ¦ ndarray ¦ a.sort() ordena el mismo arreglo; np.sort(a) devuelve otro. ¦ b = a.copy(); print(np.sort(b), b); b.sort(); print(b) ¦ a.sort(): sí; np.sort(a): no
+## Pandas: crear y leer (import pandas as pd)
+@pre df = pd.DataFrame({"nombre": ["Ana", "Luis", "Eva"], "area": ["TI", "RH", "TI"], "sueldo": [900, 700, 1200]})
+pd.Series(l, index=e) ¦ list ¦ Crea una columna con etiquetas. ¦ print(pd.Series([1, 2], index=["a", "b"]).to_dict()) ¦ No
+pd.DataFrame(d) ¦ dict de listas ¦ Crea una tabla. ¦ print(pd.DataFrame({"x": [1, 2]}).shape) ¦ No
+pd.read_csv(r, sep=",") ¦ Archivo CSV ¦ Lee el archivo en una tabla. ¦ print(pd.read_csv("notas.csv").shape) ¦ No
+.to_csv(r, index=False) ¦ DataFrame ¦ Guarda en un archivo. Sin index=False, guarda también el índice. ¦ df.to_csv("salida.csv", index=False); print("guardado") ¦ No cambia la tabla
+.to_string(index=False) ¦ DataFrame, Series ¦ Da el texto completo, sin cortar. ¦ print(df[["nombre"]].to_string(index=False)) ¦ No
+.tolist() ¦ Series, ndarray ¦ Da una lista. ¦ print(df["sueldo"].tolist()) ¦ No
+## Pandas: mirar la tabla
+.head(n) .tail(n) ¦ DataFrame, Series ¦ Primeras o últimas filas. ¦ print(df.head(1).to_string()) ¦ No
+.shape .columns .dtypes ¦ DataFrame ¦ Tamaño, columnas y tipos. Sin paréntesis. ¦ print(df.shape, list(df.columns)) ¦ No
+.describe() ¦ DataFrame, Series ¦ Promedio, mínimo, máximo y cuartiles. ¦ print(df["sueldo"].describe().loc["mean"]) ¦ No
+.unique() .nunique() ¦ Series ¦ Valores distintos y cuántos son. ¦ print(df["area"].unique().tolist(), df["area"].nunique()) ¦ No
+.isnull() ¦ DataFrame, Series ¦ Marca los datos que faltan. ¦ print(df["sueldo"].isnull().sum()) ¦ No
+## Pandas: seleccionar y filtrar
+df["c"], df[["a", "b"]] ¦ DataFrame ¦ Una columna (Series) o varias (DataFrame). ¦ print(df["nombre"].tolist()) ¦ No
+.loc[f, c] ¦ DataFrame ¦ Selecciona por etiquetas. El final de una rebanada se incluye. ¦ print(df.loc[0:1, "nombre"].tolist()) ¦ No
+.iloc[f, c] ¦ DataFrame ¦ Selecciona por posición. El final no se incluye. ¦ print(df.iloc[0:1, 0].tolist()) ¦ No
+df[condición] ¦ DataFrame ¦ Filtra filas. Con & y |, cada condición entre paréntesis. ¦ print(df[(df["sueldo"] > 800) & (df["area"] == "TI")]["nombre"].tolist()) ¦ No: crea otra tabla
+.isin(l) ¦ Series ¦ Pregunta si cada valor está en la lista. ¦ print(df["area"].isin(["RH"]).tolist()) ¦ No
+.idxmax() .idxmin() ¦ Series ¦ Etiqueta del mayor o del menor. ¦ print(df["sueldo"].idxmax()) ¦ No
+## Pandas: calcular y cambiar
+df["n"] = ... ¦ DataFrame ¦ Crea o reemplaza una columna. ¦ df["bono"] = df["sueldo"] * 0.1; print(df["bono"].tolist()) ¦ Sí
+.mask(c, v) ¦ Series, DataFrame ¦ Pone v donde se cumple c. ¦ print(df["sueldo"].mask(df["sueldo"] < 800, 800).tolist()) ¦ No: guárdalo para conservarlo
+.astype(tipo) ¦ Series ¦ Devuelve la columna convertida a otro tipo. ¦ print(pd.Series(["7", "8"]).astype(float).sum()) ¦ No: guárdalo para conservarlo
+.sum() .mean() .max() .min() .count() ¦ Series, DataFrame ¦ Resumen de una columna. ¦ print(df["sueldo"].sum(), df["sueldo"].mean()) ¦ No
+.sort_values(c, ascending=False) ¦ DataFrame, Series ¦ Devuelve la tabla ordenada. ¦ print(df.sort_values("sueldo", ascending=False)["nombre"].tolist()) ¦ No, salvo con inplace=True
+.sort_index() ¦ DataFrame, Series ¦ Ordena por índice. ¦ print(df["area"].value_counts().sort_index().to_dict()) ¦ No, salvo con inplace=True
+.value_counts() ¦ Series ¦ Cuenta cada valor, de más a menos. ¦ print(df["area"].value_counts().to_dict()) ¦ No
+.set_index(c) ¦ DataFrame ¦ Usa una columna como índice. ¦ print(df.set_index("nombre").loc["Eva", "sueldo"]) ¦ No, salvo con inplace=True
+.reset_index() ¦ DataFrame, Series ¦ Pasa el índice a columna. drop=True lo descarta. ¦ print(df.groupby("area")["sueldo"].sum().reset_index().shape) ¦ No, salvo con inplace=True
+.drop(columns=[c]) ¦ DataFrame ¦ Devuelve la tabla sin esa columna. ¦ print(list(df.drop(columns=["area"]).columns)) ¦ No, salvo con inplace=True
+.groupby(c)[x].f() ¦ DataFrame ¦ Separa por grupos, calcula y combina. ¦ print(df.groupby("area")["sueldo"].mean().to_dict()) ¦ No
+.agg([...]) ¦ groupby, Series ¦ Calcula varias medidas a la vez. ¦ print(df.groupby("area")["sueldo"].agg(["count", "max"]).to_string()) ¦ No

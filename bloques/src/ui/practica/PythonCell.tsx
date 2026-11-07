@@ -1,4 +1,4 @@
-// Barra «Ejecutar» y salida de un bloque de código Python, como una celda de Colab.
+// Barra «Ejecutar» y salida de un bloque de código Python, como una celda de cuaderno.
 // Cada celda corre sola: no comparte variables con las demás.
 import { useState } from "react";
 import { ejecutarPython, leerEntradas, TEXTO_ESTADO, usaInput } from "../../python/client";

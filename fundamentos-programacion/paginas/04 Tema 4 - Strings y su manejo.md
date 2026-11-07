@@ -305,6 +305,19 @@ noicamargorP
 - **`materia[20]`:** Se lee como: Una posición que no existe · Resultado real: `IndexError`
 - **`materia[5:20]`:** Se lee como: Rebanada que se pasa del final · Resultado real: `'amacion'`
 
+### Ejercicio: Serial de un equipo
+
+Con `serial = "EQ-2026-00731-X"`, muestra por líneas el prefijo, el año, el número sin los ceros de la izquierda y la letra final. Usa rebanadas, y `lstrip("0")` para los ceros.
+
+**Salida esperada:**
+
+```text
+EQ
+2026
+731
+X
+```
+
 **Practica también:** Partes de una palabra, Preguntar sobre un código, en la sección Ejercicios.
 
 ## 4.4 Caracteres especiales y práctica

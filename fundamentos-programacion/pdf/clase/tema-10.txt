@@ -1,0 +1,212 @@
+=== Fácil | 10.6 | Mayor de una lista
+Pide números separados por espacios. Muestra el mayor recorriendo la lista, sin `max`.
+--- sol
+numeros = input("Números: ").split()
+mayor = int(numeros[0])
+for n in numeros:
+    if int(n) > mayor:
+        mayor = int(n)
+print(mayor)
+--- casos
+4 19 7
+-3 -8
+--- rev
+El mayor inicial sale de la lista, no de 0.
+
+=== Fácil | 10.4 | Palabras largas
+Pide una frase. Muestra una por línea las palabras con más de 4 letras.
+--- sol
+for palabra in input("Frase: ").split():
+    if len(palabra) > 4:
+        print(palabra)
+--- casos
+el perro corre por la playa
+--- rev
+Se puede recorrer directamente lo que devuelve `split`.
+
+=== Intermedio | 10.4 | La palabra más larga
+Pide una frase y muestra su palabra más larga. Si hay empate, la primera.
+--- sol
+palabras = input("Frase: ").split()
+larga = palabras[0]
+for p in palabras:
+    if len(p) > len(larga):
+        larga = p
+print(larga)
+--- casos
+un mar muy azul
+casa mesa pan
+--- rev
+`>` conserva la primera ante un empate.
+
+=== Intermedio | 10.4 | Siglas sin palabras comunes
+Con `comunes = ["de", "la", "el", "y"]`, pide una frase y muestra sus siglas en mayúsculas, sin usar las palabras comunes.
+--- sol
+comunes = ["de", "la", "el", "y"]
+sigla = ""
+for p in input("Frase: ").lower().split():
+    if p not in comunes:
+        sigla += p[0].upper()
+print(sigla)
+--- casos
+escuela superior de la costa
+Banco Central y el Pacifico
+--- rev
+Se normaliza antes de comparar con la lista.
+
+=== Intermedio | 10.3 | Quitar coincidencias
+Con `a = [3, 5, 2, 8, 1]` y `b = [3, 4, 2, 9, 1]`, crea dos listas nuevas sin los elementos que coinciden en la misma posición, y muéstralas.
+--- sol
+a = [3, 5, 2, 8, 1]
+b = [3, 4, 2, 9, 1]
+nueva_a = []
+nueva_b = []
+for i in range(len(a)):
+    if a[i] != b[i]:
+        nueva_a.append(a[i])
+        nueva_b.append(b[i])
+print(nueva_a)
+print(nueva_b)
+--- rev
+Quitar mientras se recorre desplazaría los índices: por eso se crean listas nuevas.
+
+=== Intermedio | 10.4 | Racha de unos
+Pide una secuencia de ceros y unos, separados por espacios. Recorriéndola una vez, muestra la mayor cantidad de unos seguidos.
+--- sol
+actual = 0
+mayor = 0
+for x in input("Secuencia: ").split():
+    if x == "1":
+        actual += 1
+        if actual > mayor:
+            mayor = actual
+    else:
+        actual = 0
+print(mayor)
+--- casos
+0 1 1 0 1 1 1 0 0 1
+0 0
+--- rev
+El contador se reinicia cuando aparece un cero.
+--- flags
+diapositiva
+
+=== Avanzado | 10.3 | Cuánto cambió un orden
+Con `random.seed(2)` y `lista = list(range(1, 21))`, repite 50 veces: copia la lista, desordena la copia con `shuffle` y cuenta los elementos que cambiaron de posición. Muestra el promedio de cambios con dos decimales.
+--- sol
+import random
+random.seed(2)
+lista = list(range(1, 21))
+total = 0
+for vuelta in range(50):
+    copia = lista[:]
+    random.shuffle(copia)
+    for i in range(len(lista)):
+        if lista[i] != copia[i]:
+            total += 1
+print(f"{total / 50:.2f}")
+--- rev
+Hay que comparar contra la original, no contra la vuelta anterior.
+
+=== Avanzado | 10.3 | Datos de temperatura
+Cada texto de `lecturas = ["12/05;Quito;11;23", "12/05;Guayaquil;24;33", "13/05;Quito;10;22"]` trae fecha, ciudad, mínima y máxima. Pide una ciudad y crea tres listas paralelas: fechas, mínimas y máximas. Muéstralas y la mayor máxima, o `Sin datos` si no hay.
+--- sol
+lecturas = ["12/05;Quito;11;23", "12/05;Guayaquil;24;33", "13/05;Quito;10;22"]
+ciudad = input("Ciudad: ")
+fechas = []
+minimas = []
+maximas = []
+for linea in lecturas:
+    f, c, mi, ma = linea.split(";")
+    if c == ciudad:
+        fechas.append(f)
+        minimas.append(int(mi))
+        maximas.append(int(ma))
+if len(fechas) == 0:
+    print("Sin datos")
+else:
+    print(fechas, minimas, maximas)
+    print(max(maximas))
+--- casos
+Quito
+Loja
+--- rev
+Las tres listas crecen a la par y por eso las posiciones se corresponden.
+
+=== Avanzado | 10.3 | Calendario de premios
+Con `random.seed(8)` y `premios = ["taza", "gorra", "llavero", "libro"]`, crea un calendario de 10 días con `carbón` en cada uno. Elige 4 posiciones con `random.sample(range(10), 4)` y coloca un premio en cada una, en orden. Muestra cada día con su contenido, numerado desde 1.
+--- sol
+import random
+random.seed(8)
+premios = ["taza", "gorra", "llavero", "libro"]
+calendario = ["carbón"] * 10
+posiciones = random.sample(range(10), 4)
+for i, p in enumerate(posiciones):
+    calendario[p] = premios[i]
+for i, c in enumerate(calendario, 1):
+    print(i, c)
+--- rev
+`sample` no repite: ningún premio pisa a otro.
+
+=== Intermedio | 10.6 | Sensor de temperatura
+Con `lecturas = [21.5, 24, 19.8, 26.1, 26.1, 22]`, sin `max` ni `min`, muestra la mayor y la menor, en qué lecturas ocurre la mayor por primera vez y cuántas veces se repitió.
+--- sol
+lecturas = [21.5, 24, 19.8, 26.1, 26.1, 22]
+mayor = lecturas[0]
+menor = lecturas[0]
+posicion = 0
+for i, t in enumerate(lecturas):
+    if t > mayor:
+        mayor = t
+        posicion = i
+    if t < menor:
+        menor = t
+print(mayor, menor)
+print(posicion, lecturas.count(mayor))
+--- rev
+Dos `if` separados: una lectura puede actualizar cualquiera de los dos.
+
+=== Intermedio | 10.7 | Códigos sin duplicar
+Con `codigos = ["A1", "B2", "A1", "C3", "B2", "A1"]`, crea una lista sin duplicados en su orden y muestra cuántos registros sobraban.
+--- sol
+codigos = ["A1", "B2", "A1", "C3", "B2", "A1"]
+unicos = []
+for c in codigos:
+    if c not in unicos:
+        unicos.append(c)
+print(unicos)
+print(len(codigos) - len(unicos))
+--- rev
+La resta da los registros que sobraban.
+
+=== Avanzado | 10.6 | Ganadores con empate
+Con `nombres = ["Ana", "Luis", "Eva", "Ian"]` y `puntos = [88, 95, 95, 70]`, muestra el puntaje más alto, quiénes lo obtuvieron y `Hay empate` si fueron varias personas.
+--- sol
+nombres = ["Ana", "Luis", "Eva", "Ian"]
+puntos = [88, 95, 95, 70]
+mayor = max(puntos)
+ganadores = []
+for i in range(len(puntos)):
+    if puntos[i] == mayor:
+        ganadores.append(nombres[i])
+print(mayor)
+print(ganadores)
+if len(ganadores) > 1:
+    print("Hay empate")
+--- rev
+Primero se busca el valor y luego a quienes lo tienen.
+
+=== Avanzado | 10.4 | Registro en una cadena
+La cadena `"Ana_Paz:202201:Computacion-Luis_Vera:202305:Telematica"` guarda estudiantes separados por `-` y sus datos por `:`. Muestra, por estudiante, `Paz, Ana (Computacion)` y al final cuántos son de la promoción 2022 o anterior, según los cuatro primeros dígitos.
+--- sol
+texto = "Ana_Paz:202201:Computacion-Luis_Vera:202305:Telematica"
+antiguos = 0
+for registro in texto.split("-"):
+    nombre, matricula, carrera = registro.split(":")
+    primero, apellido = nombre.split("_")
+    print(f"{apellido}, {primero} ({carrera})")
+    if int(matricula[:4]) <= 2022:
+        antiguos += 1
+print(antiguos)
+--- rev
+Hay tres niveles de separación: `-`, `:` y `_`.

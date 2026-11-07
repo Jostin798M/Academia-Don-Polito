@@ -1,0 +1,13 @@
+=== Intermedio | 3.2 | Etiqueta de bodega
+Los datos llegan como texto: `codigo = "A17"`, `peso = "12.456"`, `unidades = "8"`. Muestra una etiqueta con el código, el peso con un decimal, y el peso total con dos decimales y separador de miles si hiciera falta.
+--- sol
+codigo = "A17"
+peso = "12.456"
+unidades = "8"
+print(f"Código: {codigo}")
+print(f"Peso: {float(peso):.1f} kg")
+print(f"Total: {float(peso) * int(unidades):,.2f} kg")
+--- rev
+Se convierte para calcular y se da formato solo para mostrar.
+--- flags
+diapositiva

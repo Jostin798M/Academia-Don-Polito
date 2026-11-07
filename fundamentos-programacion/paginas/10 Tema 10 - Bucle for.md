@@ -381,6 +381,17 @@ Salida:
 20 2
 ```
 
+### Ejercicio: Racha de unos
+
+Pide una secuencia de ceros y unos, separados por espacios. Recorriéndola una vez, muestra la mayor cantidad de unos seguidos.
+
+**Salida esperada:**
+
+```text
+Secuencia: 0 1 1 0 1 1 1 0 0 1
+3
+```
+
 ## 10.5 Anidar
 
 ### Bucles anidados

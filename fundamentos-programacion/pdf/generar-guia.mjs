@@ -155,9 +155,9 @@ ${cuerpo.join("\n")}
 ${respuestas.length ? `<section class="respuestas"><h1 class="seccion">Respuestas</h1><p>Intenta resolver cada pregunta antes de mirar aquí.</p>${respuestas.join("\n")}</section>` : ""}
 </body></html>`;
 
-// Control final: nada para el profesor, nada de NumPy y ningún Markdown sin convertir.
+// Control final: nada para el profesor, NumPy solo en su tema y ningún Markdown sin convertir.
 const visible = html.replace(/<style>[\s\S]*?<\/style>/, "").replace(/<(code|pre)[^>]*>[\s\S]*?<\/\1>/g, " ").replace(/<[^>]+>/g, " ");
-const prohibido = visible.match(/web del curso|de la web|en clase|para la clase|el estudiante|los estudiantes|para el aula|respuesta esperada|numpy|\bnp\.|\bvectore?s?\b|\*\*/i);
+const prohibido = visible.match(/web del curso|de la web|en clase|para la clase|el estudiante|los estudiantes|para el aula|respuesta esperada|\*\*/i) ?? (n === 15 ? null : visible.match(/numpy|\bnp\.|\bvectore?s?\b/i));
 if (prohibido) throw new Error(`Texto no apto para la guía: «${prohibido[0]}» … ${visible.slice(Math.max(0, prohibido.index - 60), prohibido.index + 60)}`);
 
 // 5. Imprimir.

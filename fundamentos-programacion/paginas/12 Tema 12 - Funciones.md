@@ -627,6 +627,17 @@ Excelente Aprobado Reprobado
 
 **Practica:** Función booleana (fácil), en la sección Ejercicios.
 
+### Ejercicio: Número perfecto
+
+Escribe `es_perfecto(n)`, para un entero mayor que 1: es verdadero si la suma de sus divisores propios es igual a `n`. Luego `perfectos(limite)`, que devuelve los perfectos hasta ese número. Prueba con: `print(es_perfecto(6), es_perfecto(8)) ; print(perfectos(500))`
+
+**Salida esperada:**
+
+```text
+True False
+[6, 28, 496]
+```
+
 ## 12.7 Buenas prácticas e IA
 
 ### Escribir funciones que se puedan mantener

@@ -314,6 +314,16 @@ Salida:
 8.5
 ```
 
+### Ejercicio: Agrupar por categoría
+
+Escribe `agrupar(productos)`. Recibe una lista de diccionarios con `nombre` y `categoria`. Devuelve un diccionario con la lista de nombres por categoría. Prueba con: `print(agrupar([{"nombre": "pan", "categoria": "comida"}, {"nombre": "sal", "categoria": "comida"}]))`
+
+**Salida esperada:**
+
+```text
+{'comida': ['pan', 'sal']}
+```
+
 **Practica también:** Índices: mejor nota de cada parcial, Índices: posiciones de cada palabra, en la sección Ejercicios.
 
 ## 14.4 Desde texto y listas paralelas

@@ -1,0 +1,118 @@
+=== Intermedio | 11.1 | Al menos cinco palabras
+Pide varias palabras separadas por espacios hasta que haya al menos 5. Después muestra cuántas son, la primera y la última.
+--- sol
+palabras = input("Palabras: ").split()
+while len(palabras) < 5:
+    palabras = input("Palabras: ").split()
+print(len(palabras), palabras[0], palabras[-1])
+--- casos
+uno dos | a b c d e f
+--- rev
+La misma lectura aparece antes del bucle y dentro.
+
+=== Intermedio | 11.2 | Contar una palabra en frases
+Pide una palabra. Después, frases hasta que se escriba `Basta`. Quita comas y puntos de cada frase y cuenta cuántas veces aparece la palabra exacta, sin distinguir mayúsculas.
+--- sol
+palabra = input("Palabra: ").lower()
+total = 0
+frase = input("Frase: ")
+while frase != "Basta":
+    limpia = frase.replace(",", "").replace(".", "").lower()
+    total += limpia.split().count(palabra)
+    frase = input("Frase: ")
+print(total)
+--- casos
+sol | El sol, y la solapa. | Sol de sol | Basta
+--- rev
+Se cuenta en la lista para no contar `solapa`.
+
+=== Intermedio | 11.3 | Contar antes del cero
+Este código termina el `for` borrando la lista, una mala práctica. Reescríbelo con `while`, sin `if` y sin borrar.
+--- dado
+numeros = [4, 7, 2, 0, 9]
+cuenta = 0
+for n in numeros:
+    if n == 0:
+        numeros.clear()
+    else:
+        cuenta += 1
+print(cuenta)
+--- sol
+numeros = [4, 7, 2, 0, 9]
+cuenta = 0
+while cuenta < len(numeros) and numeros[cuenta] != 0:
+    cuenta += 1
+print(cuenta)
+--- rev
+La condición dice las dos razones para terminar.
+--- flags
+refactor
+
+=== Avanzado | 11.2 | Menú de dos programas
+Menú: `1` pide una cantidad y luego esa cantidad de números, y muestra su suma; `2` pide una palabra y muestra si se lee igual al revés; `3` sale. Otra opción muestra `No existe`.
+--- sol
+opcion = input("Opción: ")
+while opcion != "3":
+    if opcion == "1":
+        suma = 0
+        for i in range(int(input("Cantidad: "))):
+            suma += float(input("Número: "))
+        print(suma)
+    elif opcion == "2":
+        p = input("Palabra: ").lower()
+        print(p == p[::-1])
+    else:
+        print("No existe")
+    opcion = input("Opción: ")
+--- casos
+1 | 2 | 4 | 6 | 2 | Oso | 9 | 3
+--- rev
+Dentro de una opción se puede usar otro bucle sin problema.
+--- flags
+diapositiva
+
+=== Avanzado | 11.3 | Tiro al blanco
+Seis objetivos tienen vida: `vidas = [3, 1, 2, 2, 1, 3]`. Hay 8 disparos. Pide posiciones (1 a 6) hasta acabar los disparos o derribar todos. Cada disparo quita 1 a ese objetivo si aún tiene vida. Muestra `Ganaste` o `Sin munición` y los que quedan en pie.
+--- sol
+vidas = [3, 1, 2, 2, 1, 3]
+disparos = 8
+while disparos > 0 and sum(vidas) > 0:
+    p = int(input("Posición: ")) - 1
+    if vidas[p] > 0:
+        vidas[p] -= 1
+    disparos -= 1
+if sum(vidas) == 0:
+    print("Ganaste")
+else:
+    print("Sin munición")
+en_pie = 0
+for v in vidas:
+    if v > 0:
+        en_pie += 1
+print(en_pie)
+--- casos
+1 | 1 | 2 | 2 | 3 | 3 | 5 | 6
+--- rev
+Un disparo fallido gasta munición: va fuera del `if`.
+
+=== Avanzado | 11.1 | Adivina en cinco
+Con `random.seed(9)` y `secreto = random.randint(1, 100)`, da 5 intentos. Tras cada uno muestra `Mayor` o `Menor` y los intentos que quedan. Al terminar, `Ganaste en N` o `Era X`.
+--- sol
+import random
+random.seed(9)
+secreto = random.randint(1, 100)
+n = int(input("Intento: "))
+usados = 1
+while n != secreto and usados < 5:
+    print("Mayor" if secreto > n else "Menor")
+    print("Quedan", 5 - usados)
+    n = int(input("Intento: "))
+    usados += 1
+if n == secreto:
+    print("Ganaste en", usados)
+else:
+    print("Era", secreto)
+--- casos
+50 | 25 | 12 | 6 | 3
+--- rev
+Las dos condiciones van en el `while`, sin `break`.

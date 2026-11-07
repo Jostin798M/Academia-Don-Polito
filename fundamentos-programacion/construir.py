@@ -13,10 +13,6 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent
 FUENTE, SALIDA = RAIZ / "fuente", RAIZ / "paginas"
-# La primera unidad de la web (historia e instalación) se quitó a propósito: la Unidad 1 es la 2 de la web.
-WEB = json.loads((FUENTE / "units-web.json").read_text(encoding="utf8"))["results"][1:]
-# Solo para los enlaces del banco: control va antes que funciones, a diferencia de la web y del sílabo.
-WEB = [WEB[0], WEB[2], WEB[1], WEB[3], WEB[4]]
 problemas: list[str] = []
 
 
@@ -121,9 +117,9 @@ for t in TEMARIO["temas"]:
     banco.append(f"## Tema {t['n']} · {t['titulo']}")
     filas = [f"- **{a['id']}:** {BANCO_PUBLICO[e]['titulo']} ({BANCO_PUBLICO[e]['nivel'].lower()})" for a in t["apartados"] for e in a["ejercicios"] if e in BANCO_PUBLICO]
     banco.append("\n".join(filas) if filas else "Este tema se practica con los ejercicios de sus diapositivas.")
-banco += ["## Enlaces de la web del curso", "Ejercicios originales de programacion.espol.edu.ec. Pendiente: estos cuadernos no se han abierto."]
-for u in WEB:
-    banco += [f"### {u['title']}", "\n".join(f"- [ ] **{e['difficulty']}:** [{e['title']}]({e['solutionLink']})" for e in u["exercises"])]
+    mas = [e for u in _PUB["temas"] if u["tema"] == t["n"] for e in u["ejercicios"] if e.get("masPractica")]
+    if mas:
+        banco.append("**Más práctica:** " + ", ".join(e["titulo"] for e in mas) + ".")
 (SALIDA / "21 Banco de ejercicios.md").write_text("\n\n".join(banco) + "\n", encoding="utf8")
 
 with zipfile.ZipFile(RAIZ / "Fundamentos de Programación - para importar.zip", "w", zipfile.ZIP_DEFLATED) as z:

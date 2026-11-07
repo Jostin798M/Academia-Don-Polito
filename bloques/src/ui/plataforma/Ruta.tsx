@@ -5,7 +5,7 @@ import { claveApunte, clavePdf, materiaAtom, progresoAtom, type ApartadoRuta } f
 import { apartadoDestinoAtom, navegarCurso, navegarPractica, useAtom } from "../state";
 import { datosAtom, sesionAtom } from "./almacen";
 import { Hoja } from "./Hoja";
-import { estadoTarea, nombreParcial, notaTarea, parcialDeTema, temaVisible, type Paralelo } from "./modelo";
+import { apunteDeTema, estadoTarea, nombreParcial, notaTarea, parcialDeTema, temaVisible, type Paralelo } from "./modelo";
 
 const Candado = () => (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -31,11 +31,7 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
   const ocultaSeccion = (x: string) => !profesor && !!curso.seccionesOcultas?.includes(x);
   const dos = (n: number) => String(n).padStart(2, "0");
   const pdfDe = (grupo: string, tema: number) => materia.pdfs.find((p) => p.grupo === grupo && p.titulo.startsWith(`Tema ${dos(tema)} `) && (profesor || !curso.pdfsOcultos?.includes(p.archivo)));
-  // El apunte del tema en sus módulos: el estudiante solo recibe los módulos que puede abrir.
-  const apunteDe = (tema: number) => {
-    const patron = new RegExp(`Tema ${tema}\\b`);
-    return (curso.modulos ?? []).filter((m) => profesor || m.publicado).flatMap((m) => m.items).find((i) => i.tipo === "apunte" && patron.test(i.paginaTitulo ?? i.titulo));
-  };
+  const apunteDe = (tema: number) => apunteDeTema(curso, tema, profesor);
   const diapositivasDe = (tema: number) => pdfDe("Diapositivas", tema);
   const visto = (clave: string) => progreso[clave]?.estado === "resuelto";
 

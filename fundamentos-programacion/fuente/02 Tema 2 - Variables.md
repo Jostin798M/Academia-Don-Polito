@@ -160,6 +160,18 @@ a, b = b, a
 print(a, b)
 ```
 
+### Ejercicio: Propina compartida
+
+Una cuenta de 48.60 se paga entre 4 personas con 10 % de propina. Con variables de buen nombre, muestra la propina, el total y lo que paga cada una, redondeado a dos decimales con `round`.
+
+**Salida esperada:**
+
+```text
+4.86
+53.46
+13.37
+```
+
 **Practica también:** Actualizar un saldo, Intercambiar en una línea, en la sección Ejercicios.
 
 ## 2.3 Mostrar variables y errores típicos
