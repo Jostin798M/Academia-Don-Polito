@@ -1,0 +1,164 @@
+// Prueba de las tarjetas de referencia de la pizarra: apunte y ejercicio, bloqueadas y no, profesor y estudiante.
+import { chromium } from "playwright-core";
+import { mkdirSync } from "node:fs";
+import { apiPruebas, entrarComo, leerEstado, prepararProfesor } from "./e2e-ayuda-sesion.mjs";
+const URL_B = process.argv[2] ?? "http://localhost:5187/";
+const OUT = process.argv[3] ?? "e2e-shots";
+mkdirSync(OUT, { recursive: true });
+const res = [];
+const check = (n, ok, d = "") => { res.push(ok); console.log(`${ok ? "✔" : "✘"} ${n}${d ? ` — ${d}` : ""}`); };
+const b = await chromium.launch({ executablePath: "/usr/bin/brave", headless: true });
+const errores = [];
+const nueva = async (op) => {
+  const p = await (await b.newContext(op)).newPage();
+  p.on("pageerror", (e) => errores.push(e.message));
+  p.on("console", (m) => m.type() === "error" && !/status of 4\d\d/.test(m.text()) && errores.push(m.text()));
+  return p;
+};
+const page = await nueva({ viewport: { width: 1300, height: 900 } });
+const pintado = (p = page) => p.evaluate(() => {
+  const c = document.querySelector(".canvas-surface");
+  const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+  let n = 0;
+  for (let i = 3; i < d.length; i += 4) if (d[i] > 40) n++;
+  return n;
+});
+const herramienta = (nombre) => page.click(`.cv-tool[title^="${nombre}"]`);
+const scrollRef = (p, i = 0) => p.evaluate((i) => document.querySelectorAll(".pz-ref .pz-ref-cuerpo")[i]?.scrollTop ?? -1, i);
+const vista = () => page.locator(".pz-capa:not(.pz-encima) .pz-mundo").getAttribute("style");
+try {
+  await page.goto(URL_B);
+  await prepararProfesor(page);
+  await page.click("button:has-text('Nuevo curso')");
+  await page.fill(".hoja input[aria-label='Paralelo']", "Paralelo 1");
+  await page.fill(".hoja input[aria-label='Periodo']", "2026");
+  await page.click("button:has-text('Crear curso')");
+  await page.waitForSelector(".cu-cab");
+  await page.click(".sb-curso-seccion:has-text('Pizarras')");
+  await page.click("button:has-text('Nueva pizarra')");
+  await page.waitForSelector(".pz-entera .canvas-surface");
+  await page.waitForTimeout(300);
+  // Apunte
+  await page.click(".pz-mas button");
+  check("el menú ofrece Apunte y Ejercicio", (await page.locator(".pz-menu button:has-text('Apunte')").count()) === 1 && (await page.locator(".pz-menu button:has-text('Ejercicio')").count()) === 1);
+  await page.click(".pz-menu button:has-text('Apunte')");
+  await page.waitForSelector(".pz-selector");
+  const n = await page.locator(".pz-selector-item").count();
+  check("se abre el selector flotante con las páginas", n > 0, `${n} páginas`);
+  check("el selector no ofrece pizarras", !(await page.locator(".pz-selector-lista").innerText()).includes("Pizarra de clase"));
+  await page.fill(".pz-selector-buscar input", "Tema 1");
+  await page.waitForTimeout(150);
+  await page.screenshot({ path: `${OUT}/ref-selector.png` });
+  await page.locator(".pz-selector-item").first().click();
+  await page.waitForSelector(".pz-ref .pz-ref-cuerpo .block-row");
+  await page.waitForTimeout(300);
+  const titulo = await page.locator(".pz-ref-titulo").innerText();
+  check("al buscar «Tema 1» sale el tema 1, no el 10", /Tema 1\b(?!\d)/.test(titulo), titulo);
+  check("la tarjeta muestra el apunte", (await page.locator(".pz-ref .block-row").count()) > 5, titulo);
+  check("el apunte no se puede editar", (await page.locator(".pz-ref [contenteditable='true']").count()) === 0);
+  check("no bloqueada va sobre el dibujo", (await page.locator(".pz-encima .pz-ref").count()) === 1);
+  // Se desplaza por dentro sin mover la pizarra, aunque esté el lápiz.
+  await herramienta("Lápiz");
+  const caja = await page.locator(".pz-ref").boundingBox();
+  const v0 = await vista();
+  await page.mouse.move(caja.x + caja.width / 2, caja.y + caja.height / 2);
+  await page.mouse.wheel(0, 600);
+  await page.waitForTimeout(300);
+  const s1 = await scrollRef(page);
+  check("no bloqueada se desplaza por dentro", s1 > 100, `scrollTop ${s1}`);
+  check("y la pizarra no se mueve", (await vista()) === v0);
+  const p0 = await pintado();
+  await page.mouse.move(caja.x + 100, caja.y + 120);
+  await page.mouse.down();
+  await page.mouse.move(caja.x + 300, caja.y + 200, { steps: 8 });
+  await page.mouse.up();
+  check("no bloqueada no recibe trazos", (await pintado()) === p0);
+  // Bloquear
+  await page.click(".pz-ref button:has-text('No bloqueado')");
+  await page.waitForTimeout(200);
+  check("al bloquearla pasa bajo el dibujo", (await page.locator(".pz-encima .pz-ref").count()) === 0 && (await page.locator(".pz-ref.bloqueada").count()) === 1);
+  const s2 = await scrollRef(page);
+  check("bloqueada conserva dónde quedó", Math.abs(s2 - s1) <= 1, `${s1} → ${s2}`);
+  await herramienta("Lápiz");
+  await page.mouse.move(caja.x + 100, caja.y + 150);
+  await page.mouse.down();
+  await page.mouse.move(caja.x + 320, caja.y + 260, { steps: 10 });
+  await page.mouse.up();
+  await page.waitForTimeout(150);
+  check("bloqueada se dibuja encima", (await pintado()) > p0 + 100);
+  await page.mouse.move(caja.x + caja.width / 2, caja.y + caja.height / 2);
+  await page.mouse.wheel(0, 300);
+  await page.waitForTimeout(250);
+  check("bloqueada ya no se desplaza", Math.abs((await scrollRef(page)) - s2) <= 1);
+  await page.mouse.wheel(0, -300);
+  await page.waitForTimeout(250);
+  // Tamaño
+  await herramienta("Bloques");
+  const e = await page.locator(".pz-esquina").boundingBox();
+  await page.mouse.move(e.x + 8, e.y + 8);
+  await page.mouse.down();
+  await page.mouse.move(e.x + 128, e.y + 88, { steps: 6 });
+  await page.mouse.up();
+  await page.waitForTimeout(200);
+  const caja2 = await page.locator(".pz-ref").boundingBox();
+  check("se cambia el tamaño", caja2.width > caja.width + 100 && caja2.height > caja.height + 60, `${Math.round(caja.width)}×${Math.round(caja.height)} → ${Math.round(caja2.width)}×${Math.round(caja2.height)}`);
+  // Mover la tarjeta, desde su cabecera.
+  const cab = await page.locator(".pz-ref-titulo").boundingBox();
+  await page.mouse.move(cab.x + 20, cab.y + 8);
+  await page.mouse.down();
+  await page.mouse.move(cab.x - 180, cab.y + 8, { steps: 6 });
+  await page.mouse.up();
+  await page.waitForTimeout(200);
+  check("se mueve desde la cabecera", (await page.locator(".pz-ref").boundingBox()).x < caja2.x - 150);
+  // Ejercicio
+  await page.click(".pz-mas button");
+  await page.click(".pz-menu button:has-text('Ejercicio')");
+  await page.waitForSelector(".pz-selector h4");
+  check("el selector agrupa los ejercicios por tema", (await page.locator(".pz-selector h4").count()) > 1);
+  const ej = (await page.locator(".pz-selector-item").first().innerText()).split("\n")[0];
+  await page.locator(".pz-selector-item").first().click();
+  await page.waitForTimeout(300);
+  const tEj = await page.locator(".pz-ref").nth(1).innerText().catch(() => "");
+  check("la tarjeta muestra el ejercicio", (await page.locator(".pz-ref-ejercicio").count()) === 1 && (await page.locator(".pz-ref-ejercicio h2").innerText()) === ej, ej);
+  // Cerrar sin elegir no deja tarjetas vacías.
+  await page.click(".pz-mas button");
+  await page.click(".pz-menu button:has-text('Apunte')");
+  await page.waitForSelector(".pz-selector");
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(200);
+  check("cerrar sin elegir no deja tarjeta", (await page.locator(".pz-selector").count()) === 0 && (await page.locator(".pz-ref").count()) === 2);
+  check("Cambiar reabre el selector", await (async () => { await page.locator(".pz-ref button[aria-label='Cambiar lo que muestra']").first().click(); const ok = await page.locator(".pz-selector").count() === 1; await page.keyboard.press("Escape"); await page.waitForTimeout(150); return ok && (await page.locator(".pz-ref").count()) === 2; })());
+  await page.screenshot({ path: `${OUT}/ref-profesor.png` });
+  // Guardar y estudiante
+  await page.click(".pz-guardado");
+  await page.waitForSelector(".pz-guardado.listo", { timeout: 8000 });
+  const [, cursoId, pizarraId] = /#\/curso\/([\w-]+)\/pizarras\/([\w-]+)/.exec(await page.evaluate(() => location.hash));
+  const d = await leerEstado(page);
+  d.datos.paralelos[0].estudiantes = [{ correo: "uno@example.com", nombre: "Uno", parciales: ["p1"] }];
+  await apiPruebas(page, "datos", d.datos);
+  const est = await nueva({ viewport: { width: 1300, height: 900 } });
+  await est.goto(URL_B);
+  await entrarComo(est, "uno@example.com");
+  await est.goto(`${URL_B}#/curso/${cursoId}/pizarras/${pizarraId}`);
+  await est.waitForSelector(".protegido .pz-ref", { timeout: 15000 });
+  await est.waitForTimeout(900);
+  check("el estudiante ve el apunte", (await est.locator(".pz-ref .block-row").count()) > 5);
+  check("el estudiante ve el ejercicio", (await est.locator(".pz-ref-ejercicio h2").count()) === 1);
+  const se = await scrollRef(est);
+  check("al estudiante le queda en el mismo punto", Math.abs(se - s2) <= 2, `${s2} / ${se}`);
+  check("el estudiante no puede editar ni mover", (await est.locator(".pz-ref [contenteditable='true'], .pz-ref .pz-boton, .pz-esquina").count()) === 0);
+  await est.screenshot({ path: `${OUT}/ref-estudiante.png` });
+  // El profesor desde otro dispositivo recibe la pizarra con su apunte; no pisa su copia del apunte.
+  const otro = await nueva({ viewport: { width: 1100, height: 800 }, storageState: await page.context().storageState() });
+  await otro.goto(`${URL_B}#/curso/${cursoId}/pizarras/${pizarraId}`);
+  await otro.waitForSelector(".pz-ref .block-row", { timeout: 20000 });
+  check("otro dispositivo del profesor ve las referencias", (await otro.locator(".pz-ref").count()) === 2);
+  void tEj;
+} catch (e) {
+  check("sin excepción", false, e.message.split("\n")[0]);
+  await page.screenshot({ path: `${OUT}/ref-fallo.png` }).catch(() => {});
+}
+check("sin errores en la consola", errores.length === 0, errores.slice(0, 3).join(" | "));
+console.log(`${res.filter(Boolean).length}/${res.length}`);
+await b.close();
+process.exit(res.every(Boolean) ? 0 : 1);

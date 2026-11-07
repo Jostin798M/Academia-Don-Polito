@@ -2,7 +2,7 @@
 // La página guarda el dibujo y cada tarjeta es un bloque `column` (posición en format.pz) con bloques normales dentro:
 // así Intro, «/» y borrar funcionan como en un apunte, y una tarjeta sin bloques desaparece sola.
 // Viaja a los estudiantes por el mismo camino protegido que los apuntes.
-import { useEffect, useRef, useState, type PointerEvent as RP } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as RP } from "react";
 import * as A from "../../core/actions";
 import { store, useRecord, useStoreVersion } from "../../core/store";
 import type { Block, ID } from "../../core/types";
@@ -15,6 +15,7 @@ import { api } from "../plataforma/api";
 import { marcaPizarra, subirPizarra } from "../plataforma/material";
 import { navegarCurso, navegarCursos, readPref, requestFocus, selectionAtom, soloLecturaAtom, useAtom, writePref } from "../state";
 import { Icon, Glifo } from "../icons";
+import { buscarEjercicio, copiaEjercicio, crearReferencia, CuerpoRef, REF_ALTO, SelectorRef, tituloRef, useEjercicios, type Ref } from "./Referencia";
 
 const ANCHO = 380;
 const ESPERA_GUARDADO = 10_000;
@@ -35,12 +36,13 @@ function crearTarjeta(pageId: ID, x: number, y: number): ID {
   return texto.id;
 }
 
-function Tarjeta({ b, pageId, zoom, editable, soloLectura }: { b: Block; pageId: ID; zoom: number; editable: boolean; soloLectura: boolean }) {
-  const pz = b.format.pz ?? { x: 0, y: 0, w: ANCHO };
-  // Mientras se arrastra solo cambia aquí: se guarda una vez, al soltar (un solo Ctrl+Z).
-  const [vivo, setVivo] = useState<typeof pz | null>(null);
-  const g = vivo ?? pz;
-  const arrastrar = (e: RP<HTMLElement>, nuevo: (dx: number, dy: number) => typeof pz) => {
+type Pz = NonNullable<Block["format"]["pz"]>;
+
+/** Mover y cambiar el tamaño: mientras se arrastra solo cambia aquí; se guarda una vez, al soltar (un solo Ctrl+Z). */
+function useArrastre(b: Block, zoom: number) {
+  const pz: Pz = b.format.pz ?? { x: 0, y: 0, w: ANCHO };
+  const [vivo, setVivo] = useState<Pz | null>(null);
+  const arrastrar = (e: RP<HTMLElement>, nuevo: (dx: number, dy: number) => Pz) => {
     e.preventDefault();
     e.stopPropagation();
     const el = e.currentTarget;
@@ -62,6 +64,11 @@ function Tarjeta({ b, pageId, zoom, editable, soloLectura }: { b: Block; pageId:
     el.addEventListener("pointerup", suelta);
     el.addEventListener("pointercancel", suelta);
   };
+  return { pz, g: vivo ?? pz, arrastrar };
+}
+
+function Tarjeta({ b, pageId, zoom, editable, soloLectura }: { b: Block; pageId: ID; zoom: number; editable: boolean; soloLectura: boolean }) {
+  const { pz, g, arrastrar } = useArrastre(b, zoom);
   return (
     <div className={`pz-tarjeta${editable ? " editable" : ""}`} data-tarjeta={b.id} style={{ left: g.x, top: g.y, width: g.w }}>
       {editable && (
@@ -76,6 +83,50 @@ function Tarjeta({ b, pageId, zoom, editable, soloLectura }: { b: Block; pageId:
         <BlockList ids={b.content} pageId={pageId} depth={0} readOnly={soloLectura} />
       </div>
       {editable && <div className="pz-ancho" title="Arrastra para cambiar el ancho" onPointerDown={(e) => arrastrar(e, (dx) => ({ ...pz, w: Math.max(180, Math.min(1400, Math.round(pz.w + dx))) }))} />}
+    </div>
+  );
+}
+
+/** Tarjeta que muestra un apunte o un ejercicio. Nunca se edita lo que muestra. */
+function TarjetaRef({ b, zoom, controles, cambiar }: { b: Block; zoom: number; controles: boolean; cambiar: () => void }) {
+  const { pz, g, arrastrar } = useArrastre(b, zoom);
+  const ref = b.format.ref as Ref;
+  const grupos = useEjercicios();
+  const cuerpo = useRef<HTMLDivElement>(null);
+  // Bloqueada queda donde la dejó el profesor, también para el estudiante: el dibujo encima coincide.
+  useLayoutEffect(() => {
+    if (ref.bloqueado && cuerpo.current) cuerpo.current.scrollTop = ref.scroll ?? 0;
+  });
+  const alternar = () => A.setFormat(b.id, { ref: { ...ref, bloqueado: !ref.bloqueado, scroll: Math.round(cuerpo.current?.scrollTop ?? 0) } });
+  const titulo = tituloRef(ref, grupos);
+  return (
+    <div className={`pz-tarjeta pz-ref ${ref.bloqueado ? "bloqueada" : "pz-libre"}`} data-tarjeta={b.id} style={{ left: g.x, top: g.y, width: g.w, height: g.h ?? REF_ALTO }}>
+      <div className="pz-ref-cab" onPointerDown={(e) => controles && arrastrar(e, (dx, dy) => ({ ...pz, x: Math.round(pz.x + dx), y: Math.round(pz.y + dy) }))} title={controles ? "Arrastra para mover la tarjeta" : undefined}>
+        {controles && <Icon.grip className="ico" />}
+        <span className="pz-ref-titulo">
+          {ref.tipo === "apunte" ? "Apunte" : "Ejercicio"}: {titulo}
+        </span>
+        {controles ? (
+          <>
+            <button className={`pz-boton${ref.bloqueado ? " on" : ""}`} onPointerDown={(e) => e.stopPropagation()} onClick={alternar} aria-pressed={!!ref.bloqueado} title={ref.bloqueado ? "Bloqueado: no se desplaza y puedes dibujar encima. Pulsa para desbloquear" : "No bloqueado: puedes desplazarte por dentro. Pulsa para bloquear y dibujar encima"}>
+              {ref.bloqueado ? <Icon.lock className="ico" /> : <Icon.candadoAbierto className="ico" />}
+              {ref.bloqueado ? "Bloqueado" : "No bloqueado"}
+            </button>
+            <button className="pz-boton" onPointerDown={(e) => e.stopPropagation()} onClick={cambiar} aria-label="Cambiar lo que muestra" title="Cambiar lo que muestra">
+              <Icon.turn className="ico" />
+            </button>
+            <button className="pz-boton" onPointerDown={(e) => e.stopPropagation()} onClick={() => A.deleteBlocks([b.id])} aria-label="Eliminar tarjeta" title="Eliminar tarjeta">
+              <Icon.close className="ico" size={14} />
+            </button>
+          </>
+        ) : (
+          ref.bloqueado && <Icon.lock className="ico" />
+        )}
+      </div>
+      <div ref={cuerpo} className="pz-ref-cuerpo">
+        <CuerpoRef r={ref} />
+      </div>
+      {controles && <div className="pz-esquina" title="Arrastra para cambiar el tamaño" onPointerDown={(e) => arrastrar(e, (dx, dy) => ({ ...pz, w: Math.max(260, Math.min(1600, Math.round(pz.w + dx))), h: Math.max(160, Math.min(1600, Math.round((pz.h ?? REF_ALTO) + dy))) }))} />}
     </div>
   );
 }
@@ -127,7 +178,7 @@ function useGuardadoPizarra(pageId: ID, cursoId: string | undefined, titulo: str
   return { estado, subir };
 }
 
-function Barra({ page, entrada, setEntrada, nueva, cursoId, guardado }: { page: Block; entrada: Entrada; setEntrada: (e: Entrada) => void; nueva: (run?: (typeof SLASH_ITEMS)[number]) => void; cursoId?: string; guardado: { estado: Guardado; subir: () => Promise<void> } }) {
+function Barra({ page, entrada, setEntrada, nueva, referir, cursoId, guardado }: { page: Block; entrada: Entrada; setEntrada: (e: Entrada) => void; nueva: (run?: (typeof SLASH_ITEMS)[number]) => void; referir: (tipo: Ref["tipo"]) => void; cursoId?: string; guardado: { estado: Guardado; subir: () => Promise<void> } }) {
   const [menu, setMenu] = useState(false);
   const opciones = SLASH_ITEMS.filter((i) => GRUPOS.includes(i.group) && !FUERA.has(i.id));
   const ETIQUETA: Record<Guardado, string> = { listo: "Guardada para estudiantes", pendiente: "Guardar ahora", subiendo: "Guardando…", error: "No se guardó: reintentar" };
@@ -143,6 +194,14 @@ function Barra({ page, entrada, setEntrada, nueva, cursoId, guardado }: { page: 
         </button>
         {menu && (
           <div className="pz-menu" role="menu">
+            <p className="pz-menu-grupo">Mostrar sin editar</p>
+            <button role="menuitem" onClick={() => (setMenu(false), referir("apunte"))}>
+              <span aria-hidden="true"><Icon.page className="ico" /></span> Apunte
+            </button>
+            <button role="menuitem" onClick={() => (setMenu(false), referir("ejercicio"))}>
+              <span aria-hidden="true"><Icon.formula className="ico" /></span> Ejercicio
+            </button>
+            <p className="pz-menu-grupo">Bloques</p>
             {opciones.map((o) => (
               <button
                 key={o.id}
@@ -189,9 +248,23 @@ export function Pizarra({ pageId }: { pageId: ID }) {
   // Esc, borrar y copiar bloques seleccionados funcionan igual que en un apunte.
   useBlockSelection(pageId, capa);
   const vista = useRef<{ view: View }>({ view: { sx: 0, sy: 0, zoom: 1 } });
+  const [eligiendo, setEligiendo] = useState<ID | null>(null);
+  const grupos = useEjercicios();
   if (!page) return <div className="page-missing">Esta pizarra no existe o se eliminó definitivamente.</div>;
   const soloLectura = solo || !!page.format.page_locked || !page.alive;
   const tarjetas = page.content.map((id) => A.getBlock(id)).filter((b): b is Block => !!b?.alive && b.type === "column");
+  // Las referencias desbloqueadas van sobre el dibujo para poder desplazarse; las demás, debajo.
+  const copiaDe = (id: string) => {
+    const e = buscarEjercicio(grupos, id);
+    return e ? copiaEjercicio(e) : undefined;
+  };
+  const libre = (b: Block) => !!b.format.ref && !b.format.ref.bloqueado;
+  const enEleccion = eligiendo ? A.getBlock(eligiendo) : undefined;
+  const cerrarSelector = () => {
+    // Una tarjeta que nunca eligió qué mostrar no se queda vacía.
+    if (enEleccion?.alive && !enEleccion.format.ref?.id) A.deleteBlocks([enEleccion.id]);
+    setEligiendo(null);
+  };
 
   const nueva = (item?: (typeof SLASH_ITEMS)[number]) => {
     // En el centro de lo que se ve, un poco corrida para no tapar la anterior.
@@ -202,6 +275,14 @@ export function Pizarra({ pageId }: { pageId: ID }) {
     if (item && item.id !== "text") item.run({ blockId: id, pageId: page.id });
     else requestFocus(id, "end");
   };
+  const referir = (tipo: Ref["tipo"]) => {
+    const { view } = vista.current;
+    const r = capa.current!.getBoundingClientRect();
+    const paso = (tarjetas.length % 6) * 26;
+    setEligiendo(crearReferencia(page.id, tipo, Math.round(r.width / 2 / view.zoom - view.sx - 280 + paso), Math.round(r.height / 4 / view.zoom - view.sy + paso)));
+  };
+  const pintar = (lista: Block[], zoom: number, editable: boolean) =>
+    lista.map((b) => (b.format.ref ? <TarjetaRef key={b.id} b={b} zoom={zoom} controles={!soloLectura} cambiar={() => setEligiendo(b.id)} /> : <Tarjeta key={b.id} b={b} pageId={page.id} zoom={zoom} editable={editable} soloLectura={soloLectura} />));
 
   return (
     <div className="pz-entera">
@@ -211,13 +292,21 @@ export function Pizarra({ pageId }: { pageId: ID }) {
         pizarra={{
           entrada,
           fondo: <img className="pz-tortuga" src="/materia/marca/tortuga-blanca.webp" alt="" aria-hidden="true" draggable={false} />,
-          barra: soloLectura ? undefined : <Barra page={page} entrada={entrada} setEntrada={setEntrada} nueva={nueva} cursoId={curso?.id} guardado={guardado} />,
+          barra: soloLectura ? undefined : <Barra page={page} entrada={entrada} setEntrada={setEntrada} nueva={nueva} referir={referir} cursoId={curso?.id} guardado={guardado} />,
           limites: () =>
             tarjetas.map((b) => {
               const pz = b.format.pz ?? { x: 0, y: 0, w: ANCHO };
               const el = capa.current?.querySelector<HTMLElement>(`[data-tarjeta="${b.id}"]`);
-              return { x: pz.x, y: pz.y, w: pz.w, h: el?.offsetHeight ?? 80 };
+              return { x: pz.x, y: pz.y, w: pz.w, h: pz.h ?? el?.offsetHeight ?? 80 };
             }),
+          encima: ({ view }) => (
+            <div className="pz-capa pz-encima">
+              <div className="pz-mundo" style={{ transform: `scale(${view.zoom}) translate(${view.sx}px, ${view.sy}px)` }}>
+                {pintar(tarjetas.filter(libre), view.zoom, false)}
+              </div>
+              {enEleccion?.format.ref && <SelectorRef tipo={enEleccion.format.ref.tipo} pizarraId={page.id} cerrar={cerrarSelector} elegir={(id) => (A.setFormat(enEleccion.id, { ref: { ...enEleccion.format.ref!, id, scroll: 0, ejercicio: enEleccion.format.ref!.tipo === "ejercicio" ? copiaDe(id) : undefined } }), setEligiendo(null))} />}
+            </div>
+          ),
           capa: ({ view, setView, tool, toWorld }) => {
             vista.current.view = view;
             const editable = !soloLectura && tool === "bloques";
@@ -249,9 +338,11 @@ export function Pizarra({ pageId }: { pageId: ID }) {
                 }}
               >
                 <div className="pz-mundo" style={{ transform: `scale(${view.zoom}) translate(${view.sx}px, ${view.sy}px)` }}>
-                  {tarjetas.map((b) => (
-                    <Tarjeta key={b.id} b={b} pageId={page.id} zoom={view.zoom} editable={editable} soloLectura={soloLectura} />
-                  ))}
+                  {pintar(
+                    tarjetas.filter((b) => !libre(b)),
+                    view.zoom,
+                    editable,
+                  )}
                 </div>
                 {!soloLectura && !tarjetas.length && tool === "bloques" && <p className="pz-vacia">Pulsa «+ Bloque» o haz doble clic para crear una tarjeta. Elige el lápiz para dibujar.</p>}
               </div>

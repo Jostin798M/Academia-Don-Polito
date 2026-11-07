@@ -189,7 +189,7 @@ export async function prepararApuntesDeCursos(ids?: string[]) {
   for (const p of paralelos) {
     for (const z of p.pizarras ?? []) {
       if (!estaViva(z.id)) continue;
-      const registros = registrosDe(z.id);
+      const registros = registrosPizarra(z.id);
       const marca = marcaDe(registros);
       if (marca > (enServidor[z.id] ?? 0)) {
         await api("/api/apuntes", { paginaId: z.id, registros, marca });
@@ -202,20 +202,49 @@ export async function prepararApuntesDeCursos(ids?: string[]) {
 
 // ---- Pizarras: el servidor guarda la copia común de todos los dispositivos del profesor ----
 
-export const marcaPizarra = (id: string) => marcaDe(registrosDe(id));
+/** Apuntes que muestran las tarjetas de referencia de estos registros. */
+const apuntesReferidos = (registros: AnyRecord[]) => new Set(registros.flatMap((r) => (r.table === "block" && (r as Block).format?.ref?.tipo === "apunte" && (r as Block).format.ref!.id ? [(r as Block).format.ref!.id] : [])));
+
+/** La pizarra viaja con una copia de los apuntes que muestra: así el estudiante los ve aunque no estén en sus módulos. */
+function registrosPizarra(id: string): AnyRecord[] {
+  const propios = registrosDe(id);
+  const vistos = new Set(propios.map((r) => `${r.table}:${r.id}`));
+  const extra: AnyRecord[] = [];
+  for (const ref of apuntesReferidos(propios)) {
+    if (!estaViva(ref)) continue;
+    for (const r of registrosDe(ref)) {
+      const k = `${r.table}:${r.id}`;
+      if (!vistos.has(k)) (vistos.add(k), extra.push(r));
+    }
+  }
+  return [...propios, ...extra];
+}
+
+export const marcaPizarra = (id: string) => marcaDe(registrosPizarra(id));
 
 /** Sube la pizarra para los estudiantes y los otros dispositivos. */
 export async function subirPizarra(id: string) {
   await store.flush();
-  const registros = registrosDe(id);
+  const registros = registrosPizarra(id);
   await api("/api/apuntes", { paginaId: id, registros, marca: marcaDe(registros) });
 }
 
-/** Al abrirla, el profesor recibe la versión del servidor si es más nueva que la de este dispositivo. */
+/** Al abrirla, el profesor recibe la versión del servidor si es más nueva que la de este dispositivo.
+ *  La copia de los apuntes referidos nunca pisa los apuntes de este dispositivo: solo se usa si aquí no existen. */
 export async function traerPizarra(cursoId: string, id: string) {
   const r = await api<{ registros: AnyRecord[]; marca: number }>(`/api/apunte?curso=${encodeURIComponent(cursoId)}&pizarra=${encodeURIComponent(id)}`);
   const aqui = store.get("block", id);
-  if (!aqui || r.marca > marcaPizarra(id)) store.importar(r.registros);
+  if (aqui && r.marca <= marcaPizarra(id)) return;
+  const porId = new Map(r.registros.map((x) => [x.id, x]));
+  const refs = apuntesReferidos(r.registros);
+  const ajeno = (x: AnyRecord) => {
+    for (let c: AnyRecord | undefined = x, n = 0; c && n < 500; c = porId.get((c as Block).parent_id), n++) {
+      if (c.id === id) return false;
+      if (refs.has(c.id)) return true;
+    }
+    return false;
+  };
+  store.importar(r.registros.filter((x) => !ajeno(x) || !store.get(x.table, x.id)));
 }
 
 /** Un estudiante recibe la pizarra solo en memoria, como un apunte. */

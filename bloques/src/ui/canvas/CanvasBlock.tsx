@@ -90,6 +90,8 @@ export interface OpcionesPizarra {
   fondo?: ReactNode;
   barra?: ReactNode;
   capa: (a: { view: View; setView: (v: View) => void; tool: Tool; toWorld: (x: number, y: number) => Point }) => ReactNode;
+  /** Lo que va sobre el dibujo: tarjetas que reciben el puntero con cualquier herramienta. */
+  encima?: OpcionesPizarra["capa"];
   /** Lo que ocupan los bloques, para encuadrar la pizarra completa. */
   limites: () => Box[];
 }
@@ -798,7 +800,7 @@ export function CanvasBlock({ blockId, readOnly, pizarra }: { blockId: ID; readO
     const cv = pizarra ? root.current : canvasRef.current;
     if (!cv) return;
     const onWheel = (e: WheelEvent) => {
-      if ((e.target as HTMLElement).closest?.(".cv-props, .pz-menu")) return;
+      if ((e.target as HTMLElement).closest?.(".cv-props, .pz-menu, .pz-libre, .pz-selector-fondo")) return;
       if (e.ctrlKey || e.metaKey) {
         e.preventDefault();
         const r = cv.getBoundingClientRect();
@@ -1141,7 +1143,7 @@ export function CanvasBlock({ blockId, readOnly, pizarra }: { blockId: ID; readO
       lapizVisto.current = true;
       writePref("pizarraLapiz", true);
     }
-    if (e.pointerType !== "touch" || (e.target as HTMLElement).closest(".cv-toolbar, .cv-zoom, .cv-actions, .cv-props, .pz-barra, .pz-asa, .pz-ancho")) return;
+    if (e.pointerType !== "touch" || (e.target as HTMLElement).closest(".cv-toolbar, .cv-zoom, .cv-actions, .cv-props, .pz-barra, .pz-asa, .pz-ancho, .pz-libre, .pz-ref-cab, .pz-esquina, .pz-selector-fondo")) return;
     dedos.current.set(e.pointerId, [e.clientX, e.clientY]);
     if (dedos.current.size === 2) {
       // El segundo dedo descarta lo que empezó a trazar el primero.
@@ -1233,6 +1235,7 @@ export function CanvasBlock({ blockId, readOnly, pizarra }: { blockId: ID; readO
         aria-label="Lienzo de dibujo"
         role="img"
       />
+      {pizarra?.encima?.({ view, setView, tool, toWorld })}
       {pizarra?.barra}
       {!readOnly && (
         <div className="cv-toolbar" role="toolbar" aria-label="Herramientas del lienzo" onPointerDown={(e) => e.stopPropagation()}>

@@ -74,7 +74,9 @@ export interface BlockFormat {
   alias_pointer?: ID;
   column_ratio?: number; // fracción del ancho de la fila de columnas (suman 1)
   pizarra?: boolean; // página que se abre como pizarra: lienzo entero con tarjetas de bloques
-  pz?: { x: number; y: number; w: number }; // posición de una tarjeta en la pizarra
+  // Tarjeta de pizarra que solo muestra un apunte o un ejercicio; bloqueada no se desplaza y se dibuja encima.
+  ref?: { tipo: "apunte" | "ejercicio"; id: string; bloqueado?: boolean; scroll?: number; ejercicio?: CopiaEjercicio };
+  pz?: { x: number; y: number; w: number; h?: number }; // posición de una tarjeta en la pizarra
   // BD a página completa: se abre la fila como vista lateral o como página
   open_rows_as?: "peek" | "page";
 }
@@ -261,6 +263,18 @@ export interface Space {
   alive: boolean;
   created_time: number;
   last_edited_time: number;
+}
+
+/** Enunciado que la pizarra lleva consigo: lo ve el estudiante aunque el tema aún no esté publicado. Sin soluciones ni casos. */
+export interface CopiaEjercicio {
+  tema: string;
+  nivel: string;
+  titulo: string;
+  enunciado: string;
+  codigoDado?: string;
+  inicial?: string;
+  archivos?: Record<string, string>;
+  llamadas?: string;
 }
 
 export type AnyRecord = Block | Collection | CollectionView | Space;

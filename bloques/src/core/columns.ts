@@ -64,7 +64,8 @@ export function normalizeColumns(ops: Operation[]): Operation[] {
     const b = getBlock(id);
     if (!b || !b.alive || done.has(id)) continue;
     if (b.type === "column") {
-      if (aliveKids(b).length > 0) continue;
+      // Una tarjeta de referencia de la pizarra no tiene bloques propios: muestra un apunte o un ejercicio.
+      if (aliveKids(b).length > 0 || b.format.ref) continue;
       const list = getBlock(b.parent_id);
       done.add(id);
       if (list) out.push(listOp(list.id, "listRemove", { id }));

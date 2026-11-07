@@ -15,7 +15,7 @@ import { Icon } from "../icons";
 
 const NIVELES = ["Fácil", "Intermedio", "Avanzado"] as const;
 
-function EnLinea({ texto }: { texto: string }) {
+export function EnLinea({ texto }: { texto: string }) {
   const partes: ReactNode[] = texto.split(/(`[^`]+`|\*\*[^*]+\*\*)/).map((p, i) => {
     if (p.startsWith("`")) return <code key={i}>{p.slice(1, -1)}</code>;
     if (p.startsWith("**")) return <strong key={i}>{p.slice(2, -2)}</strong>;

@@ -157,12 +157,12 @@ try {
   const conLapiz = await pintado();
   check("el lápiz digital dibuja", conLapiz > antes + 20, `${antes} → ${conLapiz}`);
   check("detecta y recuerda el lápiz", await page.evaluate(() => JSON.stringify(localStorage).includes("pizarraLapiz")));
-  const v0 = await page.locator(".pz-mundo").getAttribute("style");
+  const v0 = await page.locator(".pz-capa:not(.pz-encima) .pz-mundo").getAttribute("style");
   await dedos("touchStart", [[800, 300]]);
   for (let i = 1; i <= 5; i++) await dedos("touchMove", [[800 + i * 20, 300 + i * 10]]);
   await dedos("touchEnd", []);
   await page.waitForTimeout(150);
-  const v1 = await page.locator(".pz-mundo").getAttribute("style");
+  const v1 = await page.locator(".pz-capa:not(.pz-encima) .pz-mundo").getAttribute("style");
   check("con lápiz, un dedo mueve la pizarra", v0 !== v1, `${v1}`.slice(0, 70));
   await page.screenshot({ path: `${OUT}/pizarra-tableta.png` });
   await page.click(".pz-entrada button:has-text('Mouse')");
@@ -225,7 +225,7 @@ try {
   await page.click(".pz-abrir");
   await page.waitForSelector(".pz-entera .pz-tarjeta");
   await page.waitForTimeout(500);
-  check("el primer dispositivo recibe el cambio", (await page.locator(".pz-capa").innerText()).includes("Desde la tableta"));
+  check("el primer dispositivo recibe el cambio", (await page.locator(".pz-capa:not(.pz-encima)").innerText()).includes("Desde la tableta"));
   await tableta.context().close();
   // Estudiantes
   const d = await leerEstado(page);
@@ -264,9 +264,9 @@ try {
   await est.waitForTimeout(2200);
   await est.screenshot({ path: `${OUT}/pizarra-estudiante.png` });
   // Mover sin editar
-  const e0 = await est.locator(".pz-mundo").getAttribute("style");
+  const e0 = await est.locator(".pz-capa:not(.pz-encima) .pz-mundo").getAttribute("style");
   await est.mouse.move(650, 500); await est.mouse.down(); await est.mouse.move(760, 560, { steps: 4 }); await est.mouse.up();
-  check("el estudiante puede desplazarse", (await est.locator(".pz-mundo").getAttribute("style")) !== e0);
+  check("el estudiante puede desplazarse", (await est.locator(".pz-capa:not(.pz-encima) .pz-mundo").getAttribute("style")) !== e0);
   // Teléfono
   const tel = await nueva({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true, storageState: await est.context().storageState() });
   await tel.goto(`${URL_B}#/curso/${cursoId}/pizarras/${pizarraId}`);

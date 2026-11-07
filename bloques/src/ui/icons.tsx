@@ -271,6 +271,12 @@ export const Icon = {
       <path d="M8 10.5V2M4.5 5.5L8 2l3.5 3.5M2.5 13.5h11" />
     </Svg>
   ),
+  candadoAbierto: (p: P) => (
+    <Svg {...p}>
+      <rect x="3" y="7" width="10" height="7" rx="1.5" />
+      <path d="M5.2 7V5a2.8 2.8 0 0 1 5.4-1" />
+    </Svg>
+  ),
   lock: (p: P) => (
     <Svg {...p}>
       <rect x="3" y="7" width="10" height="7" rx="1.5" />
