@@ -1007,7 +1007,7 @@ export function CanvasBlock({ blockId, readOnly, pizarra }: { blockId: ID; readO
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (editing) return;
     // Lo que se escribe en una tarjeta es de la tarjeta, no un atajo del lienzo.
-    if ((e.target as HTMLElement).closest(".pz-capa")) return;
+    if ((e.target as HTMLElement).closest(".pz-capa") || !e.currentTarget.contains(e.target as Node)) return;
     // En campos del panel (color hexadecimal, puntas de flecha) no hay atajos de herramienta.
     const t = e.target as HTMLElement;
     if (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA") return;
@@ -1137,7 +1137,8 @@ export function CanvasBlock({ blockId, readOnly, pizarra }: { blockId: ID; readO
     return { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] as Point };
   };
   const dedoAbajo = (e: RPointerEvent<HTMLDivElement>) => {
-    if (!conGestos) return;
+    // Un menú abierto desde una tarjeta vive en <body>: tocarlo no es un gesto sobre la pizarra.
+    if (!conGestos || !e.currentTarget.contains(e.target as Node)) return;
     // Con lápiz digital, el dedo y la palma ya no dibujan. Sin él, un dedo dibuja: la tableta sigue sirviendo.
     if (e.pointerType === "pen" && !lapizVisto.current) {
       lapizVisto.current = true;

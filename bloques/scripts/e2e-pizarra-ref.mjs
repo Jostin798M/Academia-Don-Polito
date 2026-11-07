@@ -157,6 +157,27 @@ try {
   await page.waitForTimeout(150);
   const zoomGuardado = await ejCard.locator(".pz-ref-pct").innerText();
   await page.screenshot({ path: `${OUT}/ref-profesor.png` });
+  // El desplegable de lenguaje de un bloque de código se abre en <body>: elegir no mueve la pizarra ni crea tarjetas.
+  await page.mouse.dblclick(1110, 640);
+  await page.waitForTimeout(200);
+  await page.keyboard.type("/pseudoc");
+  await page.waitForTimeout(250);
+  await page.keyboard.press("Enter");
+  await page.waitForSelector(".pz-tarjeta .b-code .sel-boton");
+  await page.keyboard.type("Escribir 1");
+  const nT = await page.locator(".pz-tarjeta").count();
+  const vC = await vista();
+  const sel = page.locator(".pz-tarjeta .b-code .sel-boton").last();
+  await sel.click();
+  await page.locator(".sel-lista .sel-op:has-text('python')").click();
+  await page.waitForTimeout(150);
+  check("se cambia el lenguaje del código en la pizarra", (await sel.innerText()).trim() === "python", await sel.innerText());
+  await sel.click();
+  const op = page.locator(".sel-lista .sel-op:has-text('Pseudocódigo')");
+  await op.dblclick().catch(() => {});
+  await page.waitForTimeout(200);
+  if (await page.locator(".sel-lista").count()) await page.keyboard.press("Escape");
+  check("y vuelve a pseudocódigo con varios clics, sin crear tarjetas ni mover la vista", (await sel.innerText()).trim() === "Pseudocódigo" && (await page.locator(".pz-tarjeta").count()) === nT && (await vista()) === vC, `${await sel.innerText()} · ${await page.locator(".pz-tarjeta").count()}/${nT}`);
   // Guardar y estudiante
   await page.click(".pz-guardado");
   await page.waitForSelector(".pz-guardado.listo", { timeout: 8000 });
@@ -184,7 +205,7 @@ try {
   check("otro dispositivo del profesor ve las referencias", (await otro.locator(".pz-ref").count()) === 2);
   void tEj;
 } catch (e) {
-  check("sin excepción", false, e.message.split("\n")[0]);
+  check("sin excepción", false, e.message.split("\n").slice(0, 6).join(" / "));
   await page.screenshot({ path: `${OUT}/ref-fallo.png` }).catch(() => {});
 }
 check("sin errores en la consola", errores.length === 0, errores.slice(0, 3).join(" | "));

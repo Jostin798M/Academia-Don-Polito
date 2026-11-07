@@ -326,6 +326,9 @@ export function Pizarra({ pageId }: { pageId: ID }) {
     const paso = (tarjetas.length % 6) * 26;
     setEligiendo(crearReferencia(page.id, tipo, Math.round(r.width / 2 / view.zoom - view.sx - 280 + paso), Math.round(r.height / 4 / view.zoom - view.sy + paso)));
   };
+  // Los menús de un bloque (lenguaje del código, colores…) se dibujan en <body>, pero sus eventos suben por la pizarra:
+  // no son clics en un espacio vacío, así que no mueven la vista ni crean tarjetas.
+  const fuera = (e: { currentTarget: EventTarget; target: EventTarget }) => !(e.currentTarget as Node).contains(e.target as Node);
   const pintar = (lista: Block[], zoom: number, editable: boolean) =>
     lista.map((b) => (b.format.ref ? <TarjetaRef key={b.id} b={b} zoom={zoom} controles={!soloLectura} cambiar={() => setEligiendo(b.id)} /> : <Tarjeta key={b.id} b={b} pageId={page.id} zoom={zoom} editable={editable} soloLectura={soloLectura} />));
 
@@ -359,14 +362,14 @@ export function Pizarra({ pageId }: { pageId: ID }) {
               <div
                 ref={capa}
                 className={`pz-capa${soloLectura ? " solo" : ""}`}
-                onPointerDownCapture={() => selectionAtom.get().length > 0 && selectionAtom.set([])}
+                onPointerDownCapture={(e) => fuera(e) || (selectionAtom.get().length > 0 && selectionAtom.set([]))}
                 onDoubleClick={(e) => {
-                  if (!editable || (e.target as HTMLElement).closest(".pz-tarjeta")) return;
+                  if (fuera(e) || !editable || (e.target as HTMLElement).closest(".pz-tarjeta")) return;
                   const [x, y] = toWorld(e.clientX, e.clientY);
                   requestFocus(crearTarjeta(page.id, Math.round(x), Math.round(y)), "end");
                 }}
                 onPointerDown={(e) => {
-                  if ((e.target as HTMLElement).closest(".pz-tarjeta")) return;
+                  if (fuera(e) || (e.target as HTMLElement).closest(".pz-tarjeta")) return;
                   (document.activeElement as HTMLElement | null)?.blur?.();
                   const el = e.currentTarget;
                   el.setPointerCapture(e.pointerId);
