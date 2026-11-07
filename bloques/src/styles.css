@@ -2517,3 +2517,4 @@ a { color: inherit; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pr-apunte { color: #a9d0f5; border-color: rgba(169, 208, 245, 0.35); } :root:not([data-theme="light"]) .pr-apunte:hover { color: #fff; } }
 :root[data-theme="dark"] .pr-apunte { color: #a9d0f5; border-color: rgba(169, 208, 245, 0.35); }
 :root[data-theme="dark"] .pr-apunte:hover { color: #fff; }
+.rt-aviso-oculto { display: block; width: fit-content; margin-top: 6px; font-size: 12px; font-weight: 500; }

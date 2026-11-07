@@ -58,6 +58,7 @@ export interface Materia {
   bancoTareas?: Tema[];
   /** Temas que el estudiante no compró: solo su nombre, sin contenido. */
   bloqueadas?: { tema: number; titulo: string; parcial: string }[];
+  rutaOculta?: number[];
   /** Ruta del curso: el orden de los apartados, lo que enseña cada uno y sus ejercicios. */
     ruta?: { temas: { tema: number; titulo: string; apartados: ApartadoRuta[] }[] };
 }

@@ -202,3 +202,9 @@ export function apunteDeTema(curso: Paralelo, tema: number, profesor: boolean) {
   const patron = new RegExp(`Tema ${tema}\\b`);
   return (curso.modulos ?? []).filter((m) => profesor || m.publicado).flatMap((m) => m.items).find((i) => i.tipo === "apunte" && patron.test(i.paginaTitulo ?? i.titulo));
 }
+
+/** Un tema con módulo solo se abre en la ruta si su módulo está visible. Sin módulo, manda la publicación del tema. */
+export function moduloDeTemaOculto(curso: Paralelo, tema: number, ahora = new Date()) {
+  const propios = (curso.modulos ?? []).filter((m) => new RegExp(`^Tema ${tema}\\b`).test(m.titulo));
+  return propios.length > 0 && !propios.some((m) => m.publicado && (!m.desde || new Date(m.desde) <= ahora));
+}

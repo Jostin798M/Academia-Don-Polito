@@ -61,6 +61,7 @@ try {
   curso.temas = Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].map((t) => [t, new Date().toISOString()]));
   // Como en la migración: el módulo solo trae el título de la página y el profesor la conecta al entrar.
   curso.modulos = [{ id: "tema-08", titulo: "Tema 8: Listas y tuplas", publicado: true, parcial: "p1", items: [{ id: "t8-apunte", tipo: "apunte", titulo: "Apunte del Tema 8", paginaTitulo: "Tema 8 · Listas y tuplas" }] }];
+  curso.modulos.push({ id: "tema-06", titulo: "Tema 6: Estructuras condicionales", publicado: false, parcial: "p1", items: [] });
   await apiPruebas(page, "datos", d.datos);
   await page.reload();
   let conectado;
@@ -92,6 +93,10 @@ try {
   await est.waitForTimeout(300);
   check("marca dónde seguir", (await est.locator(".rt-nodo.siguiente").count()) === 1 && (await est.locator(".rt-nodo.siguiente").innerText()).includes("Clasificación y tipos básicos"));
   check("lo que no compró sale bloqueado", (await est.locator(".rt-unidad.bloqueada").count()) === 4 && (await est.locator(".rt-nodo.bloqueado").count()) > 0);
+  const ocultos = await est.evaluate(async () => { const m = await (await fetch("/materia/ejercicios.json")).json(); return { lista: m.rutaOculta, tema6: m.ruta.temas.find((t) => t.tema === 6).apartados[0] }; });
+  check("el servidor no entrega el detalle de un módulo oculto", ocultos.lista.includes(6) && ocultos.tema6.ejercicios.length === 0 && ocultos.tema6.aprendes.length === 0, JSON.stringify(ocultos.lista));
+  check("un módulo oculto sale oculto en la ruta aunque su tema esté publicado", await est.locator(".rt-nodo.oculto:has(.rt-num:text-is('6.1'))").count() === 1);
+  check("otro tema publicado sigue disponible", await est.locator(".rt-nodo:not(.oculto):has(.rt-num:text-is('2.1'))").count() === 1);
   check("lo no publicado sale oculto", (await est.locator(".rt-nodo.oculto").count()) > 0, String(await est.locator(".rt-nodo.oculto").count()));
   await est.screenshot({ path: `${OUT}/ruta-estudiante.png` });
   await est.locator(".rt-nodo.bloqueado").first().click();

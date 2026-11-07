@@ -5,7 +5,7 @@ import { claveApunte, clavePdf, materiaAtom, progresoAtom, type ApartadoRuta } f
 import { apartadoDestinoAtom, navegarCurso, navegarPractica, useAtom } from "../state";
 import { datosAtom, sesionAtom } from "./almacen";
 import { Hoja } from "./Hoja";
-import { apunteDeTema, estadoTarea, nombreParcial, notaTarea, parcialDeTema, temaVisible, type Paralelo } from "./modelo";
+import { apunteDeTema, estadoTarea, moduloDeTemaOculto, nombreParcial, notaTarea, parcialDeTema, temaVisible, type Paralelo } from "./modelo";
 
 const Candado = () => (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -26,7 +26,7 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
   const titulos = new Map(materia.temas.flatMap((u) => u.ejercicios).map((e) => [e.id, e.titulo]));
   const hecho = (id: string) => progreso[id]?.estado === "resuelto";
   const bloqueadas = new Set((materia.bloqueadas ?? []).map((b) => b.tema));
-  const accesible = (tema: number) => profesor || (!bloqueadas.has(tema) && temaVisible(curso, tema));
+  const accesible = (tema: number) => profesor || (!bloqueadas.has(tema) && temaVisible(curso, tema) && !materia.rutaOculta?.includes(tema));
 
   const ocultaSeccion = (x: string) => !profesor && !!curso.seccionesOcultas?.includes(x);
   const dos = (n: number) => String(n).padStart(2, "0");
@@ -129,6 +129,7 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
                 Tema {u.tema} · {parcial}
               </small>
               {u.titulo}
+              {profesor && moduloDeTemaOculto(curso, u.tema) && <span className="pf-estado borrador rt-aviso-oculto">Módulo oculto: los estudiantes no lo ven en la ruta</span>}
             </h2>
             <ol className="rt-camino">
               {u.apartados.map((a, i) => {

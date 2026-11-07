@@ -71,7 +71,7 @@ export function crearRutas({ API, PUBLICO, PRIVADO }) {
           ...todo.ruta,
           temas: todo.ruta.temas.map((u) => ({
             ...u,
-            apartados: u.apartados.map((a) => ({ ...a, aprendes: acceso.temas.has(u.tema) || acceso.bloqueadas.has(u.tema) ? a.aprendes : [], ejercicios: acceso.temas.has(u.tema) ? a.ejercicios : [] })),
+            apartados: u.apartados.map((a) => ({ ...a, aprendes: !acceso.rutaOculta?.has(u.tema) && (acceso.temas.has(u.tema) || acceso.bloqueadas.has(u.tema)) ? a.aprendes : [], ejercicios: acceso.temas.has(u.tema) && !acceso.rutaOculta?.has(u.tema) ? a.ejercicios : [] })),
           })),
         };
       }
@@ -83,6 +83,7 @@ export function crearRutas({ API, PUBLICO, PRIVADO }) {
             .map((u) => (acceso.temas.has(u.tema) ? u : { ...u, ejercicios: u.ejercicios.filter((e) => acceso.ejerciciosModulo?.has(e.id)) }))
             .filter((u) => acceso.temas.has(u.tema) || u.ejercicios.length),
           ruta: todo.ruta,
+          rutaOculta: [...(acceso.rutaOculta ?? [])],
           bancoTareas: (todo.bancoTareas ?? []).map(sinRespuestas).map((u) => ({ ...u, ejercicios: u.ejercicios.filter((e) => acceso.tareas?.has(e.id)) })).filter((u) => u.ejercicios.length),
           pdfs: todo.pdfs.filter((p) => pdfDisponible(acceso.temasPdf, p.archivo) && !acceso.pdfOculto?.(p.archivo)),
           bloqueadas: todo.temas.filter((u) => acceso.bloqueadas.has(u.tema)).map((u) => ({ tema: u.tema, titulo: u.titulo, parcial: acceso.bloqueadas.get(u.tema) })),

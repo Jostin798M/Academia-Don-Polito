@@ -362,7 +362,17 @@ export function crearApi({ archivo, llaveArchivo, llaveHex, cuentaInicial, prueb
     // De las tareas, solo los enunciados que el profesor ya le asignó.
     // Un PDF sale de la lista solo si en todos sus cursos está oculto, o lo está su sección de Recursos.
     const pdfOculto = (archivo) => cursos.length > 0 && cursos.every((p) => p.seccionesOcultas?.includes("recursos") || p.pdfsOcultos?.includes(archivo));
-    return { temas, temasPdf, ejerciciosModulo, pdfsModulo, bloqueadas, pdfOculto, tareas: new Set(datosPara(s).tareas.flatMap((t) => t.ejercicios ?? [])) };
+    // En la ruta, un tema con módulo solo se abre si su módulo está visible.
+    const temaDeModulo = (m) => Number(/^Tema (\d+)\b/.exec(m.titulo ?? "")?.[1] ?? 0);
+    const rutaOculta = new Set(
+      [...temas].filter((u) =>
+        cursos.every((p) => {
+          const propios = (p.modulos ?? []).filter((m) => temaDeModulo(m) === u);
+          return propios.length > 0 && !propios.some((m) => moduloVisible(m));
+        }),
+      ),
+    );
+    return { temas, temasPdf, ejerciciosModulo, pdfsModulo, bloqueadas, rutaOculta, pdfOculto, tareas: new Set(datosPara(s).tareas.flatMap((t) => t.ejercicios ?? [])) };
   }
 
   // Guardar algo nunca le cambia su lugar en la lista.
