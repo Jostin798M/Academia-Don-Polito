@@ -5,7 +5,7 @@ import { claveApunte, clavePdf, materiaAtom, progresoAtom, type ApartadoRuta } f
 import { apartadoDestinoAtom, navegarCurso, navegarPractica, useAtom } from "../state";
 import { datosAtom, sesionAtom } from "./almacen";
 import { Hoja } from "./Hoja";
-import { apunteDeTema, estadoTarea, moduloDeTemaOculto, nombreParcial, notaTarea, parcialDeTema, temaVisible, type Paralelo } from "./modelo";
+import { apunteDeTema, estadoTarea, motivosRutaCerrada, nombreParcial, notaTarea, parcialDeTema, temaVisible, type Paralelo } from "./modelo";
 
 const Candado = () => (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -129,7 +129,7 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
                 Tema {u.tema} · {parcial}
               </small>
               {u.titulo}
-              {profesor && moduloDeTemaOculto(curso, u.tema) && <span className="pf-estado borrador rt-aviso-oculto">Módulo oculto: los estudiantes no lo ven en la ruta</span>}
+              {profesor && motivosRutaCerrada(curso, u.tema, materia.pdfs).length > 0 && <span className="pf-estado borrador rt-aviso-oculto">Cerrado para estudiantes: {motivosRutaCerrada(curso, u.tema, materia.pdfs).join(", ")}</span>}
             </h2>
             <ol className="rt-camino">
               {u.apartados.map((a, i) => {
@@ -263,7 +263,7 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
               Incluido en el {nombreParcial(parcialDeTema(curso, abierto.tema)).toLowerCase()}. Escríbele a tu profesor para adquirirlo.
             </p>
           )}
-          {abiertoEstado === "oculto" && <p className="pa-bloqueado">Este tema aún no está publicado.</p>}
+          {abiertoEstado === "oculto" && <p className="pa-bloqueado">Este tema aún no está disponible.</p>}
           {abiertoApartado.aprendes.length > 0 && (
             <div>
               <h3 className="hoja-seccion">Aprendes</h3>

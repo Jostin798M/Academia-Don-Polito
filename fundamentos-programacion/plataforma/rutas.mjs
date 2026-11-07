@@ -65,13 +65,23 @@ export function crearRutas({ API, PUBLICO, PRIVADO }) {
         // La ruta del curso solo existe en esta copia.
         const rutaArchivo = join(PUBLICO, "ruta.json");
         if (existsSync(rutaArchivo) && (acceso.todo || acceso.temas.size || acceso.bloqueadas.size)) todo.ruta = JSON.parse(readFileSync(rutaArchivo, "utf8"));
+      // Un tema solo se abre en la ruta si está abierto todo lo que pide: ejercicios, apunte y cada uno de sus PDF.
+      const rutaCerrada = new Set();
+      if (todo.ruta && !acceso.todo) {
+        for (const { tema } of todo.ruta.temas) {
+          if (acceso.bloqueadas.has(tema)) continue;
+          const propios = todo.pdfs.filter((p) => Number(/Tema (\d+)/.exec(p.archivo)?.[1] ?? 0) === tema);
+          const pdfCerrado = propios.some((p) => !pdfDisponible(acceso.temasPdf, p.archivo) || acceso.pdfOculto?.(p.archivo));
+          if (!acceso.temas.has(tema) || acceso.rutaOculta?.has(tema) || pdfCerrado) rutaCerrada.add(tema);
+        }
+      }
       // De lo que no se puede abrir, la ruta solo conserva el nombre.
       if (todo.ruta && !acceso.todo) {
         todo.ruta = {
           ...todo.ruta,
           temas: todo.ruta.temas.map((u) => ({
             ...u,
-            apartados: u.apartados.map((a) => ({ ...a, aprendes: !acceso.rutaOculta?.has(u.tema) && (acceso.temas.has(u.tema) || acceso.bloqueadas.has(u.tema)) ? a.aprendes : [], ejercicios: acceso.temas.has(u.tema) && !acceso.rutaOculta?.has(u.tema) ? a.ejercicios : [] })),
+            apartados: u.apartados.map((a) => ({ ...a, aprendes: !rutaCerrada.has(u.tema) ? a.aprendes : [], ejercicios: acceso.temas.has(u.tema) && !rutaCerrada.has(u.tema) ? a.ejercicios : [] })),
           })),
         };
       }
@@ -83,7 +93,7 @@ export function crearRutas({ API, PUBLICO, PRIVADO }) {
             .map((u) => (acceso.temas.has(u.tema) ? u : { ...u, ejercicios: u.ejercicios.filter((e) => acceso.ejerciciosModulo?.has(e.id)) }))
             .filter((u) => acceso.temas.has(u.tema) || u.ejercicios.length),
           ruta: todo.ruta,
-          rutaOculta: [...(acceso.rutaOculta ?? [])],
+          rutaOculta: [...rutaCerrada],
           bancoTareas: (todo.bancoTareas ?? []).map(sinRespuestas).map((u) => ({ ...u, ejercicios: u.ejercicios.filter((e) => acceso.tareas?.has(e.id)) })).filter((u) => u.ejercicios.length),
           pdfs: todo.pdfs.filter((p) => pdfDisponible(acceso.temasPdf, p.archivo) && !acceso.pdfOculto?.(p.archivo)),
           bloqueadas: todo.temas.filter((u) => acceso.bloqueadas.has(u.tema)).map((u) => ({ tema: u.tema, titulo: u.titulo, parcial: acceso.bloqueadas.get(u.tema) })),

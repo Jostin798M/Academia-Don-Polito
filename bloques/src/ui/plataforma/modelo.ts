@@ -208,3 +208,17 @@ export function moduloDeTemaOculto(curso: Paralelo, tema: number, ahora = new Da
   const propios = (curso.modulos ?? []).filter((m) => new RegExp(`^Tema ${tema}\\b`).test(m.titulo));
   return propios.length > 0 && !propios.some((m) => m.publicado && (!m.desde || new Date(m.desde) <= ahora));
 }
+
+/** Lo que mantiene un tema cerrado en la ruta del estudiante. Basta una razón: el tema solo se abre con todo disponible. */
+export function motivosRutaCerrada(curso: Paralelo, tema: number, pdfs: { archivo: string; grupo: string }[]) {
+  const motivos: string[] = [];
+  if (!temaVisible(curso, tema)) motivos.push("tema sin publicar");
+  if (curso.seccionesOcultas?.includes("ejercicios")) motivos.push("sección Ejercicios oculta");
+  if (moduloDeTemaOculto(curso, tema)) motivos.push("módulo oculto");
+  if (curso.seccionesOcultas?.includes("recursos")) motivos.push("sección Recursos oculta");
+  else {
+    const NOMBRE: Record<string, string> = { Diapositivas: "diapositivas ocultas", Guías: "guía oculta", "Hojas de ejercicios": "hoja oculta" };
+    for (const p of pdfs) if (Number(/Tema (\d+)/.exec(p.archivo)?.[1] ?? 0) === tema && curso.pdfsOcultos?.includes(p.archivo)) motivos.push(NOMBRE[p.grupo] ?? "PDF oculto");
+  }
+  return motivos;
+}
