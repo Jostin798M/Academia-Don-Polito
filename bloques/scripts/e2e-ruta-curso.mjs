@@ -70,6 +70,14 @@ try {
     await page.waitForTimeout(500);
   }
   check("el profesor conecta el apunte por su título", !!conectado.paginaId, conectado.paginaTitulo);
+  await page.evaluate(() => { location.hash = "#/practica/t1-03"; });
+  await page.waitForSelector(".pr-apunte");
+  const apartadoTarea = await page.locator(".pr-apunte").first().innerText();
+  await page.locator(".pr-apunte").first().click();
+  await page.waitForFunction((a) => /\/modulos\//.test(location.hash) && [...document.querySelectorAll(".b-h1, .b-h2, .b-h3")].some((h) => h.textContent.trim().startsWith(`${a} `)), apartadoTarea);
+  await page.waitForTimeout(500);
+  const visibleTarea = await page.evaluate((a) => { const h = [...document.querySelectorAll(".b-h1, .b-h2, .b-h3")].find((x) => x.textContent.trim().startsWith(`${a} `)); const r = h.getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; }, apartadoTarea);
+  check("pulsar el tema de una tarea lleva a ese apartado del apunte", visibleTarea, apartadoTarea);
   await apiPruebas(page, "clave", { correo: "uno@example.com", clave: "Clave-Segura-1" });
   const est = await nueva();
   await est.goto(URL_B);
