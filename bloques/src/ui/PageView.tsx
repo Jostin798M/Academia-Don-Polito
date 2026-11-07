@@ -8,6 +8,7 @@ import { RowProperties } from "./database/PropertyValue";
 import { DatabaseView } from "./database/Database";
 import { Editable } from "./editor/Editable";
 import { BlockList } from "./editor/BlockView";
+import { Pizarra } from "./pizarra/Pizarra";
 import { pasteInto, writeBlocksToEvent } from "./editor/clipboard";
 import { moveBlockUpDown } from "./editor/keys";
 import { selectionAnchor, selectRange, topLevel } from "./editor/selection";
@@ -193,7 +194,7 @@ function EmptyPage({ page }: { page: Block }) {
 }
 
 /** Teclado y ratón para la selección de bloques (Esc, Supr, flechas, Ctrl+C…). */
-function useBlockSelection(pageId: ID, containerRef: React.RefObject<HTMLDivElement | null>) {
+export function useBlockSelection(pageId: ID, containerRef: React.RefObject<HTMLDivElement | null>) {
   const rangeAnchor = useRef<ID | null>(null);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -390,6 +391,12 @@ function useBlockSelection(pageId: ID, containerRef: React.RefObject<HTMLDivElem
 }
 
 export function PageView({ pageId, peek }: { pageId: ID; peek?: boolean }) {
+  const page = useRecord("block", pageId);
+  if (page?.format.pizarra && !peek) return <Pizarra pageId={pageId} />;
+  return <PaginaNormal pageId={pageId} peek={peek} />;
+}
+
+function PaginaNormal({ pageId, peek }: { pageId: ID; peek?: boolean }) {
   const page = useRecord("block", pageId);
   const collection = useRecord("collection", page?.collection_id);
   const [iconPick, setIconPick] = useState<DOMRect | null>(null);

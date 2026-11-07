@@ -43,6 +43,7 @@ import {
   codeLigaturesAtom,
 } from "./ui/state";
 import { Topbar } from "./ui/Topbar";
+import { ListaPizarras } from "./ui/pizarra/ListaPizarras";
 
 // El editor pesa mucho: se descarga al abrir una página, no en la entrada.
 const PageView = lazy(() => import("./ui/PageView").then((m) => ({ default: m.PageView })));
@@ -253,8 +254,8 @@ function Espacio() {
   const pedida = A.getBlock(route.pageId);
   // Una página ajena no se abre aunque se conozca su dirección.
   const page = pedida && puedeVerPagina(pedida.id) ? pedida : undefined;
-  const claveVista = route.buzon ? "buzon" : route.curso ? route.curso : (route.pageId ?? route.ejercicio ?? route.examen ?? (route.cursos ? "cursos" : route.cuenta ? "cuenta" : route.usuarios ? "usuarios" : "otro"));
-  const vistaPlataforma = route.practica || route.cursos || route.curso || route.examen || route.cuenta || route.usuarios || route.buzon;
+  const claveVista = route.pizarras ? "pizarras" : route.buzon ? "buzon" : route.curso ? route.curso : (route.pageId ?? route.ejercicio ?? route.examen ?? (route.cursos ? "cursos" : route.cuenta ? "cuenta" : route.usuarios ? "usuarios" : "otro"));
+  const vistaPlataforma = route.practica || route.cursos || route.curso || route.examen || route.cuenta || route.usuarios || route.buzon || route.pizarras;
 
   // Sin ruta válida: abre la página reciente o la primera.
   useEffect(() => {
@@ -281,7 +282,7 @@ function Espacio() {
   useEffect(() => {
     const t = A.pageTitle(page);
     const app = materia ? "Academia Don Polito" : "Bloques";
-    document.title = route.examen ? `Examen · ${app}` : route.cursos || route.curso ? `Mis cursos · ${app}` : route.buzon ? `Comentarios · ${app}` : route.usuarios ? `Usuarios · ${app}` : route.cuenta ? `Mi cuenta · ${app}` : route.practica ? `Ejercicios · ${app}` : page ? `${A.pageIcon(page) ? A.pageIcon(page) + " " : ""}${t || "Sin título"} · ${app}` : app;
+    document.title = route.examen ? `Examen · ${app}` : route.cursos || route.curso ? `Mis cursos · ${app}` : route.pizarras ? `Pizarras · ${app}` : route.buzon ? `Comentarios · ${app}` : route.usuarios ? `Usuarios · ${app}` : route.cuenta ? `Mi cuenta · ${app}` : route.practica ? `Ejercicios · ${app}` : page ? `${A.pageIcon(page) ? A.pageIcon(page) + " " : ""}${t || "Sin título"} · ${app}` : app;
   });
 
   return (
@@ -292,7 +293,7 @@ function Espacio() {
         <Topbar pageId={page?.id ?? null} />
         <div className="main-scroll">
           <div key={materia ? claveVista : undefined} className={materia ? "vista" : "vista-base"}>
-            {materia && !datosListos && (route.cursos || route.curso || route.examen) ? route.cursos ? <EsqueletoTablero /> : route.examen ? <EsqueletoExamen /> : <EsqueletoCurso seccion={route.seccion} /> : materia && (route.nf || (route.pageId && !page)) ? <NoEncontrada /> : route.buzon ? <Buzon /> : route.usuarios ? <Usuarios /> : route.cuenta ? <MiCuenta /> : route.examen ? <RendirExamen /> : route.cursos ? <Tablero /> : route.curso ? <Curso /> : route.practica ? <Practica /> : page ? <Suspense fallback={<EsqueletoApunte />}><PageView key={page.id} pageId={page.id} /></Suspense> : <Welcome />}
+            {materia && !datosListos && (route.cursos || route.curso || route.examen) ? route.cursos ? <EsqueletoTablero /> : route.examen ? <EsqueletoExamen /> : <EsqueletoCurso seccion={route.seccion} /> : materia && (route.nf || (route.pageId && !page)) ? <NoEncontrada /> : route.pizarras ? <ListaPizarras /> : route.buzon ? <Buzon /> : route.usuarios ? <Usuarios /> : route.cuenta ? <MiCuenta /> : route.examen ? <RendirExamen /> : route.cursos ? <Tablero /> : route.curso ? <Curso /> : route.practica ? <Practica /> : page ? <Suspense fallback={<EsqueletoApunte />}><PageView key={page.id} pageId={page.id} /></Suspense> : <Welcome />}
           </div>
         </div>
         {materia && <NavMovil />}

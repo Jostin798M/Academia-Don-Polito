@@ -7,6 +7,7 @@ const S = ({ children }: { children: React.ReactNode }) => (
 );
 
 export const TOOL_ICON: Record<string, React.ReactNode> = {
+  bloques: <S><rect x="3" y="4" width="14" height="5" rx="1.5" /><rect x="3" y="11" width="9" height="5" rx="1.5" /></S>,
   lock: <S><rect x="5" y="9" width="10" height="8" rx="1.5" /><path d="M7 9V6.5a3 3 0 0 1 6 0V9" /></S>,
   hand: <S><path d="M7 10V4.8a1.3 1.3 0 0 1 2.6 0V9M9.6 8.5V3.6a1.3 1.3 0 0 1 2.6 0V9M12.2 9V5a1.3 1.3 0 0 1 2.6 0v6.5c0 3-2 5.5-5 5.5-2.2 0-3.3-1-4.6-2.8L3.6 11a1.3 1.3 0 0 1 2-1.6L7 11" /></S>,
   selection: <S><path d="M5 3l11 6.5-5 1.2-2.4 4.8z" /></S>,

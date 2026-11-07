@@ -1,6 +1,6 @@
 // Bloque «Lienzo»: pizarra a mano alzada con las funciones de Excalidraw (docs/LIENZO.md).
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { shortId } from "../../core/ids";
 import { useRecord } from "../../core/store";
@@ -44,7 +44,7 @@ import { useIsDark } from "../sheet/Charts";
 import { CanvasProps } from "./CanvasProps";
 import { TOOL_ICON } from "./icons";
 
-export type Tool = "selection" | "rectangle" | "diamond" | "ellipse" | "arrow" | "line" | "freedraw" | "text" | "image" | "eraser" | "hand" | "laser";
+export type Tool = "selection" | "rectangle" | "diamond" | "ellipse" | "arrow" | "line" | "freedraw" | "text" | "image" | "eraser" | "hand" | "laser" | "bloques";
 
 export const TOOLS: { tool: Tool; label: string; key: string; alt?: string }[] = [
   { tool: "hand", label: "Mano (desplazar)", key: "H" },
@@ -62,6 +62,7 @@ export const TOOLS: { tool: Tool; label: string; key: string; alt?: string }[] =
 ];
 
 const HINT: Partial<Record<Tool, string>> = {
+  bloques: "Escribe y mueve las tarjetas · doble clic en un espacio vacío crea una · con otra herramienta dibujas por encima",
   selection: "Clic para seleccionar · arrastra para mover · Alt+arrastrar duplica · doble clic en una forma para escribir",
   rectangle: "Arrastra para dibujar · Mayús: cuadrado · Alt: desde el centro",
   diamond: "Arrastra para dibujar · Mayús: proporcional",
@@ -75,11 +76,25 @@ const HINT: Partial<Record<Tool, string>> = {
   laser: "Señala sin dibujar (el trazo se desvanece)",
 };
 
-interface View {
+export interface View {
   sx: number;
   sy: number;
   zoom: number;
 }
+
+/** Lo que le pide una pizarra al lienzo: ocupar todo, dejar ver los bloques debajo y atender lápiz y dedos. */
+export interface OpcionesPizarra {
+  entrada: "mouse" | "tableta";
+  /** Lo que queda detrás de los bloques y del dibujo. */
+  fondo?: ReactNode;
+  barra?: ReactNode;
+  capa: (a: { view: View; setView: (v: View) => void; tool: Tool; toWorld: (x: number, y: number) => Point }) => ReactNode;
+  /** Lo que ocupan los bloques, para encuadrar la pizarra completa. */
+  limites: () => Box[];
+}
+
+const NO_DIBUJAN = ["selection", "hand", "eraser", "laser", "image", "bloques"];
+const HERRAMIENTA_BLOQUES: (typeof TOOLS)[number] = { tool: "bloques", label: "Bloques: escribir y mover tarjetas", key: "B" };
 
 type Gesture =
   | { kind: "pan"; start: Point; view: View }
@@ -105,13 +120,15 @@ function useFonts(onReady: () => void) {
   }, [onReady]);
 }
 
-export function CanvasBlock({ blockId, readOnly }: { blockId: ID; readOnly?: boolean }) {
+export function CanvasBlock({ blockId, readOnly, pizarra }: { blockId: ID; readOnly?: boolean; pizarra?: OpcionesPizarra }) {
+  const herramientas = pizarra ? [HERRAMIENTA_BLOQUES, ...TOOLS] : TOOLS;
   const block = useRecord("block", blockId);
   const persisted: CanvasData = (block?.properties.canvas as CanvasData | undefined) ?? emptyCanvas();
   const dark = useIsDark();
   const [draft, setDraft] = useState<Record<string, El> | null>(null);
-  const [tool, setTool] = useState<Tool>("selection");
-  const [locked, setLocked] = useState(false);
+  const [tool, setTool] = useState<Tool>(pizarra ? (readOnly ? "hand" : "bloques") : "selection");
+  // En una pizarra el lápiz sigue activo entre trazo y trazo.
+  const [locked, setLocked] = useState(!!pizarra);
   const [style, setStyleState] = useState<StyleState>(() => ({ ...DEFAULT_STYLE, ...readPref<Partial<StyleState>>("canvasStyle", {}) }));
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [view, setView] = useState<View>(() => readPref(`canvasView:${blockId}`, { sx: 0, sy: 0, zoom: 1 }));
@@ -178,8 +195,12 @@ export function CanvasBlock({ blockId, readOnly }: { blockId: ID; readOnly?: boo
     const dpr = window.devicePixelRatio || 1;
     const { w, h } = size.current;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = dark ? "#121212" : "#ffffff";
-    ctx.fillRect(0, 0, w, h);
+    // En la pizarra el lienzo es transparente: los bloques y el fondo quedan debajo del dibujo.
+    if (pizarra) ctx.clearRect(0, 0, w, h);
+    else {
+      ctx.fillStyle = dark ? "#121212" : "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+    }
     ctx.setTransform(dpr * view.zoom, 0, 0, dpr * view.zoom, dpr * view.zoom * view.sx, dpr * view.zoom * view.sy);
     if (persisted.grid) {
       const step = 20;
@@ -741,6 +762,11 @@ export function CanvasBlock({ blockId, readOnly }: { blockId: ID; readOnly?: boo
 
   const onDoubleClick = (e: React.MouseEvent) => {
     if (readOnly) return;
+    // Doble clic sobre una tarjeta: se pasa a editarla.
+    if (pizarra && tool === "selection" && !hitAt(toWorld(e.clientX, e.clientY)) && document.elementsFromPoint(e.clientX, e.clientY).some((x) => x.closest(".pz-tarjeta"))) {
+      setTool("bloques");
+      return;
+    }
     if (multi.current && els[multi.current]) {
       // Doble clic termina la línea (el segundo clic añadió un vértice duplicado).
       const el = els[multi.current];
@@ -768,9 +794,10 @@ export function CanvasBlock({ blockId, readOnly }: { blockId: ID; readOnly?: boo
 
   // ---- Rueda: zoom con Ctrl; desplazamiento si el lienzo tiene el foco ----
   useEffect(() => {
-    const cv = canvasRef.current;
+    const cv = pizarra ? root.current : canvasRef.current;
     if (!cv) return;
     const onWheel = (e: WheelEvent) => {
+      if ((e.target as HTMLElement).closest?.(".cv-props, .pz-menu")) return;
       if (e.ctrlKey || e.metaKey) {
         e.preventDefault();
         const r = cv.getBoundingClientRect();
@@ -782,13 +809,14 @@ export function CanvasBlock({ blockId, readOnly }: { blockId: ID; readOnly?: boo
           // El punto bajo el cursor se queda fijo.
           return { zoom, sx: v.sx + mx / zoom - mx / v.zoom, sy: v.sy + my / zoom - my / v.zoom };
         });
-      } else if (fullscreen || root.current?.contains(document.activeElement)) {
+      } else if (fullscreen || pizarra || root.current?.contains(document.activeElement)) {
         e.preventDefault();
         setView((v) => ({ ...v, sx: v.sx - (e.shiftKey ? e.deltaY : e.deltaX) / v.zoom, sy: v.sy - (e.shiftKey ? 0 : e.deltaY) / v.zoom }));
       }
     };
-    cv.addEventListener("wheel", onWheel, { passive: false });
-    return () => cv.removeEventListener("wheel", onWheel);
+    const rueda = onWheel as EventListener;
+    cv.addEventListener("wheel", rueda, { passive: false });
+    return () => cv.removeEventListener("wheel", rueda);
   }, [fullscreen]);
 
   const zoomTo = (z: number) =>
@@ -798,8 +826,11 @@ export function CanvasBlock({ blockId, readOnly }: { blockId: ID; readOnly?: boo
       return { zoom, sx: v.sx + w / 2 / zoom - w / 2 / v.zoom, sy: v.sy + h / 2 / zoom - h / 2 / v.zoom };
     });
   const fitAll = () => {
-    const box = unionBox(list);
-    if (!box) return setView({ sx: 0, sy: 0, zoom: 1 });
+    const cajas: Box[] = [...(list.length ? [unionBox(list)!] : []), ...(pizarra?.limites() ?? [])];
+    if (!cajas.length) return setView({ sx: 0, sy: 0, zoom: 1 });
+    const x = Math.min(...cajas.map((c) => c.x));
+    const y = Math.min(...cajas.map((c) => c.y));
+    const box: Box = { x, y, w: Math.max(...cajas.map((c) => c.x + c.w)) - x, h: Math.max(...cajas.map((c) => c.y + c.h)) - y };
     const { w, h } = size.current;
     const zoom = Math.max(MIN_ZOOM, Math.min(2, Math.min((w - 80) / (box.w || 1), (h - 120) / (box.h || 1))));
     setView({ zoom, sx: w / 2 / zoom - (box.x + box.w / 2), sy: h / 2 / zoom - (box.y + box.h / 2) });
@@ -916,7 +947,8 @@ export function CanvasBlock({ blockId, readOnly }: { blockId: ID; readOnly?: boo
 
   // ---- Portapapeles ----
   useEffect(() => {
-    const inside = () => !!root.current && root.current.contains(document.activeElement) && !editing;
+    // Mientras se escribe en una tarjeta, copiar y pegar son del texto, no del lienzo.
+    const inside = () => !!root.current && root.current.contains(document.activeElement) && !editing && !document.activeElement?.closest(".pz-capa, .pz-barra");
     const MIME = "application/x-bloques-canvas";
     const onCopy = (e: ClipboardEvent) => {
       if (!inside() || !selected.size) return;
@@ -971,6 +1003,8 @@ export function CanvasBlock({ blockId, readOnly }: { blockId: ID; readOnly?: boo
   // ---- Teclado ----
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (editing) return;
+    // Lo que se escribe en una tarjeta es de la tarjeta, no un atajo del lienzo.
+    if ((e.target as HTMLElement).closest(".pz-capa")) return;
     // En campos del panel (color hexadecimal, puntas de flecha) no hay atajos de herramienta.
     const t = e.target as HTMLElement;
     if (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA") return;
@@ -1030,7 +1064,7 @@ export function CanvasBlock({ blockId, readOnly }: { blockId: ID; readOnly?: boo
       return;
     }
     if (e.shiftKey && k === "!") return stop(), fitAll();
-    const byKey = TOOLS.find((t) => t.key.toLowerCase() === k.toLowerCase() || t.alt === k);
+    const byKey = herramientas.find((t) => t.key.toLowerCase() === k.toLowerCase() || t.alt === k);
     if (byKey || k === "x" || k.toLowerCase() === "q") {
       stop();
       if (k.toLowerCase() === "q") return setLocked((l) => !l);
@@ -1089,12 +1123,95 @@ export function CanvasBlock({ blockId, readOnly }: { blockId: ID; readOnly?: boo
     return { left: x, top: y, width: undefined, size, align: editingEl.textAlign ?? "left", angle: editingEl.angle };
   })();
 
+  // ---- Pizarra: lápiz y dedos ----
+  const dedos = useRef(new Map<number, Point>());
+  const pinza = useRef<{ d: number; c: Point; view: View } | null>(null);
+  const arrastre = useRef<{ start: Point; view: View } | null>(null);
+  const lapizVisto = useRef(readPref("pizarraLapiz", false));
+  const conGestos = !!pizarra && (!!readOnly || pizarra.entrada === "tableta");
+  const entreDedos = () => {
+    const [a, b] = [...dedos.current.values()];
+    return { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] as Point };
+  };
+  const dedoAbajo = (e: RPointerEvent<HTMLDivElement>) => {
+    if (!conGestos) return;
+    // Con lápiz digital, el dedo y la palma ya no dibujan. Sin él, un dedo dibuja: la tableta sigue sirviendo.
+    if (e.pointerType === "pen" && !lapizVisto.current) {
+      lapizVisto.current = true;
+      writePref("pizarraLapiz", true);
+    }
+    if (e.pointerType !== "touch" || (e.target as HTMLElement).closest(".cv-toolbar, .cv-zoom, .cv-actions, .cv-props, .pz-barra, .pz-asa, .pz-ancho")) return;
+    dedos.current.set(e.pointerId, [e.clientX, e.clientY]);
+    if (dedos.current.size === 2) {
+      // El segundo dedo descarta lo que empezó a trazar el primero.
+      gesture.current = null;
+      clearDraft();
+      arrastre.current = null;
+      const { d, c } = entreDedos();
+      pinza.current = { d, c, view };
+      e.stopPropagation();
+    } else if (dedos.current.size === 1 && lapizVisto.current && tool !== "bloques") {
+      arrastre.current = { start: [e.clientX, e.clientY], view };
+      e.stopPropagation();
+    }
+  };
+  const dedoMueve = (e: RPointerEvent<HTMLDivElement>) => {
+    if (!dedos.current.has(e.pointerId)) return;
+    dedos.current.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pinza.current && dedos.current.size >= 2) {
+      const { d, c } = entreDedos();
+      const r = canvasRef.current!.getBoundingClientRect();
+      const v0 = pinza.current.view;
+      const zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, (v0.zoom * d) / pinza.current.d));
+      // El punto que quedó entre los dedos los sigue.
+      const mundo: Point = [(pinza.current.c[0] - r.left) / v0.zoom - v0.sx, (pinza.current.c[1] - r.top) / v0.zoom - v0.sy];
+      setView({ zoom, sx: (c[0] - r.left) / zoom - mundo[0], sy: (c[1] - r.top) / zoom - mundo[1] });
+      e.stopPropagation();
+    } else if (arrastre.current) {
+      const a = arrastre.current;
+      setView({ ...a.view, sx: a.view.sx + (e.clientX - a.start[0]) / a.view.zoom, sy: a.view.sy + (e.clientY - a.start[1]) / a.view.zoom });
+      e.stopPropagation();
+    }
+  };
+  const dedoArriba = (e: RPointerEvent<HTMLDivElement>) => {
+    if (!dedos.current.delete(e.pointerId)) return;
+    const propio = !!pinza.current || !!arrastre.current;
+    if (dedos.current.size < 2) pinza.current = null;
+    if (dedos.current.size === 0) arrastre.current = null;
+    if (propio) e.stopPropagation();
+  };
+  // Un estudiante abre la pizarra completa a la vista; espera a que se midan las tarjetas.
+  useEffect(() => {
+    if (!pizarra || !readOnly) return;
+    const t = setTimeout(fitAll, 350);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // Presentar usa toda la pantalla del equipo; al salir con Esc, el lienzo vuelve a su sitio.
+  useEffect(() => {
+    if (!pizarra) return;
+    const salio = () => !document.fullscreenElement && setFullscreen(false);
+    document.addEventListener("fullscreenchange", salio);
+    return () => document.removeEventListener("fullscreenchange", salio);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const presentar = () => {
+    const entrar = !fullscreen;
+    setFullscreen(entrar);
+    if (entrar) void document.documentElement.requestFullscreen?.().catch(() => {});
+    else if (document.fullscreenElement) void document.exitFullscreen();
+  };
+
   const empty = list.length === 0;
   const body = (
     <div
       ref={root}
-      className={`canvas-block${fullscreen ? " fullscreen" : ""}${focused ? " focused" : ""}${dark ? " dark" : ""}`}
-      style={fullscreen ? undefined : { height }}
+      className={`canvas-block${fullscreen ? " fullscreen" : ""}${focused ? " focused" : ""}${dark ? " dark" : ""}${pizarra ? ` pizarra entrada-${pizarra.entrada}` : ""}`}
+      style={fullscreen || pizarra ? undefined : { height }}
+      onPointerDownCapture={dedoAbajo}
+      onPointerMoveCapture={dedoMueve}
+      onPointerUpCapture={dedoArriba}
+      onPointerCancelCapture={dedoArriba}
       tabIndex={0}
       onKeyDown={onKeyDown}
       onKeyUp={onKeyUp}
@@ -1102,6 +1219,8 @@ export function CanvasBlock({ blockId, readOnly }: { blockId: ID; readOnly?: boo
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setFocused(false)}
       contentEditable={false}
     >
+      {pizarra?.fondo}
+      {pizarra?.capa({ view, setView, tool, toWorld })}
       <canvas
         ref={canvasRef}
         className={`canvas-surface tool-${tool}`}
@@ -1113,13 +1232,14 @@ export function CanvasBlock({ blockId, readOnly }: { blockId: ID; readOnly?: boo
         aria-label="Lienzo de dibujo"
         role="img"
       />
+      {pizarra?.barra}
       {!readOnly && (
         <div className="cv-toolbar" role="toolbar" aria-label="Herramientas del lienzo" onPointerDown={(e) => e.stopPropagation()}>
           <button className={`cv-tool${locked ? " on" : ""}`} title="Mantener la herramienta activa (Q)" aria-pressed={locked} onClick={() => setLocked((l) => !l)}>
             {TOOL_ICON.lock}
           </button>
           <span className="cv-sep" />
-          {TOOLS.map((t) => (
+          {herramientas.map((t) => (
             <button
               key={t.tool}
               className={`cv-tool${tool === t.tool ? " on" : ""}`}
@@ -1138,13 +1258,13 @@ export function CanvasBlock({ blockId, readOnly }: { blockId: ID; readOnly?: boo
           ))}
         </div>
       )}
-      {!readOnly && !selList.length && !["selection", "hand", "eraser", "laser", "image"].includes(tool) && !fullscreen && !styleOpen && (
+      {!readOnly && !selList.length && !NO_DIBUJAN.includes(tool) && !fullscreen && !styleOpen && (
         <button className="cv-style-toggle" onPointerDown={(e) => e.stopPropagation()} onClick={() => setStyleOpen(true)} title="Estilo de lo que vas a dibujar">
           <span className="cv-style-dot" style={{ background: themeColor(style.strokeColor, dark) }} />
           Estilo
         </button>
       )}
-      {!readOnly && (selList.length > 0 || (!["selection", "hand", "eraser", "laser", "image"].includes(tool) && (fullscreen || styleOpen))) && (
+      {!readOnly && (selList.length > 0 || (!NO_DIBUJAN.includes(tool) && (fullscreen || styleOpen))) && (
         <CanvasProps
           tool={tool}
           selection={selList}
@@ -1176,13 +1296,13 @@ export function CanvasBlock({ blockId, readOnly }: { blockId: ID; readOnly?: boo
             {TOOL_ICON.grid}
           </button>
         )}
-        <button className="cv-act" title="Exportar PNG" onClick={() => void exportPNG()}>PNG</button>
-        <button className="cv-act" title="Exportar SVG" onClick={() => void exportSVG()}>SVG</button>
-        <button className="cv-act" title={fullscreen ? "Salir de pantalla completa (Esc)" : "Pantalla completa"} onClick={() => setFullscreen((f) => !f)}>
+        {!pizarra && <button className="cv-act" title="Exportar PNG" onClick={() => void exportPNG()}>PNG</button>}
+        {!pizarra && <button className="cv-act" title="Exportar SVG" onClick={() => void exportSVG()}>SVG</button>}
+        <button className="cv-act" title={fullscreen ? "Salir de pantalla completa (Esc)" : pizarra ? "Presentar" : "Pantalla completa"} onClick={() => (pizarra ? presentar() : setFullscreen((f) => !f))}>
           {fullscreen ? TOOL_ICON.shrink : TOOL_ICON.expand}
         </button>
       </div>
-      {empty && !editing && (
+      {empty && !editing && !pizarra && (
         <div className="cv-empty">
           <div className="cv-empty-title">Lienzo vacío</div>
           <div>Elige una herramienta y dibuja · <kbd>R</kbd> rectángulo · <kbd>A</kbd> flecha · <kbd>P</kbd> lápiz · <kbd>T</kbd> texto</div>
@@ -1225,7 +1345,7 @@ export function CanvasBlock({ blockId, readOnly }: { blockId: ID; readOnly?: boo
           onBlur={finishText}
         />
       )}
-      {!fullscreen && !readOnly && (
+      {!fullscreen && !readOnly && !pizarra && (
         <div
           className="cv-resize"
           title="Arrastra para cambiar la altura"

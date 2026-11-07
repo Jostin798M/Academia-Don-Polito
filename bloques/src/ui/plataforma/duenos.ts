@@ -35,6 +35,8 @@ export function puedeVerPagina(id: string | null | undefined): boolean {
 }
 
 /** Apuntes del profesor, para referenciarlos desde un módulo. */
+export const esPizarra = (id?: string) => !!id && !!A.getBlock(id)?.format.pizarra;
+
 export function apuntesDelProfesor(): { id: string; titulo: string; nivel: number }[] {
   const duenos = leer();
   const salida: { id: string; titulo: string; nivel: number }[] = [];

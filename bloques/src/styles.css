@@ -1501,7 +1501,7 @@ a { color: inherit; }
 .ap-barra { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 6px 16px; border-bottom: 1px solid var(--border); font-size: 12.5px; }
 .protegido { position: relative; user-select: none; -webkit-user-select: none; }
 .protegido.oculto > *:not(.ap-agua) { visibility: hidden; }
-.protegido .b-code-bar, .protegido .page-header-actions, .protegido .block-gutter { display: none !important; }
+.protegido .b-code-bar, .protegido .page-header-actions, .protegido .block-gutter, .protegido .cv-actions { display: none !important; }
 .protegido .b-pagelink { pointer-events: none; opacity: .6; }
 .protegido img { pointer-events: none; -webkit-user-drag: none; }
 .ap-agua { position: absolute; inset: 0; z-index: 5; pointer-events: none; background-repeat: repeat; background-size: 400px 260px; background-position: 0 0, 200px 130px; }
@@ -2517,3 +2517,77 @@ a { color: inherit; }
 :root[data-theme="dark"] .pr-apunte:hover { color: #fff; }
 /* El aviso lista varios motivos: debe partirse en líneas dentro de su tarjeta, en cualquier ancho. */
 :root .pf-estado.rt-aviso-oculto, :root[data-marca] .pf-estado.rt-aviso-oculto { display: block; box-sizing: border-box; width: fit-content; max-width: 100%; margin: 6px auto 0; padding: 4px 10px; border-radius: 10px; font-size: 12px; font-weight: 500; line-height: 1.35; white-space: normal; overflow-wrap: anywhere; }
+
+/* Pizarra: lienzo entero con tarjetas de bloques */
+.pz-entera { height: calc(100dvh - 68px); }
+.pz-entera .canvas-block.pizarra { height: 100%; margin: 0; border: 0; border-radius: 18px; background: linear-gradient(155deg, #dce8f8, #c6d9f1); }
+.pz-entera .canvas-block.pizarra.dark { background: linear-gradient(155deg, #0e1c33, #0a1424); }
+.canvas-block.pizarra.fullscreen { border-radius: 0; background: linear-gradient(155deg, #dce8f8, #c6d9f1); }
+.canvas-block.pizarra.fullscreen.dark { background: linear-gradient(155deg, #0e1c33, #0a1424); }
+.canvas-block.pizarra.fullscreen .pz-barra { display: none; }
+.pz-tortuga { position: absolute; top: 50%; left: 50%; width: min(58%, 72vh); transform: translate(-50%, -50%); opacity: .45; pointer-events: none; user-select: none; }
+.canvas-block.pizarra.dark .pz-tortuga { opacity: .05; }
+.pz-capa { position: absolute; inset: 0; overflow: hidden; }
+.pz-capa:not(.solo) { user-select: text; -webkit-user-select: text; }
+.pz-mundo { position: absolute; top: 0; left: 0; width: 0; height: 0; transform-origin: 0 0; }
+.pz-vacia { position: absolute; top: 46%; left: 50%; width: min(420px, 86%); margin: 0; transform: translateX(-50%); color: var(--text-muted); font-size: 14px; text-align: center; pointer-events: none; }
+.canvas-block.pizarra .canvas-surface { z-index: 1; background: transparent; }
+.canvas-surface.tool-bloques { pointer-events: none; }
+.canvas-block.pizarra :is(.cv-toolbar, .cv-zoom, .cv-actions, .cv-props, .cv-hint, .cv-style-toggle, .cv-text-editor) { z-index: 3; }
+.canvas-block.pizarra .cv-toolbar { top: 62px; max-width: calc(100% - 16px); overflow-x: auto; }
+.canvas-block.pizarra .cv-props { top: 112px; max-height: calc(100% - 170px); }
+.canvas-block.pizarra.fullscreen .cv-toolbar { top: 10px; }
+.canvas-block.pizarra.fullscreen .cv-props { top: 60px; }
+.canvas-block.pizarra.entrada-tableta :is(.cv-tool, .cv-zoom button, .cv-act) { width: auto; min-width: 42px; height: 42px; }
+.canvas-block.pizarra.entrada-tableta:not(.fullscreen) .cv-toolbar { top: 76px; }
+.canvas-block.pizarra.entrada-tableta:not(.fullscreen) .cv-style-toggle { top: 80px; }
+.canvas-block.pizarra.entrada-tableta:not(.fullscreen) .cv-props { top: 132px; }
+.canvas-block.pizarra.entrada-tableta .pz-boton, .canvas-block.pizarra.entrada-tableta .pz-entrada button { min-height: 42px; }
+
+.pz-tarjeta { position: absolute; box-sizing: border-box; padding: 10px 14px; border: 1px solid var(--vidrio-borde, var(--border)); border-radius: 16px; background: var(--bg-elevated); box-shadow: 0 8px 24px rgba(9, 43, 96, .14); color: var(--text); }
+.pz-tarjeta.editable:hover, .pz-tarjeta.editable:focus-within { border-color: var(--accent); }
+.pz-contenido { min-height: 26px; }
+.pz-contenido .block-gutter { display: none !important; }
+.pz-contenido .block-row { margin-left: 0; padding-left: 0; }
+.pz-asa { position: absolute; top: -13px; left: 50%; display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; transform: translateX(-50%); border: 1px solid var(--border); border-radius: 999px; background: var(--bg-elevated); color: var(--text-muted); font-size: 12px; cursor: grab; touch-action: none; opacity: 0; transition: opacity .12s; }
+.pz-tarjeta.editable:hover .pz-asa, .pz-tarjeta.editable:focus-within .pz-asa, .entrada-tableta .pz-asa { opacity: 1; }
+.pz-asa:active { cursor: grabbing; }
+.pz-asa button { color: inherit; font-size: 15px; line-height: 1; }
+.pz-asa button:hover { color: var(--c-red); }
+.pz-ancho { position: absolute; top: 12px; right: -5px; bottom: 12px; width: 10px; border-radius: 6px; cursor: ew-resize; touch-action: none; }
+.pz-ancho:hover, .entrada-tableta .pz-ancho { background: var(--accent); opacity: .35; }
+
+.pz-barra { position: absolute; top: 10px; right: 10px; left: 10px; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--vidrio-borde, var(--border)); border-radius: 14px; background: var(--bg-elevated); box-shadow: var(--shadow); user-select: none; }
+.pz-titulo { flex: 1 1 120px; min-width: 90px; padding: 4px 6px; border: 0; border-radius: 8px; background: transparent; color: var(--text); font: inherit; font-size: 14px; font-weight: 600; user-select: text; -webkit-user-select: text; }
+.pz-titulo:focus { outline: 2px solid var(--accent); }
+.pz-boton { min-height: 32px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 999px; background: transparent; color: var(--text); font-size: 13px; cursor: pointer; }
+.pz-boton:hover { background: var(--bg-hover); }
+.pz-boton:disabled { opacity: .6; cursor: default; }
+.pz-boton.principal { border-color: transparent; background: var(--degradado); color: #fff; }
+.pz-mas { position: relative; }
+.pz-menu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 5; display: flex; flex-direction: column; width: 240px; max-height: min(420px, 60vh); padding: 6px; overflow-y: auto; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-elevated); box-shadow: var(--shadow); }
+.pz-menu button { display: flex; align-items: center; gap: 10px; padding: 7px 9px; border-radius: 8px; color: var(--text); font-size: 13px; text-align: left; cursor: pointer; }
+.pz-menu button > span { width: 22px; flex: none; text-align: center; color: var(--text-muted); }
+.pz-menu button:hover { background: var(--bg-hover); }
+.pz-entrada { display: flex; padding: 2px; border: 1px solid var(--border-strong); border-radius: 999px; }
+.pz-entrada button { min-height: 28px; padding: 0 11px; border-radius: 999px; color: var(--text-muted); font-size: 12.5px; cursor: pointer; }
+.pz-entrada button.on { background: var(--degradado); color: #fff; }
+
+.protegido .pz-entera { height: calc(100dvh - 118px); }
+.protegido .pz-entera .canvas-block.pizarra { border-radius: 0; }
+
+.pz-lista-cab { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.pz-lista-cab h1 { margin: 0 0 4px; }
+.pz-lista-cab p { margin: 0; max-width: 56ch; }
+.pz-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.pz-ficha { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px; border: 1px solid var(--border); border-radius: 16px; background: var(--vidrio, var(--bg-elevated)); }
+.pz-abrir { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; width: 100%; color: var(--text); text-align: left; cursor: pointer; }
+.pz-abrir strong { overflow-wrap: anywhere; }
+
+@media (max-width: 760px) {
+  .pz-entera { height: calc(100dvh - 158px); }
+  .protegido .pz-entera { height: calc(100dvh - 210px); }
+  .pz-entera .canvas-block.pizarra { border-radius: 14px; }
+  .canvas-block.pizarra .cv-toolbar { top: 108px; }
+  .canvas-block.pizarra .cv-props { top: 158px; }
+}

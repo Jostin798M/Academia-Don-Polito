@@ -82,7 +82,9 @@ export function InlineMenu() {
       fn();
     };
     if (mode === "slash") {
-      return filterSlash(m.query).map((it: SlashItem) => ({
+      // Una pizarra ya es un lienzo: no se pone un lienzo dentro de otro.
+      const enPizarra = !!A.getBlock(m.pageId)?.format.pizarra;
+      return filterSlash(m.query).filter((it) => !(enPizarra && it.id === "canvas")).map((it: SlashItem) => ({
         key: it.id,
         label: it.label,
         icon: it.glyph,

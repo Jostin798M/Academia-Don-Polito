@@ -220,3 +220,14 @@ describe("potencia dentro de una negrita", () => {
     expect((primero[1] ?? []).some((m) => m[0] === "b")).toBe(true);
   });
 });
+
+describe("Pizarras en los módulos", () => {
+  it("una pizarra con «Tema 1» en el título no reemplaza al apunte del tema", async () => {
+    const { apunteDeTema } = await import("../../ui/plataforma/modelo");
+    const curso = { modulos: [{ id: "m", titulo: "Tema 1", publicado: true, items: [
+      { id: "pz", tipo: "apunte", titulo: "Pizarra del Tema 1", pizarra: true },
+      { id: "ap", tipo: "apunte", titulo: "Apunte del Tema 1" },
+    ] }] } as never;
+    expect(apunteDeTema(curso, 1, false)?.id).toBe("ap");
+  });
+});

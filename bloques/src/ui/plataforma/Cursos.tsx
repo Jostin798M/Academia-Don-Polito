@@ -13,7 +13,7 @@ import { materiaAtom } from "../practica/modelo";
 import { apartadoDestinoAtom, isNarrow, navegarBuzon, navegacionProtegida, navegarCurso, navegarExamen, navegarPractica, navegarUsuarios, routeAtom, soloLecturaAtom, toast, useAtom } from "../state";
 import { conDatos, datosAtom, nuevoId, recargarDatos, sesionAtom } from "./almacen";
 import { COLORES_CURSO, copiarCurso, esColorPropio, luminancia, moduloVisible, nombreCurso, proximasFechas, subtituloCurso, urlSegura, type Anuncio, type ClaseVirtual, type ItemModulo, type Modulo, type Recurso, type TipoItem } from "./cursos";
-import { apuntesDelProfesor } from "./duenos";
+import { apuntesDelProfesor, esPizarra } from "./duenos";
 import { MisExamenes } from "./ExamenEstudiante";
 import { ExamenesProfesor } from "./ExamenesProfesor";
 import { notaExamen, puntosExamen } from "./examenes";
@@ -938,7 +938,7 @@ function EditarModulo({ modulo, curso, datos, guardar, cerrar }: { modulo: Modul
     if (!elegido) return;
     const sinNivel = elegido.titulo.replace(/^(— )+/, "");
     const titulo = i.tipo === "apunte" ? sinNivel : sinNivel.replace(/^Tema \d+ · /, "");
-    cambiarItem(i.id, i.tipo === "apunte" ? { paginaId: id, paginaTitulo: titulo, titulo } : i.tipo === "pdf" ? { archivo: id, titulo: sinNivel } : { ref: id, titulo });
+    cambiarItem(i.id, i.tipo === "apunte" ? { paginaId: id, paginaTitulo: titulo, titulo, pizarra: esPizarra(id) } : i.tipo === "pdf" ? { archivo: id, titulo: sinNivel } : { ref: id, titulo });
   };
   const [titulo, setTitulo] = useState(modulo.titulo);
   const [parcial, setParcial] = useState(modulo.parcial);
@@ -1081,7 +1081,7 @@ function AgregarItem({ curso, datos, agregar }: { curso: Paralelo; datos: Datos;
   const apuntes = useMemo(() => (tipo === "apunte" ? apuntesDelProfesor() : []), [tipo]);
   const opciones: { id: string; titulo: string }[] =
     tipo === "apunte"
-      ? apuntes.map((a) => ({ id: a.id, titulo: `${"— ".repeat(a.nivel)}${a.titulo}` }))
+      ? apuntes.map((a) => ({ id: a.id, titulo: `${"— ".repeat(a.nivel)}${esPizarra(a.id) ? "Pizarra: " : ""}${a.titulo}` }))
       : tipo === "tarea"
         ? datos.tareas.filter((t) => t.paraleloId === curso.id).map((t) => ({ id: t.id, titulo: t.titulo }))
         : tipo === "examen"
@@ -1110,7 +1110,7 @@ function AgregarItem({ curso, datos, agregar }: { curso: Paralelo; datos: Datos;
       const elegido = opciones.find((o) => o.id === valor);
       if (!elegido) return;
       const limpio = elegido.titulo.replace(/^(— )+/, "").replace(/^Tema \d+ · /, "");
-      if (tipo === "apunte") agregar({ id: nuevoId(), tipo, titulo: limpio, paginaId: valor });
+      if (tipo === "apunte") agregar({ id: nuevoId(), tipo, titulo: limpio, paginaId: valor, pizarra: esPizarra(valor) });
       else if (tipo === "pdf") agregar({ id: nuevoId(), tipo, titulo: limpio, archivo: valor });
       else agregar({ id: nuevoId(), tipo, titulo: limpio, ref: valor });
     }
@@ -1381,7 +1381,7 @@ function VistaApunte({ curso, itemId, profesor }: { curso: Paralelo; itemId: str
         <button className="btn ghost sm" onClick={() => navegarCurso(curso.id, "modulos")}>
           ← {modulo.titulo}
         </button>
-        <span className="muted">Solo lectura. Tu correo aparece como marca de agua en este apunte.</span>
+        <span className="muted">Solo lectura. Tu correo aparece como marca de agua.</span>
       </div>
       <div ref={contenedor} className={`protegido${oculto ? " oculto" : ""}`}>
         {subpagina && (
@@ -1394,7 +1394,7 @@ function VistaApunte({ curso, itemId, profesor }: { curso: Paralelo; itemId: str
         </Suspense>
         <div className="ap-agua" style={{ backgroundImage: marcaDeAgua(`${identidad} · ${new Date().toLocaleDateString("es-EC")}`) }} aria-hidden="true" />
       </div>
-      {oculto && <div className="ap-velo">El apunte se oculta cuando la ventana no está activa.</div>}
+      {oculto && <div className="ap-velo">El contenido se oculta cuando la ventana no está activa.</div>}
     </div>
   );
 }

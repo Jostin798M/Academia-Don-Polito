@@ -13,6 +13,8 @@ export interface ItemModulo {
   texto?: string;
   /** Apunte del profesor que se muestra protegido. */
   paginaId?: string;
+  /** La página es una pizarra: se protege igual, pero no es el apunte de ningún tema. */
+  pizarra?: boolean;
   /** Nombre del PDF publicado. El servidor solo lo entrega a quien tiene su parcial. */
   archivo?: string;
   /** Ejercicio, tarea o examen al que apunta. */

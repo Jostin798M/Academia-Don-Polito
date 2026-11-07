@@ -200,7 +200,7 @@ export function validarTarea(t: Pick<Tarea, "titulo" | "ejercicios" | "abre" | "
 /** El apunte de un tema en los módulos del curso: el estudiante solo recibe los módulos que puede abrir. */
 export function apunteDeTema(curso: Paralelo, tema: number, profesor: boolean) {
   const patron = new RegExp(`Tema ${tema}\\b`);
-  return (curso.modulos ?? []).filter((m) => profesor || m.publicado).flatMap((m) => m.items).find((i) => i.tipo === "apunte" && patron.test(i.paginaTitulo ?? i.titulo));
+  return (curso.modulos ?? []).filter((m) => profesor || m.publicado).flatMap((m) => m.items).find((i) => i.tipo === "apunte" && !i.pizarra && patron.test(i.paginaTitulo ?? i.titulo));
 }
 
 /** Un tema con módulo solo se abre en la ruta si su módulo está visible. Sin módulo, manda la publicación del tema. */

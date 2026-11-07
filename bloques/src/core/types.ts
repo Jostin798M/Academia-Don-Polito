@@ -73,6 +73,8 @@ export interface BlockFormat {
   block_width?: number; // ancho de imagen en px
   alias_pointer?: ID;
   column_ratio?: number; // fracción del ancho de la fila de columnas (suman 1)
+  pizarra?: boolean; // página que se abre como pizarra: lienzo entero con tarjetas de bloques
+  pz?: { x: number; y: number; w: number }; // posición de una tarjeta en la pizarra
   // BD a página completa: se abre la fila como vista lateral o como página
   open_rows_as?: "peek" | "page";
 }
