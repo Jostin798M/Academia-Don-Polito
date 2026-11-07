@@ -2527,6 +2527,8 @@ a { color: inherit; }
 .canvas-block.pizarra.fullscreen .pz-barra { display: none; }
 .pz-tortuga { position: absolute; top: 50%; left: 50%; width: min(58%, 72vh); transform: translate(-50%, -50%); opacity: .45; pointer-events: none; user-select: none; }
 .canvas-block.pizarra.dark .pz-tortuga { opacity: .05; }
+.pz-cuadricula { position: absolute; inset: 0; pointer-events: none; --l1: rgba(9, 43, 96, .13); --l2: rgba(9, 43, 96, .06); background-image: linear-gradient(to right, var(--l1) 1px, transparent 1px), linear-gradient(to bottom, var(--l1) 1px, transparent 1px), linear-gradient(to right, var(--l2) 1px, transparent 1px), linear-gradient(to bottom, var(--l2) 1px, transparent 1px); }
+.canvas-block.pizarra.dark .pz-cuadricula { --l1: rgba(255, 255, 255, .09); --l2: rgba(255, 255, 255, .04); }
 .pz-capa { position: absolute; inset: 0; overflow: hidden; }
 .pz-capa:not(.solo) { user-select: text; -webkit-user-select: text; }
 .pz-mundo { position: absolute; top: 0; left: 0; width: 0; height: 0; transform-origin: 0 0; }

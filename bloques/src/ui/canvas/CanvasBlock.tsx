@@ -205,7 +205,8 @@ export function CanvasBlock({ blockId, readOnly, pizarra }: { blockId: ID; readO
       ctx.fillRect(0, 0, w, h);
     }
     ctx.setTransform(dpr * view.zoom, 0, 0, dpr * view.zoom, dpr * view.zoom * view.sx, dpr * view.zoom * view.sy);
-    if (persisted.grid) {
+    // En la pizarra la cuadrícula va bajo las tarjetas (capa propia), no encima tapándolas.
+    if (persisted.grid && !pizarra) {
       const step = 20;
       const x0 = Math.floor(-view.sx / step) * step;
       const y0 = Math.floor(-view.sy / step) * step;
@@ -1224,6 +1225,16 @@ export function CanvasBlock({ blockId, readOnly, pizarra }: { blockId: ID; readO
       contentEditable={false}
     >
       {pizarra?.fondo}
+      {pizarra && persisted.grid && (
+        <div
+          className="pz-cuadricula"
+          aria-hidden="true"
+          style={{
+            backgroundSize: [100, 100, 20, 20].map((p) => `${p * view.zoom}px ${p * view.zoom}px`).join(", "),
+            backgroundPosition: `${view.sx * view.zoom}px ${view.sy * view.zoom}px`,
+          }}
+        />
+      )}
       {pizarra?.capa({ view, setView, tool, toWorld })}
       <canvas
         ref={canvasRef}
