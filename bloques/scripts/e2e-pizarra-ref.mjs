@@ -206,6 +206,23 @@ try {
   const bt2 = await tn.boundingBox();
   check("la esquina cambia ancho y alto de una tarjeta normal", bt2.width < bt.width - 40 && bt2.height < bt.height - 20 && (await tn.evaluate((e) => e.classList.contains("con-alto"))), `${Math.round(bt.width)}×${Math.round(bt.height)} → ${Math.round(bt2.width)}×${Math.round(bt2.height)}`);
   await tn.hover();
+  // Agrandarla estira también el bloque de código, con cualquier zoom.
+  const es2 = await tn.locator(".pz-esquina").boundingBox();
+  await page.mouse.move(es2.x + 8, es2.y + 8);
+  await page.mouse.down();
+  await page.mouse.move(es2.x + 8, es2.y + 180, { steps: 6 });
+  await page.mouse.up();
+  await page.waitForTimeout(150);
+  await page.mouse.click(1250, 760);
+  await page.waitForTimeout(150);
+  const llena = () => tn.evaluate((t) => { const c = t.querySelector(".pz-contenido").getBoundingClientRect(); const b = t.querySelector(".b-code").getBoundingClientRect(); return Math.round(c.bottom - b.bottom); });
+  const hueco = await llena();
+  check("al agrandar la tarjeta, el pseudocódigo crece con ella", hueco >= 0 && hueco < 40, `quedan ${hueco}px debajo del bloque · zoom ${await tn.locator(".pz-ref-pct").innerText()}`);
+  await tn.hover();
+  await tn.locator(".pz-asa .pz-ref-pct").click();
+  await page.waitForTimeout(150);
+  const hueco1 = await llena();
+  check("también al 100 %", hueco1 >= 0 && hueco1 < 40, `quedan ${hueco1}px`);
   await page.screenshot({ path: `${OUT}/tarjeta-normal.png`, clip: { x: Math.max(0, bt2.x - 40), y: Math.max(0, bt2.y - 40), width: Math.min(500, 1300 - Math.max(0, bt2.x - 40)), height: 300 } });
   await tn.locator(".pz-asa button[aria-label='Alto automático']").click();
   await page.waitForTimeout(150);
