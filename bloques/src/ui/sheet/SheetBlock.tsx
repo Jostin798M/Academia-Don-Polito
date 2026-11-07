@@ -597,7 +597,7 @@ export function SheetBlock({ blockId, readOnly }: { blockId: ID; readOnly?: bool
               <code>{currentFn.sig}</code> <span className="muted">— {currentFn.desc}</span>
             </>
           ) : (
-            <span className="formula-err">⚠ {activeComputed?.error}</span>
+            <span className="formula-err"><Icon.alerta className="ico" /> {activeComputed?.error}</span>
           )}
         </div>
       )}

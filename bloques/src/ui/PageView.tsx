@@ -150,7 +150,7 @@ function Backlinks({ pageId }: { pageId: ID }) {
         <div className="backlink-list">
           {links.map((p) => (
             <a key={p.id} className="backlink" onClick={() => navigate(p.id)}>
-              {A.pageIcon(p) ?? "📄"} {A.pageTitle(p) || "Sin título"}
+              {A.pageIcon(p) ?? <Icon.page className="ico" />} {A.pageTitle(p) || "Sin título"}
             </a>
           ))}
         </div>

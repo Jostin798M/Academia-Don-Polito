@@ -5,7 +5,7 @@ import * as A from "../../core/actions";
 import { getMarkAt, rangeHasMark, setMark, toggleMark } from "../../core/richtext";
 import { store } from "../../core/store";
 import type { Color, ID, Mark } from "../../core/types";
-import { Icon } from "../icons";
+import { Icon, Glifo } from "../icons";
 import { Menu, Popover, type Anchor } from "../Popover";
 import { getSelectionOffsets, setSelectionOffsets } from "./caret";
 import { BASE_COLORS, TURN_INTO } from "./commands";
@@ -216,7 +216,7 @@ export function FormatToolbar() {
             onClose={closePanel}
             items={TURN_INTO.filter((d) => d.type !== "page").map((d) => ({
               label: d.label,
-              icon: <span className="slash-glyph sm">{d.glyph}</span>,
+              icon: <span className="slash-glyph sm"><Glifo texto={d.glyph} /></span>,
               checked: d.type === b.type,
               onSelect: () => {
                 A.turnInto(b.id, d.type);

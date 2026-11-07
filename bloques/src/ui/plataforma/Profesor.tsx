@@ -28,6 +28,7 @@ import {
   type Paralelo,
   type Tarea,
 } from "./modelo";
+import { Icon } from "../icons";
 
 const ETIQUETA: Record<EstadoTarea, string> = { borrador: "Borrador", programada: "Programada", abierta: "Abierta", cerrada: "Cerrada" };
 
@@ -550,16 +551,16 @@ export function Revisar({ datos, materia, paralelo, tareaId, correo, cambiar, vo
   return (
     <div className="pr-pagina pf">
       <button className="btn ghost sm" onClick={volver}>
-        ← Volver al panel
+        <Icon.arrowLeft className="ico" /> Volver al panel
       </button>
       <div className="pf-cab">
         <h1>{estudiante.nombre}</h1>
         <span className="spacer" />
         <button className="btn sm" disabled={i === 0} onClick={() => cambiar({ tareaId, correo: paralelo.estudiantes[i - 1].correo })}>
-          ← Anterior
+          <Icon.arrowLeft className="ico" /> Anterior
         </button>
         <button className="btn sm" disabled={i === paralelo.estudiantes.length - 1} onClick={() => cambiar({ tareaId, correo: paralelo.estudiantes[i + 1].correo })}>
-          Siguiente →
+          Siguiente <Icon.arrowRight className="ico" />
         </button>
       </div>
       <p className="muted">

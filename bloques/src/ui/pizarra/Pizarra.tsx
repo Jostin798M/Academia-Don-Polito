@@ -14,6 +14,7 @@ import { datosAtom, recargarDatos } from "../plataforma/almacen";
 import { api } from "../plataforma/api";
 import { marcaPizarra, subirPizarra } from "../plataforma/material";
 import { navegarCurso, navegarCursos, readPref, requestFocus, selectionAtom, soloLecturaAtom, useAtom, writePref } from "../state";
+import { Icon, Glifo } from "../icons";
 
 const ANCHO = 380;
 const ESPERA_GUARDADO = 10_000;
@@ -65,9 +66,9 @@ function Tarjeta({ b, pageId, zoom, editable, soloLectura }: { b: Block; pageId:
     <div className={`pz-tarjeta${editable ? " editable" : ""}`} data-tarjeta={b.id} style={{ left: g.x, top: g.y, width: g.w }}>
       {editable && (
         <div className="pz-asa" onPointerDown={(e) => arrastrar(e, (dx, dy) => ({ ...pz, x: Math.round(pz.x + dx), y: Math.round(pz.y + dy) }))} title="Arrastra para mover la tarjeta">
-          <span aria-hidden="true">⋮⋮</span>
+          <Icon.grip className="ico" />
           <button onPointerDown={(e) => e.stopPropagation()} onClick={() => A.deleteBlocks([b.id])} aria-label="Eliminar tarjeta" title="Eliminar tarjeta">
-            ×
+            <Icon.close className="ico" size={14} />
           </button>
         </div>
       )}
@@ -133,12 +134,12 @@ function Barra({ page, entrada, setEntrada, nueva, cursoId, guardado }: { page: 
   return (
     <div className="pz-barra" onPointerDown={(e) => e.stopPropagation()}>
       <button className="pz-boton" onClick={() => (cursoId ? navegarCurso(cursoId, "pizarras") : navegarCursos())} aria-label="Volver a las pizarras" title="Volver a las pizarras">
-        ←
+        <Icon.arrowLeft className="ico" />
       </button>
       <input className="pz-titulo" aria-label="Título de la pizarra" placeholder="Sin título" value={A.pageTitle(page)} onChange={(e) => A.setTitle(page.id, [[e.target.value]])} />
       <div className="pz-mas">
         <button className="pz-boton principal" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
-          + Bloque
+          <Icon.plus className="ico" /> Bloque
         </button>
         {menu && (
           <div className="pz-menu" role="menu">
@@ -151,7 +152,7 @@ function Barra({ page, entrada, setEntrada, nueva, cursoId, guardado }: { page: 
                   nueva(o);
                 }}
               >
-                <span aria-hidden="true">{o.glyph}</span> {o.label}
+                <span aria-hidden="true"><Glifo texto={o.glyph} /></span> {o.label}
               </button>
             ))}
           </div>

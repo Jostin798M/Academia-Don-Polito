@@ -10,6 +10,7 @@ import type { Block, ID, RichText } from "../../core/types";
 import { Popover, type Anchor } from "../Popover";
 import { createAtom, requestFocus, useAtom } from "../state";
 import { filterSlash, slashCaret, type SlashItem } from "./commands";
+import { Glifo, Icon } from "../icons";
 
 export interface InlineMenuState {
   kind: "slash" | "mention" | "link";
@@ -52,7 +53,7 @@ function allPages(): Block[] {
 interface Option {
   key: string;
   label: string;
-  icon: string;
+  icon: React.ReactNode;
   hint?: string;
   group: string;
   run(): void;
@@ -87,7 +88,7 @@ export function InlineMenu() {
       return filterSlash(m.query).filter((it) => !(enPizarra && it.id === "canvas")).map((it: SlashItem) => ({
         key: it.id,
         label: it.label,
-        icon: it.glyph,
+        icon: <Glifo texto={it.glyph} />,
         hint: it.shortcut,
         group: it.group,
         run:
@@ -126,7 +127,7 @@ export function InlineMenu() {
     const opts: Option[] = pages.map((p) => ({
       key: p.id,
       label: A.pageTitle(p) || "Sin título",
-      icon: A.pageIcon(p) || "📄",
+      icon: A.pageIcon(p) || <Icon.page className="ico" />,
       hint: crumbs(p),
       group: "Páginas",
       run: finish(() => {
@@ -152,7 +153,7 @@ export function InlineMenu() {
         opts.push({
           key: `date-${iso}`,
           label,
-          icon: "📆",
+          icon: <Icon.calendar className="ico" />,
           hint: iso,
           group: "Fecha",
           run: finish(() => {
@@ -167,7 +168,7 @@ export function InlineMenu() {
       opts.push({
         key: "new",
         label: `Nueva subpágina «${m.query.trim()}»`,
-        icon: "＋",
+        icon: <Icon.plus className="ico" />,
         group: "Crear",
         run: finish(() => {
           const page = A.createPage({ parentId: m.pageId, title: m.query.trim() });

@@ -851,10 +851,10 @@ function Modulos({ curso, datos, profesor }: { curso: Paralelo; datos: Datos; pr
                   Editar
                 </button>
                 <button className="btn ghost xs" disabled={i === 0} onClick={() => mover(i, -1)} aria-label={`Subir ${m.titulo}`}>
-                  ↑
+                  <Icon.arrowUp className="ico" />
                 </button>
                 <button className="btn ghost xs" disabled={i === todos.length - 1} onClick={() => mover(i, 1)} aria-label={`Bajar ${m.titulo}`}>
-                  ↓
+                  <Icon.arrowDown className="ico" />
                 </button>
                 <button className="btn ghost xs" onClick={() => cambiar(m.id, { publicado: !m.publicado })}>
                   {m.publicado ? "Ocultar" : "Publicar"}
@@ -1009,10 +1009,10 @@ function EditarModulo({ modulo, curso, datos, guardar, cerrar }: { modulo: Modul
               <span className="pf-estado borrador">{NOMBRE_ITEM[i.tipo]}</span>
               <span className="spacer" />
               <button type="button" className="btn ghost xs" disabled={pos === 0} aria-label={`Subir ${i.titulo}`} onClick={() => mover(pos, -1)}>
-                ↑
+                <Icon.arrowUp className="ico" />
               </button>
               <button type="button" className="btn ghost xs" disabled={pos === items.length - 1} aria-label={`Bajar ${i.titulo}`} onClick={() => mover(pos, 1)}>
-                ↓
+                <Icon.arrowDown className="ico" />
               </button>
               <button type="button" className="btn ghost xs" aria-label={`Quitar ${i.titulo}`} onClick={() => setItems((l) => l.filter((x) => x.id !== i.id))}>
                 Quitar
@@ -1135,7 +1135,7 @@ function AgregarItem({ curso, datos, agregar }: { curso: Paralelo; datos: Datos;
   return (
     <div className="cu-agregar">
       <button className="btn ghost sm" onClick={() => setAbierta(true)}>
-        + Agregar contenido
+        <Icon.plus className="ico" /> Agregar contenido
       </button>
       {abierta && (
         <Hoja
@@ -1322,7 +1322,7 @@ function VistaApunte({ curso, itemId, profesor }: { curso: Paralelo; itemId: str
     return (
       <div className="pr-pagina pf">
         <button className="btn ghost sm" onClick={() => navegarCurso(curso.id, "modulos")}>
-          ← {modulo.titulo}
+          <Icon.arrowLeft className="ico" /> {modulo.titulo}
         </button>
         {estadoApunte === "bloqueado" ? <Bloqueado parcial={modulo.parcial} /> : <p className="pa-bloqueado">Este apunte aún no está disponible. Avísale a tu profesor.</p>}
       </div>
@@ -1332,14 +1332,14 @@ function VistaApunte({ curso, itemId, profesor }: { curso: Paralelo; itemId: str
     <div className="ap-pagina">
       <div className="ap-barra">
         <button className="btn ghost sm" onClick={() => navegarCurso(curso.id, "modulos")}>
-          ← {modulo.titulo}
+          <Icon.arrowLeft className="ico" /> {modulo.titulo}
         </button>
         <span className="muted">Solo lectura. Tu correo aparece como marca de agua.</span>
       </div>
       <div ref={contenedor} className={`protegido${oculto ? " oculto" : ""}`}>
         {subpagina && (
           <button className="btn ghost sm ap-volver" onClick={() => setSubpagina(null)}>
-            ← Volver al apunte
+            <Icon.arrowLeft className="ico" /> Volver al apunte
           </button>
         )}
         <Suspense fallback={<EsqueletoApunte />}>
@@ -1445,7 +1445,7 @@ function VistaPizarra({ curso, pizarraId, profesor }: { curso: Paralelo; pizarra
   }, [existe, profesor, curso.id, pizarraId]);
   const volver = (
     <button className="btn ghost sm" onClick={() => navegarCurso(curso.id, "pizarras")}>
-      ← Pizarras
+      <Icon.arrowLeft className="ico" /> Pizarras
     </button>
   );
   if (!existe) return <NoEncontrada />;

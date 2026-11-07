@@ -13,6 +13,7 @@ import { saveBinaryFile, saveTextFile } from "../files";
 import { MenuPopover, type Anchor, type MenuEntry } from "../Popover";
 import { Tooltip, useIsDark } from "../sheet/Charts";
 import { toast } from "../state";
+import { Icon } from "../icons";
 
 const DIST: StatKind[] = ["histogram", "box", "violin", "dot", "stem", "qq", "ogive"];
 const MAX_ROWS_SHOWN = 400;
@@ -87,7 +88,7 @@ export function StatChartBlock({ blockId, readOnly }: { blockId: ID; readOnly?: 
         <button className="ds-kind" disabled={readOnly} onClick={(e) => setKindMenu(e.currentTarget.getBoundingClientRect())} title="Tipo de gráfico" aria-haspopup="menu">
           <span className="ds-glyph">▥</span>
           {statLabel(data.kind)}
-          {!readOnly && <span className="ds-caret">▾</span>}
+          {!readOnly && <Icon.chevronDown className="ico ds-caret" size={12} />}
         </button>
         {!readOnly && (data.kind === "histogram" || data.kind === "ogive") && (
           <label className="stat-field" title={BIN_RULES.find((r) => r.rule === (o.bins ?? "sturges"))?.hint}>
@@ -382,8 +383,8 @@ function DataGrid({ table, kind, onChange, onExample }: { table: StatTable; kind
       <div className="stat-data-bar">
         <span className="muted sm">{HINT[kind]} Puedes pegar datos de Excel o Google Sheets.</span>
         <span className="ds-spacer" />
-        <button className="ds-btn" onClick={addRow}>+ Fila</button>
-        <button className="ds-btn" onClick={addCol}>+ Columna</button>
+        <button className="ds-btn" onClick={addRow}><Icon.plus className="ico" size={14} /> Fila</button>
+        <button className="ds-btn" onClick={addCol}><Icon.plus className="ico" size={14} /> Columna</button>
         <button className="ds-btn" onClick={onExample}>Ejemplo</button>
         <button className="ds-btn" onClick={() => onChange({ cols: table.cols, rows: [Array(width).fill("")] })}>Vaciar</button>
       </div>
@@ -397,7 +398,7 @@ function DataGrid({ table, kind, onChange, onExample }: { table: StatTable; kind
                   <input value={c} onChange={(e) => setCol(j, e.target.value)} onPaste={(e) => onPaste(e, 0, j, true)} onKeyDown={(e) => e.stopPropagation()} aria-label={`Nombre de la columna ${j + 1}`} />
                   {width > 1 && (
                     <button className="stat-del" title="Quitar la columna" onClick={() => delCol(j)}>
-                      ×
+                      <Icon.close className="ico" size={12} />
                     </button>
                   )}
                 </th>
@@ -410,7 +411,7 @@ function DataGrid({ table, kind, onChange, onExample }: { table: StatTable; kind
                 <td className="rownum">
                   <span>{i + 1}</span>
                   <button className="stat-del" title="Quitar la fila" onClick={() => delRow(i)}>
-                    ×
+                    <Icon.close className="ico" size={12} />
                   </button>
                 </td>
                 {table.cols.map((_, j) => (

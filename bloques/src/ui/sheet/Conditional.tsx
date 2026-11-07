@@ -328,8 +328,8 @@ export function ConditionalManager({ anchor, blockId, rules, selection, onClose 
                       {r.stopIfTrue ? " · detiene" : ""}
                     </span>
                   </div>
-                  <button className="btn ghost xs icon-only" disabled={i === 0} onClick={() => moveRule(blockId, r.id, -1)} aria-label="Subir prioridad">↑</button>
-                  <button className="btn ghost xs icon-only" disabled={i === rules.length - 1} onClick={() => moveRule(blockId, r.id, 1)} aria-label="Bajar prioridad">↓</button>
+                  <button className="btn ghost xs icon-only" disabled={i === 0} onClick={() => moveRule(blockId, r.id, -1)} aria-label="Subir prioridad"><Icon.arrowUp className="ico" /></button>
+                  <button className="btn ghost xs icon-only" disabled={i === rules.length - 1} onClick={() => moveRule(blockId, r.id, 1)} aria-label="Bajar prioridad"><Icon.arrowDown className="ico" /></button>
                   <button className="btn ghost xs icon-only" onClick={() => setEditing(r)} aria-label="Editar regla"><Icon.settings size={13} /></button>
                   <button className="btn ghost xs icon-only" onClick={() => deleteRule(blockId, r.id)} aria-label="Eliminar regla"><Icon.trash size={13} /></button>
                 </div>

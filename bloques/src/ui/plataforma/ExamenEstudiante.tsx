@@ -30,6 +30,7 @@ import {
   type Pregunta,
   type PreguntaPublica,
 } from "./examenes";
+import { Icon } from "../icons";
 
 const verFecha = (iso: string) => new Date(iso).toLocaleString("es-EC", { dateStyle: "medium", timeStyle: "short" });
 
@@ -125,7 +126,7 @@ function Portada({ examen: ex, correo, propios, iniciar }: { examen: Examen; cor
   return (
     <div className="pr-pagina ex-portada">
       <button className="btn ghost sm" onClick={() => navegarCurso(ex.paraleloId, "examenes")}>
-        ← Volver a exámenes
+        <Icon.arrowLeft className="ico" /> Volver a exámenes
       </button>
       <h1>{ex.titulo}</h1>
       {ex.instrucciones && <p className="ex-instrucciones">{ex.instrucciones}</p>}
@@ -426,10 +427,10 @@ export function Toma({ examen: ex, inicial, alTerminar, vistaPrevia }: { examen:
         {ex.unaALaVez && (
           <div className="pr-navegar">
             <button className="btn sm" disabled={posicion === 0 || ex.sinRetroceder} onClick={() => irA(posicion - 1)}>
-              ← Anterior
+              <Icon.arrowLeft className="ico" /> Anterior
             </button>
             <button className="btn sm primary" disabled={posicion === preguntas.length - 1} onClick={() => irA(posicion + 1)}>
-              Siguiente →
+              Siguiente <Icon.arrowRight className="ico" />
             </button>
           </div>
         )}
@@ -550,7 +551,7 @@ function EditorCodigo({ pregunta: p, valor, alCambiar }: { pregunta: PreguntaPub
       )}
       <div className="pr-acciones">
         <button className="btn sm" onClick={() => void ejecutar()} disabled={!!estado || !codigo.trim()}>
-          ▶ Probar mi código
+          <Icon.play className="ico" size={12} /> Probar mi código
         </button>
         {estado && <span className="muted py-estado">{estado}</span>}
       </div>

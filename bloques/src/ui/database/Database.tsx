@@ -301,7 +301,7 @@ function TableView(ctx: Ctx) {
 function GroupLabel({ g, c, groupBy }: { g: Group; c: Collection; groupBy: string }) {
   const s = c.schema[groupBy];
   if (g.option) return s.type === "status" ? <StatusTag option={g.option} /> : <Tag option={g.option} />;
-  if (s.type === "checkbox") return <span className="group-label">{g.key === "true" ? "☑" : "☐"} {g.label}</span>;
+  if (s.type === "checkbox") return <span className="group-label">{g.key === "true" ? <Icon.checkbox className="ico" /> : <Icon.casilla className="ico" />} {g.label}</span>;
   return <span className="group-label muted">{g.label}</span>;
 }
 

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ejecutarPython, leerEntradas, TEXTO_ESTADO, usaInput } from "../../python/client";
 import type { PythonResult } from "../../python/protocol";
+import { Icon } from "../icons";
 
 export function PythonCell({ codigo }: { codigo: string }) {
   const [entradas, setEntradas] = useState("");
@@ -28,7 +29,7 @@ export function PythonCell({ codigo }: { codigo: string }) {
       )}
       <div className="py-cell-bar">
         <button className="btn sm primary" onClick={() => void ejecutar()} disabled={ocupado || !codigo.trim()}>
-          ▶ Ejecutar
+          <Icon.play className="ico" size={12} /> Ejecutar
         </button>
         {ocupado && <span className="muted py-estado">{estado}</span>}
         {resultado && !ocupado && (

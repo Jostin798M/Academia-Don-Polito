@@ -11,6 +11,7 @@ import { apartadoDestinoAtom, navegarCurso, navegarPractica, routeAtom, useAtom 
 import { RecursosPorTema } from "./RecursosTema";
 import { actualizarProgreso, materiaAtom, progresoAtom, type Ejercicio, type Tema } from "./modelo";
 import { recortar, SalidaPython } from "./PythonCell";
+import { Icon } from "../icons";
 
 const NIVELES = ["Fácil", "Intermedio", "Avanzado"] as const;
 
@@ -237,11 +238,11 @@ function VistaEjercicio({ tema, ejercicio: e, volverATareas }: { tema: Tema; eje
       <div className="pr-enunciado">
         {volverATareas === undefined ? (
           <button className="btn ghost sm" onClick={() => navegarPractica()}>
-            ← Todos los ejercicios
+            <Icon.arrowLeft className="ico" /> Todos los ejercicios
           </button>
         ) : (
           <button className="btn ghost sm" onClick={() => (volverATareas ? navegarCurso(volverATareas, "tareas") : history.back())}>
-            ← Tareas
+            <Icon.arrowLeft className="ico" /> Tareas
           </button>
         )}
         <p className="pr-ruta muted">
@@ -326,7 +327,7 @@ function VistaEjercicio({ tema, ejercicio: e, volverATareas }: { tema: Tema; eje
         <div className="pr-acciones">
           {esCodigo && (
             <button className="btn sm" onClick={() => void ejecutar()} disabled={ocupado || !codigo.trim()} title="Ctrl+Enter">
-              ▶ Ejecutar
+              <Icon.play className="ico" size={12} /> Ejecutar
             </button>
           )}
           {e.tipo === "pregunta" ? (
@@ -352,10 +353,10 @@ function VistaEjercicio({ tema, ejercicio: e, volverATareas }: { tema: Tema; eje
         {revision && <Resultado revision={revision} traza={e.tipo === "traza"} />}
         <div className="pr-navegar">
           <button className="btn ghost sm" disabled={i === 0} onClick={() => navegarPractica(todos[i - 1].id)}>
-            ← Anterior
+            <Icon.arrowLeft className="ico" /> Anterior
           </button>
           <button className="btn ghost sm" disabled={i === todos.length - 1} onClick={() => navegarPractica(todos[i + 1].id)}>
-            Siguiente →
+            Siguiente <Icon.arrowRight className="ico" />
           </button>
         </div>
       </div>

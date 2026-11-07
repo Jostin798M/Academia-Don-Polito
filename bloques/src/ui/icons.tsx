@@ -33,6 +33,58 @@ export const Icon = {
       <path d="M8 3v10M3 8h10" />
     </Svg>
   ),
+  play: (p: P) => (
+    <Svg {...p} fill="currentColor" stroke="none">
+      <path d="M5 3.2v9.6L12.8 8z" />
+    </Svg>
+  ),
+  alerta: (p: P) => (
+    <Svg {...p}>
+      <path d="M8 2.5l6 10.5H2z" />
+      <path d="M8 6.5v3" />
+      <circle cx="8" cy="11.3" r=".5" fill="currentColor" />
+    </Svg>
+  ),
+  casilla: (p: P) => (
+    <Svg {...p}>
+      <rect x="2.5" y="2.5" width="11" height="11" rx="2" />
+    </Svg>
+  ),
+  idea: (p: P) => (
+    <Svg {...p}>
+      <path d="M6 11.5h4M6.5 13.5h3M5.6 9.6A4 4 0 1 1 10.4 9.6c-.5.4-.9.9-.9 1.9H6.5c0-1-.4-1.5-.9-1.9z" />
+    </Svg>
+  ),
+  minus: (p: P) => (
+    <Svg {...p}>
+      <path d="M3 8h10" />
+    </Svg>
+  ),
+  arrowLeft: (p: P) => (
+    <Svg {...p}>
+      <path d="M13 8H3M7 4L3 8l4 4" />
+    </Svg>
+  ),
+  arrowRight: (p: P) => (
+    <Svg {...p}>
+      <path d="M3 8h10M9 4l4 4-4 4" />
+    </Svg>
+  ),
+  arrowUp: (p: P) => (
+    <Svg {...p}>
+      <path d="M8 13V3M4 7l4-4 4 4" />
+    </Svg>
+  ),
+  arrowDown: (p: P) => (
+    <Svg {...p}>
+      <path d="M8 3v10M4 9l4 4 4-4" />
+    </Svg>
+  ),
+  arrowUpRight: (p: P) => (
+    <Svg {...p}>
+      <path d="M5 11l6-6M6 5h5v5" />
+    </Svg>
+  ),
   dots: (p: P) => (
     <Svg {...p} fill="currentColor" stroke="none">
       <circle cx="3.5" cy="8" r="1.2" />
@@ -389,3 +441,22 @@ export const VIEW_ICON: Record<string, IconName> = {
   gallery: "gallery",
   calendar: "calendar",
 };
+
+/** Los menús de bloques usan letras como «H1»; los emojis y símbolos de esos menús se dibujan con el banco. */
+const GLIFOS: Record<string, (p: P) => React.ReactElement> = {
+  "📄": Icon.page,
+  "💡": Icon.idea,
+  "📆": Icon.calendar,
+  "🖼": Icon.image,
+  "🔖": Icon.link,
+  "🗑": Icon.trash,
+  "▶": Icon.play,
+  "↗": Icon.arrowUpRight,
+  "⧉": Icon.duplicate,
+  "☑": Icon.checkbox,
+};
+
+export function Glifo({ texto }: { texto: string }) {
+  const I = GLIFOS[texto];
+  return I ? <I className="ico" /> : <>{texto}</>;
+}

@@ -10,6 +10,7 @@ import { saveBinaryFile, saveTextFile } from "../files";
 import { MenuPopover, type Anchor } from "../Popover";
 import { useIsDark } from "../sheet/Charts";
 import { toast } from "../state";
+import { Icon } from "../icons";
 
 const TREE_KINDS: DSKind[] = ["binary", "bst", "heap", "tree"];
 const SEQUENCE_KINDS: DSKind[] = ["array", "linked", "stack", "queue", "bst", "heap"];
@@ -192,7 +193,7 @@ export function DataStructureBlock({ blockId, readOnly }: { blockId: ID; readOnl
         <button className="ds-kind" disabled={readOnly} onClick={(e) => setKindMenu(e.currentTarget.getBoundingClientRect())} title="Tipo de estructura" aria-haspopup="menu">
           <span className="ds-glyph">{kindInfo.glyph}</span>
           {kindInfo.label}
-          {!readOnly && <span className="ds-caret">▾</span>}
+          {!readOnly && <Icon.chevronDown className="ico ds-caret" size={12} />}
         </button>
         {!readOnly && data.kind === "linked" && (
           <Segmented
@@ -219,9 +220,9 @@ export function DataStructureBlock({ blockId, readOnly }: { blockId: ID; readOnl
         )}
         {!readOnly && data.kind === "hash" && (
           <span className="ds-stepper" aria-label="Número de cubetas">
-            <button onClick={() => set({ opts: { buckets: Math.max(1, (data.opts?.buckets ?? 7) - 1) } })} aria-label="Menos cubetas">−</button>
+            <button onClick={() => set({ opts: { buckets: Math.max(1, (data.opts?.buckets ?? 7) - 1) } })} aria-label="Menos cubetas"><Icon.minus className="ico" /></button>
             <span>{data.opts?.buckets ?? 7} cubetas</span>
-            <button onClick={() => set({ opts: { buckets: Math.min(31, (data.opts?.buckets ?? 7) + 1) } })} aria-label="Más cubetas">+</button>
+            <button onClick={() => set({ opts: { buckets: Math.min(31, (data.opts?.buckets ?? 7) + 1) } })} aria-label="Más cubetas"><Icon.plus className="ico" /></button>
           </span>
         )}
         {!readOnly && TREE_KINDS.includes(data.kind) && (
@@ -362,7 +363,7 @@ export function DataStructureBlock({ blockId, readOnly }: { blockId: ID; readOnl
                   {ask.action.id === "edit" ? "Guardar" : "Añadir"}
                 </button>
                 <button type="button" className="ds-btn" onClick={() => setAsk(null)} aria-label="Cancelar">
-                  ✕
+                  <Icon.close className="ico" />
                 </button>
               </form>
             ) : (

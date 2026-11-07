@@ -6,6 +6,7 @@ import { BG_QUICK, PALETTE, STROKE_QUICK, type Arrowhead, type El, type FillStyl
 import { themeColor } from "../../canvas/render";
 import { Popover, type Anchor } from "../Popover";
 import type { Tool } from "./CanvasBlock";
+import { Icon as Iconos } from "../icons";
 
 interface Props {
   tool: Tool;
@@ -114,7 +115,7 @@ export function CanvasProps(p: Props) {
     <div className="cv-props" onPointerDown={(e) => e.stopPropagation()}>
       {p.onClose && (
         <button className="cvp-close" onClick={p.onClose} aria-label="Cerrar el panel de estilo" title="Cerrar">
-          ×
+          <Iconos.close className="ico" />
         </button>
       )}
       {(strokeable || has("text")) && <ColorRow label="Trazo" value={val("strokeColor")} quick={STROKE_QUICK} onPick={(c) => p.onChange({ strokeColor: c })} dark={p.dark} />}

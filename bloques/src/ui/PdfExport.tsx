@@ -352,6 +352,6 @@ export function PdfEngineStatus() {
       </button>
     );
   }
-  if (showReady) return <div className="engine-status ready">✓ Exportación PDF lista</div>;
+  if (showReady) return <div className="engine-status ready"><Icon.check className="ico" /> Exportación PDF lista</div>;
   return null;
 }

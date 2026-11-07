@@ -460,7 +460,7 @@ export function PropertyValue({ row, c, propId, mode, readOnly }: { row: Block; 
                         peekAtom.set(id);
                       }}
                     >
-                      <span>{A.pageIcon(r) ?? "📄"}</span> {A.pageTitle(r) || "Sin título"}
+                      <span>{A.pageIcon(r) ?? <Icon.page className="ico" />}</span> {A.pageTitle(r) || "Sin título"}
                     </span>
                   );
                 })
@@ -475,7 +475,7 @@ export function PropertyValue({ row, c, propId, mode, readOnly }: { row: Block; 
       const v = formulaValue(row, c, propId);
       return (
         <div className="prop-value formula" title={err ?? undefined}>
-          {err ? <span className="formula-err">⚠ {err}</span> : typeof v === "boolean" ? <input type="checkbox" checked={v} readOnly className="prop-check" /> : formatFormulaValue(v) || empty}
+          {err ? <span className="formula-err"><Icon.alerta className="ico" /> {err}</span> : typeof v === "boolean" ? <input type="checkbox" checked={v} readOnly className="prop-check" /> : formatFormulaValue(v) || empty}
         </div>
       );
     }

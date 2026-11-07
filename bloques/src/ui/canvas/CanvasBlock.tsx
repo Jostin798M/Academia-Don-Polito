@@ -43,6 +43,7 @@ import { readPref, toast, writePref } from "../state";
 import { useIsDark } from "../sheet/Charts";
 import { CanvasProps } from "./CanvasProps";
 import { TOOL_ICON } from "./icons";
+import { Icon } from "../icons";
 
 export type Tool = "selection" | "rectangle" | "diamond" | "ellipse" | "arrow" | "line" | "freedraw" | "text" | "image" | "eraser" | "hand" | "laser" | "bloques";
 
@@ -1285,9 +1286,9 @@ export function CanvasBlock({ blockId, readOnly, pizarra }: { blockId: ID; readO
         />
       )}
       <div className="cv-zoom" onPointerDown={(e) => e.stopPropagation()}>
-        <button title="Alejar (Ctrl −)" onClick={() => zoomTo(view.zoom / 1.2)}>−</button>
+        <button title="Alejar (Ctrl −)" onClick={() => zoomTo(view.zoom / 1.2)}><Icon.minus className="ico" /></button>
         <button title="Restablecer zoom (Ctrl 0)" onClick={() => zoomTo(1)} className="cv-zoom-pct">{Math.round(view.zoom * 100)} %</button>
-        <button title="Acercar (Ctrl +)" onClick={() => zoomTo(view.zoom * 1.2)}>+</button>
+        <button title="Acercar (Ctrl +)" onClick={() => zoomTo(view.zoom * 1.2)}><Icon.plus className="ico" /></button>
         <button title="Encuadrar todo (Mayús 1)" onClick={fitAll}>{TOOL_ICON.fit}</button>
       </div>
       <div className="cv-actions" onPointerDown={(e) => e.stopPropagation()}>

@@ -131,7 +131,7 @@ function FormulaEditor({ c, propId, onClose, anchor }: { c: Collection; propId: 
     <Popover anchor={anchor} onClose={onClose} width={560} placement="bottom-start">
       <div className="formula-editor">
         <textarea autoFocus spellCheck={false} value={src} onChange={(e) => setSrc(e.target.value)} placeholder={'Ej.: if(prop("Estado") == "Listo", "✅", "⏳")'} />
-        <div className={`formula-preview${preview.ok ? "" : " err"}`}>{preview.ok ? (preview.text ? `= ${preview.text}` : "Escribe una fórmula") : `⚠ ${preview.text}`}</div>
+        <div className={`formula-preview${preview.ok ? "" : " err"}`}>{preview.ok ? (preview.text ? `= ${preview.text}` : "Escribe una fórmula") : <><Icon.alerta className="ico" /> {preview.text}</>}</div>
         <div className="formula-help">
           <div className="formula-col">
             <div className="menu-heading">Propiedades</div>
@@ -195,8 +195,8 @@ function OptionsList({ c, propId }: { c: Collection; propId: string }) {
               <option key={col} value={col}>{col}</option>
             ))}
           </Selector>
-          <button className="btn ghost xs" onClick={() => move(i, -1)} aria-label="Subir">↑</button>
-          <button className="btn ghost xs" onClick={() => move(i, 1)} aria-label="Bajar">↓</button>
+          <button className="btn ghost xs" onClick={() => move(i, -1)} aria-label="Subir"><Icon.arrowUp className="ico" /></button>
+          <button className="btn ghost xs" onClick={() => move(i, 1)} aria-label="Bajar"><Icon.arrowDown className="ico" /></button>
           <button className="btn ghost xs" onClick={() => A.updateProperty(c.id, propId, { options: options.filter((x) => x.id !== o.id) })} aria-label="Eliminar">
             <Icon.close size={12} />
           </button>

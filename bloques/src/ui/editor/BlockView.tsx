@@ -5,7 +5,7 @@ import { promptDialog } from "../Dialog";
 import { store, useRecord, useStoreVersion } from "../../core/store";
 import type { Block, Color, ID } from "../../core/types";
 import { markdownToOps } from "../../core/markdown";
-import { Icon } from "../icons";
+import { Icon, Glifo } from "../icons";
 import { MenuPopover, type MenuEntry } from "../Popover";
 import { createAtom, navigate, requestFocus, selectionAtom, toast, useAtom } from "../state";
 import { Editable, type EditableHandle } from "./Editable";
@@ -628,7 +628,7 @@ export function TurnIntoMenu({ current, onPick }: { current: Block["type"]; onPi
     <div className="menu">
       {TURN_INTO.map((d) => (
         <div key={d.type} className="menu-item" onClick={() => onPick(d.type)}>
-          <span className="slash-glyph sm">{d.glyph}</span>
+          <span className="slash-glyph sm"><Glifo texto={d.glyph} /></span>
           <span className="menu-label">{d.label}</span>
           {d.type === current && <Icon.check className="menu-check" />}
         </div>

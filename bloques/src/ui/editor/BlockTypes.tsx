@@ -200,7 +200,7 @@ function MediaPlaceholder({ block, kind, readOnly }: { block: Block; kind: "imag
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const label = { image: "Añadir una imagen", bookmark: "Añadir un marcador web", video: "Insertar un vídeo" }[kind];
-  const icon = { image: <Icon.image />, bookmark: <Icon.link />, video: <span>▶</span> }[kind];
+  const icon = { image: <Icon.image />, bookmark: <Icon.link />, video: <Icon.play /> }[kind];
   const submit = (src: string) => {
     if (!src.trim()) return;
     A.setFormat(block.id, { display_source: src.trim() });
@@ -479,12 +479,12 @@ export function PageLinkBlock({ block }: { block: Block }) {
 export function AliasBlock({ block }: { block: Block }) {
   const target = useRecord("block", block.format.alias_pointer);
   useStoreVersion();
-  if (!target) return <div className="b-pagelink muted">↗ Página eliminada</div>;
+  if (!target) return <div className="b-pagelink muted"><Icon.arrowUpRight className="ico" size={12} /> Página eliminada</div>;
   const go = () => (A.isRow(target) ? peekAtom.set(target.id) : navigate(target.id));
   return (
     <div className={`b-pagelink${target.alive ? "" : " dead"}`} onClick={go} role="link" tabIndex={0}>
       <span className="pl-icon">{A.pageIcon(target) || <Icon.page />}</span>
-      <span className="pl-arrow">↗</span>
+      <span className="pl-arrow"><Icon.arrowUpRight className="ico" size={12} /></span>
       <span className="pl-title">{A.pageTitle(target) || "Sin título"}</span>
       {!target.alive && <span className="muted sm"> (en la papelera)</span>}
     </div>
@@ -520,7 +520,7 @@ export function CalloutIcon({ block, readOnly }: { block: Block; readOnly?: bool
   return (
     <>
       <button className="callout-icon" contentEditable={false} disabled={readOnly} onClick={(e) => setOpen(e.currentTarget.getBoundingClientRect())} tabIndex={-1}>
-        {block.format.callout_icon ?? "💡"}
+        {block.format.callout_icon ?? <Icon.idea size={18} />}
       </button>
       {open && <EmojiPicker anchor={open} onPick={(e) => A.setFormat(block.id, { callout_icon: e })} onClose={() => setOpen(null)} />}
     </>

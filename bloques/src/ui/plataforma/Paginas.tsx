@@ -2,6 +2,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { navegarCursos, routeAtom, useAtom } from "../state";
 import { sesionAtom } from "./almacen";
+import { Icon } from "../icons";
 
 const CONTACTO = "josmocobos@espol.edu.ec";
 const ACTUALIZADO = "5 de noviembre de 2026";
@@ -12,7 +13,7 @@ function Marco({ titulo, children }: { titulo: string; children: ReactNode }) {
     <main className="lg-pagina">
       <article className="lg-hoja">
         <button className="btn ghost sm lg-volver" onClick={() => navegarCursos({ replace: false })}>
-          ← {sesion.rol === "anonimo" ? "Volver a la entrada" : "Volver a mis cursos"}
+          <Icon.arrowLeft className="ico" /> {sesion.rol === "anonimo" ? "Volver a la entrada" : "Volver a mis cursos"}
         </button>
         <img className="lg-logo solo-claro" loading="lazy" decoding="async" src="/materia/marca/logo-color.webp" alt="Academia Don Polito" />
         <img className="lg-logo solo-oscuro" loading="lazy" decoding="async" src="/materia/marca/logo-blanco.webp" alt="Academia Don Polito" />

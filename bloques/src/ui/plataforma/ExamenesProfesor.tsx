@@ -26,6 +26,7 @@ import {
   type TipoPregunta,
 } from "./examenes";
 import type { Datos, Paralelo } from "./modelo";
+import { Icon } from "../icons";
 
 const NOMBRE_TIPO: Record<TipoPregunta, string> = {
   opcion: "Opción múltiple",
@@ -172,7 +173,7 @@ function Editor({ inicial, conIntentos, volver, previa }: { inicial: Examen; con
   return (
     <div className="pf-form ex-editor">
       <button className="btn ghost sm" onClick={volver}>
-        ← Volver a exámenes
+        <Icon.arrowLeft className="ico" /> Volver a exámenes
       </button>
       <h2>{inicial.titulo ? "Editar examen" : "Nuevo examen"}</h2>
       <label>
@@ -587,7 +588,7 @@ function Moderar({ datos, paralelo, examen: ex, volver, calificar }: { datos: Da
   return (
     <>
       <button className="btn ghost sm" onClick={volver}>
-        ← Volver a exámenes
+        <Icon.arrowLeft className="ico" /> Volver a exámenes
       </button>
       <div className="pf-cab">
         <h2>Moderar · {ex.titulo}</h2>
@@ -722,7 +723,7 @@ function Calificar({ datos, paralelo, examen: ex, correo, cambiar, volver }: { d
   return (
     <>
       <button className="btn ghost sm" onClick={volver}>
-        ← Volver a moderar
+        <Icon.arrowLeft className="ico" /> Volver a moderar
       </button>
       <div className="pf-cab">
         <h2>{persona?.nombre}</h2>
@@ -741,10 +742,10 @@ function Calificar({ datos, paralelo, examen: ex, correo, cambiar, volver }: { d
           </Selector>
         )}
         <button className="btn sm" disabled={pos <= 0} onClick={() => cambiar(conEntrega[pos - 1].correo)}>
-          ← Anterior
+          <Icon.arrowLeft className="ico" /> Anterior
         </button>
         <button className="btn sm" disabled={pos < 0 || pos >= conEntrega.length - 1} onClick={() => cambiar(conEntrega[pos + 1].correo)}>
-          Siguiente →
+          Siguiente <Icon.arrowRight className="ico" />
         </button>
       </div>
       <p className="muted">
@@ -876,7 +877,7 @@ function Estadisticas({ datos, examen: ex, volver }: { datos: Datos; examen: Exa
   return (
     <>
       <button className="btn ghost sm" onClick={volver}>
-        ← Volver a exámenes
+        <Icon.arrowLeft className="ico" /> Volver a exámenes
       </button>
       <h2>Estadísticas · {ex.titulo}</h2>
       {e.personas === 0 ? (
