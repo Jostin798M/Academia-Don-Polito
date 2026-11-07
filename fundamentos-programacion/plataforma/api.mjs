@@ -308,6 +308,7 @@ export function crearApi({ archivo, llaveArchivo, llaveHex, cuentaInicial, prueb
           // De un módulo no comprado solo llega su nombre; de uno sin publicar, nada.
           // Lo oculto no llega; un módulo tampoco enlaza a una tarea oculta.
           recursos: p.seccionesOcultas?.includes("recursos") ? [] : (p.recursos ?? []).filter((r) => !r.oculto),
+          pizarras: p.seccionesOcultas?.includes("pizarras") ? [] : (p.pizarras ?? []),
           modulos: (p.modulos ?? []).filter((m) => moduloVisible(m)).map((m) => (tieneParcial(acceso, m.parcial) ? { ...m, items: m.items.filter((i) => (i.tipo !== "tarea" || !i.ref || idsTareas.has(i.ref)) && (i.tipo !== "examen" || !i.ref || idsExamenes.has(i.ref))) } : { ...m, items: [], bloqueado: true })),
           temas: Object.fromEntries(Object.entries(p.temas ?? {}).filter(([u]) => acceso.has(parcialDeTema(p, Number(u))))),
         };
@@ -399,6 +400,25 @@ export function crearApi({ archivo, llaveArchivo, llaveHex, cuentaInicial, prueb
     borrarTarea: { rol: "profesor", f: (d, { id }) => { d.tareas = d.tareas.filter((x) => x.id !== id); d.entregas = d.entregas.filter((x) => x.tareaId !== id); } },
     guardarExamen: { rol: "profesor", f: (d, e) => void (d.examenes = reemplazar(d.examenes, conId(e))) },
     borrarExamen: { rol: "profesor", f: (d, { id }) => { d.examenes = d.examenes.filter((x) => x.id !== id); d.intentos = d.intentos.filter((x) => x.examenId !== id); } },
+    // Las pizarras cambian de una en una: nunca reescriben el curso con una copia vieja.
+    agregarPizarra: {
+      rol: "profesor",
+      f: (d, { paraleloId, id, titulo }) => {
+        d.paralelos = d.paralelos.map((p) => (p.id !== paraleloId || p.pizarras?.some((z) => z.id === id) ? p : { ...p, pizarras: [...(p.pizarras ?? []), { id, titulo: String(titulo ?? "").slice(0, 200) }] }));
+      },
+    },
+    quitarPizarra: {
+      rol: "profesor",
+      f: (d, { paraleloId, id }) => {
+        d.paralelos = d.paralelos.map((p) => (p.id !== paraleloId ? p : { ...p, pizarras: (p.pizarras ?? []).filter((z) => z.id !== id) }));
+      },
+    },
+    tituloPizarra: {
+      rol: "profesor",
+      f: (d, { paraleloId, id, titulo }) => {
+        d.paralelos = d.paralelos.map((p) => (p.id !== paraleloId ? p : { ...p, pizarras: (p.pizarras ?? []).map((z) => (z.id === id ? { ...z, titulo: String(titulo ?? "").slice(0, 200) } : z)) }));
+      },
+    },
     // Solo cambia la referencia de cada apunte: nunca reescribe el curso con una copia vieja.
     referenciasApuntes: {
       rol: "profesor",
@@ -762,6 +782,14 @@ export function crearApi({ archivo, llaveArchivo, llaveHex, cuentaInicial, prueb
       const p = (estado.datos.paralelos ?? []).find((x) => x.id === q.get("curso"));
       const profesor = s.cuenta.rol === "profesor";
       if (!p || (!profesor && !p.estudiantes?.some((e) => e.correo === s.correo))) throw new ErrorApi(404, "No encontrado.");
+      // Las pizarras son del curso: las ve todo su estudiante, salvo que la sección esté oculta.
+      const idPizarra = q.get("pizarra");
+      if (idPizarra) {
+        if (!p.pizarras?.some((z) => z.id === idPizarra) || (!profesor && p.seccionesOcultas?.includes("pizarras"))) throw new ErrorApi(404, "No encontrado.");
+        const registros = estado.apuntes[idPizarra];
+        if (!registros) throw new ErrorApi(409, "Esta pizarra aún no está disponible.");
+        return { registros, marca: estado.marcasApuntes?.[idPizarra] ?? 0 };
+      }
       const m = (p.modulos ?? []).find((x) => x.items?.some((i) => i.id === q.get("item")));
       const item = m?.items.find((i) => i.id === q.get("item"));
       if (!item || item.tipo !== "apunte") throw new ErrorApi(404, "No encontrado.");

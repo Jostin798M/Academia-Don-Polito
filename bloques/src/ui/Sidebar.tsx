@@ -14,7 +14,6 @@ import {
   alternarTema,
   navegarCuenta,
   navegarLegal,
-  navegarPizarras,
   navegarUsuarios,
   temaOscuro,
   navegarCurso,
@@ -36,7 +35,6 @@ import { materiaAtom } from "./practica/modelo";
 import { datosAtom, recargarDatos, sesionAtom } from "./plataforma/almacen";
 import { salir } from "./plataforma/cuentas";
 import { IconoComentario, useAvisoComentarios } from "./plataforma/Feedback";
-import { IconoPizarra } from "./pizarra/ListaPizarras";
 import { IconoUsuarios } from "./plataforma/Usuarios";
 import { cursosDe, seccionesDe } from "./plataforma/Cursos";
 import { COLORES_CURSO, nombreCurso, subtituloCurso } from "./plataforma/cursos";
@@ -454,9 +452,6 @@ export function Sidebar() {
         )}
         {materia && sesion.rol === "profesor" && (
           <>
-          <button className={`sb-row${route.pizarras ? " active" : ""}`} onClick={() => navegarPizarras()}>
-            <IconoPizarra /> Pizarras
-          </button>
           <button className={`sb-row${route.usuarios ? " active" : ""}`} onClick={() => navegarUsuarios()}>
             <IconoUsuarios /> Usuarios
           </button>

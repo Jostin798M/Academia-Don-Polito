@@ -185,7 +185,43 @@ export async function prepararApuntesDeCursos(ids?: string[]) {
       hubo = true;
     }
   }
+  // Las pizarras con cambios que no alcanzaron a subirse.
+  for (const p of paralelos) {
+    for (const z of p.pizarras ?? []) {
+      if (!estaViva(z.id)) continue;
+      const registros = registrosDe(z.id);
+      const marca = marcaDe(registros);
+      if (marca > (enServidor[z.id] ?? 0)) {
+        await api("/api/apuntes", { paginaId: z.id, registros, marca });
+        enServidor[z.id] = marca;
+      }
+    }
+  }
   if (hubo) await recargarDatos();
+}
+
+// ---- Pizarras: el servidor guarda la copia común de todos los dispositivos del profesor ----
+
+export const marcaPizarra = (id: string) => marcaDe(registrosDe(id));
+
+/** Sube la pizarra para los estudiantes y los otros dispositivos. */
+export async function subirPizarra(id: string) {
+  await store.flush();
+  const registros = registrosDe(id);
+  await api("/api/apuntes", { paginaId: id, registros, marca: marcaDe(registros) });
+}
+
+/** Al abrirla, el profesor recibe la versión del servidor si es más nueva que la de este dispositivo. */
+export async function traerPizarra(cursoId: string, id: string) {
+  const r = await api<{ registros: AnyRecord[]; marca: number }>(`/api/apunte?curso=${encodeURIComponent(cursoId)}&pizarra=${encodeURIComponent(id)}`);
+  const aqui = store.get("block", id);
+  if (!aqui || r.marca > marcaPizarra(id)) store.importar(r.registros);
+}
+
+/** Un estudiante recibe la pizarra solo en memoria, como un apunte. */
+export async function abrirPizarra(cursoId: string, id: string) {
+  const r = await api<{ registros: AnyRecord[] }>(`/api/apunte?curso=${encodeURIComponent(cursoId)}&pizarra=${encodeURIComponent(id)}`);
+  return store.cargarEnMemoria(r.registros);
 }
 
 /** El apunte de este navegador solo se usa si está vigente; si no, se pide al servidor. */

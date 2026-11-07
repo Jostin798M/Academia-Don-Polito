@@ -2,7 +2,7 @@
 // La página guarda el dibujo y cada tarjeta es un bloque `column` (posición en format.pz) con bloques normales dentro:
 // así Intro, «/» y borrar funcionan como en un apunte, y una tarjeta sin bloques desaparece sola.
 // Viaja a los estudiantes por el mismo camino protegido que los apuntes.
-import { useRef, useState, type PointerEvent as RP } from "react";
+import { useEffect, useRef, useState, type PointerEvent as RP } from "react";
 import * as A from "../../core/actions";
 import { store, useRecord, useStoreVersion } from "../../core/store";
 import type { Block, ID } from "../../core/types";
@@ -10,11 +10,13 @@ import { CanvasBlock, type View } from "../canvas/CanvasBlock";
 import { BlockList } from "../editor/BlockView";
 import { SLASH_ITEMS } from "../editor/commands";
 import { useBlockSelection } from "../PageView";
-import { datosAtom } from "../plataforma/almacen";
-import { prepararApuntesDeCursos } from "../plataforma/material";
-import { navegarPizarras, readPref, requestFocus, selectionAtom, soloLecturaAtom, toast, useAtom, writePref } from "../state";
+import { datosAtom, recargarDatos } from "../plataforma/almacen";
+import { api } from "../plataforma/api";
+import { marcaPizarra, subirPizarra } from "../plataforma/material";
+import { navegarCurso, navegarCursos, readPref, requestFocus, selectionAtom, soloLecturaAtom, useAtom, writePref } from "../state";
 
 const ANCHO = 380;
+const ESPERA_GUARDADO = 10_000;
 const GRUPOS = ["Bloques básicos", "Multimedia", "Gráficos estadísticos", "Estructuras de datos"];
 const FUERA = new Set(["canvas", "page", "alias", "toc"]);
 
@@ -77,26 +79,60 @@ function Tarjeta({ b, pageId, zoom, editable, soloLectura }: { b: Block; pageId:
   );
 }
 
-function Barra({ page, entrada, setEntrada, nueva }: { page: Block; entrada: Entrada; setEntrada: (e: Entrada) => void; nueva: (run?: (typeof SLASH_ITEMS)[number]) => void }) {
-  const [menu, setMenu] = useState(false);
-  const [subiendo, setSubiendo] = useState(false);
-  const datos = useAtom(datosAtom);
-  const publicada = datos.paralelos.some((p) => (p.modulos ?? []).some((m) => m.items.some((i) => i.paginaId === page.id)));
-  const opciones = SLASH_ITEMS.filter((i) => GRUPOS.includes(i.group) && !FUERA.has(i.id));
-  const actualizar = async () => {
-    setSubiendo(true);
+type Guardado = "listo" | "pendiente" | "subiendo" | "error";
+
+/** Los cambios llegan solos a los estudiantes y a tus otros dispositivos, tras unos segundos sin dibujar o al salir. */
+function useGuardadoPizarra(pageId: ID, cursoId: string | undefined, titulo: string, tituloGuardado: string | undefined) {
+  const [estado, setEstado] = useState<Guardado>("listo");
+  const ultima = useRef(cursoId ? marcaPizarra(pageId) : 0);
+  const reloj = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const datos = useRef({ cursoId, titulo, tituloGuardado });
+  datos.current = { cursoId, titulo, tituloGuardado };
+  const subir = async () => {
+    if (reloj.current) clearTimeout(reloj.current);
+    reloj.current = null;
+    const d = datos.current;
+    if (!d.cursoId) return;
+    const marca = marcaPizarra(pageId);
+    setEstado("subiendo");
     try {
-      await store.flush();
-      await prepararApuntesDeCursos();
-      toast("Tus estudiantes ya ven esta versión");
+      await subirPizarra(pageId);
+      ultima.current = marca;
+      if (d.titulo !== d.tituloGuardado) {
+        await api("/api/datos/tituloPizarra", { paraleloId: d.cursoId, id: pageId, titulo: d.titulo });
+        await recargarDatos();
+      }
+      setEstado(marcaPizarra(pageId) > marca ? "pendiente" : "listo");
     } catch {
-      toast("No se pudo actualizar: la pizarra quizá pesa demasiado por sus imágenes");
+      setEstado("error");
     }
-    setSubiendo(false);
   };
+  const version = store.version;
+  useEffect(() => {
+    if (!cursoId || marcaPizarra(pageId) <= ultima.current) return;
+    setEstado((e) => (e === "subiendo" ? e : "pendiente"));
+    if (reloj.current) clearTimeout(reloj.current);
+    reloj.current = setTimeout(() => void subir(), ESPERA_GUARDADO);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [version, cursoId]);
+  // Al salir no se pierde lo que estaba por subirse.
+  useEffect(
+    () => () => {
+      if (reloj.current) void subir();
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+  return { estado, subir };
+}
+
+function Barra({ page, entrada, setEntrada, nueva, cursoId, guardado }: { page: Block; entrada: Entrada; setEntrada: (e: Entrada) => void; nueva: (run?: (typeof SLASH_ITEMS)[number]) => void; cursoId?: string; guardado: { estado: Guardado; subir: () => Promise<void> } }) {
+  const [menu, setMenu] = useState(false);
+  const opciones = SLASH_ITEMS.filter((i) => GRUPOS.includes(i.group) && !FUERA.has(i.id));
+  const ETIQUETA: Record<Guardado, string> = { listo: "Guardada para estudiantes", pendiente: "Guardar ahora", subiendo: "Guardando…", error: "No se guardó: reintentar" };
   return (
     <div className="pz-barra" onPointerDown={(e) => e.stopPropagation()}>
-      <button className="pz-boton" onClick={() => navegarPizarras()} aria-label="Volver a las pizarras" title="Volver a las pizarras">
+      <button className="pz-boton" onClick={() => (cursoId ? navegarCurso(cursoId, "pizarras") : navegarCursos())} aria-label="Volver a las pizarras" title="Volver a las pizarras">
         ←
       </button>
       <input className="pz-titulo" aria-label="Título de la pizarra" placeholder="Sin título" value={A.pageTitle(page)} onChange={(e) => A.setTitle(page.id, [[e.target.value]])} />
@@ -128,9 +164,9 @@ function Barra({ page, entrada, setEntrada, nueva }: { page: Block; entrada: Ent
           </button>
         ))}
       </div>
-      {publicada && (
-        <button className="pz-boton" disabled={subiendo} onClick={() => void actualizar()} title="Sube lo último para los estudiantes de los módulos donde está esta pizarra">
-          {subiendo ? "Actualizando…" : "Actualizar para estudiantes"}
+      {cursoId && (
+        <button className={`pz-boton pz-guardado ${guardado.estado}`} disabled={guardado.estado === "listo" || guardado.estado === "subiendo"} onClick={() => void guardado.subir()} title="Los cambios se guardan solos tras unos segundos; tus estudiantes los ven al abrir la pizarra">
+          {ETIQUETA[guardado.estado]}
         </button>
       )}
     </div>
@@ -146,6 +182,8 @@ export function Pizarra({ pageId }: { pageId: ID }) {
     writePref("pizarraEntrada", e);
     setEntradaEstado(e);
   };
+  const curso = useAtom(datosAtom).paralelos.find((p) => p.pizarras?.some((z) => z.id === pageId));
+  const guardado = useGuardadoPizarra(pageId, solo ? undefined : curso?.id, page ? A.pageTitle(page) : "", curso?.pizarras?.find((z) => z.id === pageId)?.titulo);
   const capa = useRef<HTMLDivElement>(null);
   // Esc, borrar y copiar bloques seleccionados funcionan igual que en un apunte.
   useBlockSelection(pageId, capa);
@@ -172,7 +210,7 @@ export function Pizarra({ pageId }: { pageId: ID }) {
         pizarra={{
           entrada,
           fondo: <img className="pz-tortuga" src="/materia/marca/tortuga-blanca.webp" alt="" aria-hidden="true" draggable={false} />,
-          barra: soloLectura ? undefined : <Barra page={page} entrada={entrada} setEntrada={setEntrada} nueva={nueva} />,
+          barra: soloLectura ? undefined : <Barra page={page} entrada={entrada} setEntrada={setEntrada} nueva={nueva} cursoId={curso?.id} guardado={guardado} />,
           limites: () =>
             tarjetas.map((b) => {
               const pz = b.format.pz ?? { x: 0, y: 0, w: ANCHO };

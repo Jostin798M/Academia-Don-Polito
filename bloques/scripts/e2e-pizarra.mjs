@@ -41,9 +41,10 @@ try {
   await page.fill(".hoja input[aria-label='Periodo']", "2026");
   await page.click("button:has-text('Crear curso')");
   await page.waitForSelector(".cu-cab");
-  await page.click(".sb-row:has-text('Pizarras')");
+  check("el menú general no tiene pizarras", (await page.locator(".sb-row:not(.sb-curso-seccion):has-text('Pizarras')").count()) === 0);
+  await page.click(".sb-curso-seccion:has-text('Pizarras')");
   await page.waitForSelector(".pz-lista");
-  check("la sección Pizarras existe", (await page.locator(".pz-lista h1").innerText()) === "Pizarras");
+  check("las pizarras son una sección del curso", (await page.locator(".cu-cab h1").innerText()) === "Pizarras");
   await page.click("button:has-text('Nueva pizarra')");
   await page.waitForSelector(".pz-entera .canvas-surface");
   await page.waitForTimeout(300);
@@ -193,46 +194,60 @@ try {
   await page.waitForTimeout(500);
   check("al recargar sigue todo", (await page.locator(".pz-tarjeta").first().innerText()).includes("print(2 ** 3)") && (await pintado()) > 100 && (await page.inputValue(".pz-titulo")) === "Pizarra de potencias");
   check("en Mis apuntes no aparece como página", !(await page.locator(".sb-section").allInnerTexts()).join(" ").includes("Pizarra de potencias"));
-  const pizarraId = await page.evaluate(() => location.hash.match(/#\/p\/([\w-]+)/)[1]);
-  // Módulo para estudiantes
+  const ruta = await page.evaluate(() => location.hash);
+  const m0 = /#\/curso\/([\w-]+)\/pizarras\/([\w-]+)/.exec(ruta);
+  check("abre dentro del curso", !!m0, ruta);
+  const [, cursoId, pizarraId] = m0;
+  // Se guarda sola para los estudiantes al salir y queda en la lista con su nombre.
+  await herramienta("Lápiz");
+  await raya(420, 560, 640, 600);
+  await page.click(".pz-barra button[aria-label='Volver a las pizarras']");
+  await page.waitForSelector(".pz-abrir");
+  await page.waitForTimeout(800);
+  const pedir = (p, q) => p.evaluate(async (u) => { const r = await fetch(u); return { estado: r.status, texto: await r.text() }; }, `/api/apunte?curso=${cursoId}&pizarra=${q}`);
+  const enServidor = await pedir(page, pizarraId);
+  check("el servidor recibe dibujo y tarjetas al salir", enServidor.texto.includes("print(2 ** 3)") && enServidor.texto.includes('"canvas"') && enServidor.texto.includes('"pz"'));
+  check("la lista muestra el título nuevo", (await page.locator(".pz-abrir strong").innerText()) === "Pizarra de potencias");
+  // Otro dispositivo del profesor: la abre, la edita y el primero recibe el cambio.
+  const tableta = await nueva({ viewport: { width: 1100, height: 800 }, storageState: await page.context().storageState() });
+  await tableta.goto(`${URL_B}#/curso/${cursoId}/pizarras/${pizarraId}`);
+  await tableta.waitForSelector(".pz-entera .pz-tarjeta", { timeout: 20000 });
+  await tableta.waitForTimeout(500);
+  check("otro dispositivo del profesor la abre", (await tableta.locator(".pz-tarjeta").first().innerText()).includes("print(2 ** 3)") && (await pintado(tableta)) > 100);
+  check("y puede editarla", (await tableta.locator(".pz-barra").count()) === 1 && (await tableta.locator(".cv-toolbar").count()) === 1);
+  await tableta.click(".pz-mas button");
+  await tableta.click(".pz-menu button:has-text('Texto')");
+  await tableta.waitForTimeout(200);
+  await tableta.keyboard.type("Desde la tableta");
+  await tableta.waitForTimeout(300);
+  await tableta.click(".pz-guardado");
+  await tableta.waitForSelector(".pz-guardado.listo", { timeout: 8000 });
+  await page.click(".pz-abrir");
+  await page.waitForSelector(".pz-entera .pz-tarjeta");
+  await page.waitForTimeout(500);
+  check("el primer dispositivo recibe el cambio", (await page.locator(".pz-capa").innerText()).includes("Desde la tableta"));
+  await tableta.context().close();
+  // Estudiantes
   const d = await leerEstado(page);
   const curso = d.datos.paralelos[0];
   curso.estudiantes = [{ correo: "uno@example.com", nombre: "Uno", parciales: ["p1"] }];
-  curso.modulos = [{ id: "tema-08", titulo: "Clase 1", publicado: true, parcial: "p1", items: [] }];
+  d.datos.paralelos.push({ ...curso, id: "otro-curso", nombre: "Otro", pizarras: [], estudiantes: [{ correo: "dos@example.com", nombre: "Dos", parciales: ["p1"] }] });
   await apiPruebas(page, "datos", d.datos);
-  await page.reload();
-  await page.waitForSelector(".pz-barra");
-  check("sin módulo no ofrece actualizar", (await page.locator(".pz-barra button:has-text('Actualizar para estudiantes')").count()) === 0);
-  // Se agrega desde el módulo, como cualquier apunte.
-  await page.evaluate((c) => { location.hash = `#/curso/${c}/modulos`; }, d.datos.paralelos[0].id);
-  await page.locator(".cu-modulo button:has-text('Agregar contenido')").click();
-  await page.click(".hoja-tipos button:has-text('Apunte')");
-  const opcionesPz = await page.locator(".hoja select[aria-label='Elegir apunte'] option").allInnerTexts();
-  check("el módulo ofrece la pizarra", opcionesPz.some((o) => o.includes("Pizarra: Pizarra de potencias")), opcionesPz.slice(-2).join(" | "));
-  await page.selectOption(".hoja select[aria-label='Elegir apunte']", pizarraId);
-  await page.locator(".hoja-pie button:has-text('Agregar')").click();
-  await page.waitForSelector(".hoja", { state: "detached" });
-  await page.waitForTimeout(600);
-  const item = (await leerEstado(page)).datos.paralelos[0].modulos[0].items[0];
-  check("el elemento queda marcado como pizarra", item?.paginaId === pizarraId && item?.pizarra === true, JSON.stringify(item ?? {}).slice(0, 120));
-  await page.evaluate((id) => { location.hash = `#/p/${id}`; }, pizarraId);
-  await page.waitForSelector(".pz-barra button:has-text('Actualizar para estudiantes')");
-  await page.click(".pz-barra button:has-text('Actualizar para estudiantes')");
-  await page.waitForSelector(".toast, .tb-toast, [class*='toast']");
-  await page.evaluate((i) => { document.body.dataset.itemPz = i; }, item.id);
-  const ap = await page.evaluate(async (c) => { const r = await fetch(`/api/apunte?curso=${c}&item=${document.body.dataset.itemPz}`); return JSON.stringify(await r.json()); }, curso.id);
-  check("el servidor recibe dibujo y tarjetas", ap.includes("print(2 ** 3)") && ap.includes('"canvas"') && ap.includes('"pz"'));
-  const cursoId = curso.id;
-  await page.emulateMedia({ colorScheme: "dark" });
-  await page.waitForTimeout(400);
-  await page.screenshot({ path: `${OUT}/pizarra-oscuro.png` });
-  await page.emulateMedia({ colorScheme: "light" });
-  // Estudiante
   const est = await nueva({ viewport: { width: 1300, height: 900 } });
   await est.goto(URL_B);
   await entrarComo(est, "uno@example.com");
-  await est.goto(`${URL_B}#/curso/${cursoId}/modulos/${item.id}`);
-  await est.reload();
+  await est.goto(`${URL_B}#/curso/${cursoId}/pizarras`);
+  await est.waitForSelector(".pz-abrir");
+  check("el estudiante ve la sección y la pizarra, sin crear ni eliminar", (await est.locator(".pz-abrir").count()) === 1 && (await est.locator(".pz-lista button:has-text('Nueva pizarra'), .pz-ficha button:has-text('Eliminar')").count()) === 0);
+  const escribir = await est.evaluate(async ([id]) => (await fetch("/api/apuntes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ paginaId: id, registros: [], marca: 1 }) })).status, [pizarraId]);
+  check("el servidor no deja editarla a un estudiante", escribir === 403 || escribir === 401, String(escribir));
+  const ops = await est.evaluate(async ([c, id]) => (await fetch("/api/datos/quitarPizarra", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ paraleloId: c, id }) })).status, [cursoId, pizarraId]);
+  check("el servidor no deja eliminarla a un estudiante", ops === 403 || ops === 401, String(ops));
+  const otro = await nueva({ viewport: { width: 900, height: 700 } });
+  await otro.goto(URL_B);
+  await entrarComo(otro, "dos@example.com");
+  check("un estudiante de otro curso no la recibe", (await pedir(otro, pizarraId)).estado === 404);
+  await est.click(".pz-abrir");
   await est.waitForSelector(".protegido .pz-tarjeta", { timeout: 15000 });
   await est.waitForTimeout(900);
   check("el estudiante ve las tarjetas", (await est.locator(".pz-tarjeta").first().innerText()).includes("print(2 ** 3)"));
@@ -254,13 +269,30 @@ try {
   check("el estudiante puede desplazarse", (await est.locator(".pz-mundo").getAttribute("style")) !== e0);
   // Teléfono
   const tel = await nueva({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true, storageState: await est.context().storageState() });
-  await tel.goto(`${URL_B}#/curso/${cursoId}/modulos/${item.id}`);
+  await tel.goto(`${URL_B}#/curso/${cursoId}/pizarras/${pizarraId}`);
   await tel.waitForSelector(".protegido .pz-tarjeta", { timeout: 15000 });
   await tel.waitForTimeout(900);
   const m = await tel.evaluate(() => { const c = document.querySelector(".canvas-block").getBoundingClientRect(); const t = document.querySelector(".pz-tarjeta").getBoundingClientRect(); return { ancho: document.documentElement.scrollWidth - innerWidth, alto: c.height, abajo: c.bottom, h: innerHeight, tl: t.left, tr: t.right }; });
   check("en teléfono cabe sin desbordarse", m.ancho <= 0 && m.alto > 300, JSON.stringify(m));
   check("en teléfono abre encuadrada", m.tl >= 0 && m.tr <= 390, JSON.stringify(m));
   await tel.screenshot({ path: `${OUT}/pizarra-telefono.png` });
+  // Sección oculta: el servidor tampoco la entrega.
+  const d2 = await leerEstado(page);
+  d2.datos.paralelos[0].seccionesOcultas = ["pizarras"];
+  await apiPruebas(page, "datos", d2.datos);
+  check("con la sección oculta, el servidor no la entrega", (await pedir(est, pizarraId)).estado === 404);
+  await est.goto(`${URL_B}#/curso/${cursoId}/inicio`);
+  await est.reload();
+  await est.waitForSelector(".sb-curso-seccion");
+  check("con la sección oculta, no aparece en el menú", (await est.locator(".sb-curso-seccion:has-text('Pizarras')").count()) === 0);
+  // Profesor en teléfono: cabe.
+  const telP = await nueva({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true, storageState: await page.context().storageState() });
+  await telP.goto(`${URL_B}#/curso/${cursoId}/pizarras/${pizarraId}`);
+  await telP.waitForSelector(".pz-entera .pz-barra", { timeout: 20000 });
+  await telP.waitForTimeout(500);
+  const mp = await telP.evaluate(() => { const c = document.querySelector(".canvas-block").getBoundingClientRect(); const n = document.querySelector(".nav-movil, .mv-nav, nav[class*='movil']")?.getBoundingClientRect(); return { ancho: document.documentElement.scrollWidth - innerWidth, alto: Math.round(c.height), abajo: Math.round(c.bottom), nav: n ? Math.round(n.top) : null, h: innerHeight }; });
+  check("el profesor en teléfono no se desborda", mp.ancho <= 0 && mp.alto > 300 && mp.abajo <= (mp.nav ?? mp.h) + 1, JSON.stringify(mp));
+  await telP.screenshot({ path: `${OUT}/pizarra-prof-telefono.png` });
   check("sin errores en consola", errores.length === 0, errores.slice(0, 3).join(" | ").slice(0, 300));
 } catch (e) {
   check("sin excepciones", false, String(e).slice(0, 500));

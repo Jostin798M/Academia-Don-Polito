@@ -2557,7 +2557,7 @@ a { color: inherit; }
 .pz-ancho { position: absolute; top: 12px; right: -5px; bottom: 12px; width: 10px; border-radius: 6px; cursor: ew-resize; touch-action: none; }
 .pz-ancho:hover, .entrada-tableta .pz-ancho { background: var(--accent); opacity: .35; }
 
-.pz-barra { position: absolute; top: 10px; right: 10px; left: 10px; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--vidrio-borde, var(--border)); border-radius: 14px; background: var(--bg-elevated); box-shadow: var(--shadow); user-select: none; }
+.pz-barra { position: absolute; top: 10px; right: 10px; left: 10px; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--vidrio-borde, var(--border)); border-radius: 14px; background: var(--bg-elevated); box-shadow: var(--shadow); user-select: none; }
 .pz-titulo { flex: 1 1 120px; min-width: 90px; padding: 4px 6px; border: 0; border-radius: 8px; background: transparent; color: var(--text); font: inherit; font-size: 14px; font-weight: 600; user-select: text; -webkit-user-select: text; }
 .pz-titulo:focus { outline: 2px solid var(--accent); }
 .pz-boton { min-height: 32px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 999px; background: transparent; color: var(--text); font-size: 13px; cursor: pointer; }
@@ -2569,6 +2569,8 @@ a { color: inherit; }
 .pz-menu button { display: flex; align-items: center; gap: 10px; padding: 7px 9px; border-radius: 8px; color: var(--text); font-size: 13px; text-align: left; cursor: pointer; }
 .pz-menu button > span { width: 22px; flex: none; text-align: center; color: var(--text-muted); }
 .pz-menu button:hover { background: var(--bg-hover); }
+.pz-guardado.listo { border-color: transparent; color: var(--text-muted); }
+.pz-guardado.error { border-color: var(--c-red); color: var(--c-red); }
 .pz-entrada { display: flex; padding: 2px; border: 1px solid var(--border-strong); border-radius: 999px; }
 .pz-entrada button { min-height: 28px; padding: 0 11px; border-radius: 999px; color: var(--text-muted); font-size: 12.5px; cursor: pointer; }
 .pz-entrada button.on { background: var(--degradado); color: #fff; }
@@ -2577,7 +2579,7 @@ a { color: inherit; }
 .protegido .pz-entera .canvas-block.pizarra { border-radius: 0; }
 
 .pz-lista-cab { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
-.pz-lista-cab h1 { margin: 0 0 4px; }
+.pz-sueltas { margin: 22px 0 4px; font-size: 16px; }
 .pz-lista-cab p { margin: 0; max-width: 56ch; }
 .pz-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
 .pz-ficha { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px; border: 1px solid var(--border); border-radius: 16px; background: var(--vidrio, var(--bg-elevated)); }
@@ -2585,7 +2587,7 @@ a { color: inherit; }
 .pz-abrir strong { overflow-wrap: anywhere; }
 
 @media (max-width: 760px) {
-  .pz-entera { height: calc(100dvh - 158px); }
+  .pz-entera { height: calc(100dvh - 140px); }
   .protegido .pz-entera { height: calc(100dvh - 210px); }
   .pz-entera .canvas-block.pizarra { border-radius: 14px; }
   .canvas-block.pizarra .cv-toolbar { top: 108px; }

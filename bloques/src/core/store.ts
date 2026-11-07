@@ -224,6 +224,17 @@ export class RecordStore {
     };
   }
 
+  /** Guarda registros que llegan de otro dispositivo, como si se hubieran creado aquí. */
+  importar(registros: AnyRecord[]) {
+    for (const r of registros) {
+      putRecord(this.records, r.table, r.id, r);
+      this.dirty.set(`${r.table}:${r.id}`, { table: r.table, id: r.id });
+    }
+    this.version++;
+    this.emit();
+    this.scheduleFlush();
+  }
+
   /** Sustituye todo el contenido (importar copia de seguridad). */
   replaceAll(records: AnyRecord[]) {
     for (const t of Object.keys(this.records) as Table[]) {

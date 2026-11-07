@@ -1,8 +1,12 @@
-// Sección «Pizarras» del profesor.
+// Sección «Pizarras» de un curso. El profesor las crea y edita; el estudiante solo las abre para verlas.
 import * as A from "../../core/actions";
-import { useStoreVersion } from "../../core/store";
-import { sesionAtom } from "../plataforma/almacen";
-import { navigate, useAtom } from "../state";
+import { store, useStoreVersion } from "../../core/store";
+import { datosAtom, recargarDatos } from "../plataforma/almacen";
+import { api } from "../plataforma/api";
+import { subirPizarra } from "../plataforma/material";
+import type { Paralelo } from "../plataforma/modelo";
+import { ControlSeccion } from "../plataforma/Parciales";
+import { navegarCurso, toast, useAtom } from "../state";
 
 export const IconoPizarra = ({ size = 16 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -11,42 +15,76 @@ export const IconoPizarra = ({ size = 16 }: { size?: number }) => (
   </svg>
 );
 
-export function ListaPizarras() {
-  const sesion = useAtom(sesionAtom);
+export function ListaPizarras({ curso, profesor }: { curso: Paralelo; profesor: boolean }) {
   useStoreVersion();
-  if (sesion.rol !== "profesor") return <p className="pa-bloqueado">Esta sección es del profesor.</p>;
-  const pizarras = A.getSpace().pages.map((id) => A.getBlock(id)).filter((b) => !!b?.alive && !!b.format.pizarra);
+  const datos = useAtom(datosAtom);
+  const lista = curso.pizarras ?? [];
+  // Pizarras de este dispositivo que aún no pertenecen a ningún curso.
+  const usadas = new Set(datos.paralelos.flatMap((p) => (p.pizarras ?? []).map((z) => z.id)));
+  const sueltas = profesor ? A.getSpace().pages.map((id) => A.getBlock(id)).filter((b) => !!b?.alive && !!b.format.pizarra && !usadas.has(b.id)) : [];
+  const vincular = async (id: string, titulo: string) => {
+    await api("/api/datos/agregarPizarra", { paraleloId: curso.id, id, titulo });
+    await recargarDatos();
+    await subirPizarra(id);
+    navegarCurso(curso.id, "pizarras", id);
+  };
   const crear = () => {
     const p = A.createPage({ title: "Pizarra de clase" });
     A.setFormat(p.id, { pizarra: true });
-    navigate(p.id);
+    vincular(p.id, "Pizarra de clase").catch(() => toast("No se pudo crear la pizarra"));
+  };
+  const quitar = (id: string, titulo: string) => {
+    if (!confirm(`¿Eliminar la pizarra «${titulo}»? Tus estudiantes dejarán de verla.`)) return;
+    api("/api/datos/quitarPizarra", { paraleloId: curso.id, id })
+      .then(() => recargarDatos())
+      .then(() => {
+        if (store.get("block", id)) A.deleteBlocks([id]);
+      })
+      .catch(() => toast("No se pudo eliminar la pizarra"));
   };
   return (
-    <div className="pr-pagina pz-lista">
-      <header className="pz-lista-cab">
-        <div>
-          <h1>Pizarras</h1>
-          <p className="muted">Dibuja y coloca bloques en un lienzo entero. Para que tus estudiantes la vean, agrégala a un módulo como apunte.</p>
+    <div className="pz-lista">
+      {profesor && <ControlSeccion curso={curso} seccion="pizarras" nombre="Pizarras" />}
+      {profesor && (
+        <div className="pz-lista-cab">
+          <p className="muted">Dibuja y coloca bloques en un lienzo entero. Tus estudiantes de este curso pueden verlas, pero no editarlas.</p>
+          <button className="btn primary" onClick={crear}>
+            Nueva pizarra
+          </button>
         </div>
-        <button className="btn primary" onClick={crear}>
-          Nueva pizarra
-        </button>
-      </header>
-      {pizarras.length === 0 && <p className="muted">Aún no tienes pizarras.</p>}
+      )}
+      {lista.length === 0 && <p className="muted">{profesor ? "Este curso aún no tiene pizarras." : "Tu profesor aún no ha compartido pizarras."}</p>}
       <div className="pz-rejilla">
-        {pizarras.map((p) => (
-          <div key={p!.id} className="pz-ficha">
-            <button className="pz-abrir" onClick={() => navigate(p!.id)}>
+        {lista.map((z) => (
+          <div key={z.id} className="pz-ficha">
+            <button className="pz-abrir" onClick={() => navegarCurso(curso.id, "pizarras", z.id)}>
               <IconoPizarra size={22} />
-              <strong>{A.pageTitle(p!) || "Sin título"}</strong>
-              <small className="muted">Editada el {new Date(p!.last_edited_time).toLocaleDateString("es-EC")}</small>
+              <strong>{z.titulo || "Sin título"}</strong>
             </button>
-            <button className="btn ghost sm" onClick={() => A.deleteBlocks([p!.id])} aria-label={`Enviar a la papelera ${A.pageTitle(p!)}`}>
-              A la papelera
-            </button>
+            {profesor && (
+              <button className="btn ghost sm" onClick={() => quitar(z.id, z.titulo)} aria-label={`Eliminar ${z.titulo}`}>
+                Eliminar
+              </button>
+            )}
           </div>
         ))}
       </div>
+      {sueltas.length > 0 && (
+        <>
+          <h2 className="pz-sueltas">Sin curso</h2>
+          <p className="muted">Las creaste antes de que las pizarras fueran de cada curso.</p>
+          <div className="pz-rejilla">
+            {sueltas.map((p) => (
+              <div key={p!.id} className="pz-ficha">
+                <strong>{A.pageTitle(p!) || "Sin título"}</strong>
+                <button className="btn sm" onClick={() => void vincular(p!.id, A.pageTitle(p!)).catch(() => toast("No se pudo agregar la pizarra"))}>
+                  Agregar a este curso
+                </button>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }

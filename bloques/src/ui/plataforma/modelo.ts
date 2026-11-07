@@ -33,6 +33,8 @@ export interface Paralelo {
   parcialTemas?: Record<number, IdParcial>;
   /** Secciones que los estudiantes no ven. */
   seccionesOcultas?: string[];
+  /** Pizarras del curso: el id es el de su página. */
+  pizarras?: { id: string; titulo: string }[];
   /** PDF que no aparecen en Recursos para los estudiantes. */
   pdfsOcultos?: string[];
   /** Lista de estudiantes: solo estos correos podrán entrar. */

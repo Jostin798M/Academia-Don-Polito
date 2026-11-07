@@ -5,6 +5,7 @@ import { Ruta } from "./Ruta";
 import { SelectorColor } from "./SelectorColor";
 import { EsqueletoApunte, EsqueletoCurso, NoEncontrada } from "./Paginas";
 import { Selector } from "../Selector";
+import { store } from "../../core/store";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ListaTemas } from "../practica/Practica";
 import { RecursosPorTema } from "../practica/RecursosTema";
@@ -14,12 +15,13 @@ import { apartadoDestinoAtom, isNarrow, navegarBuzon, navegacionProtegida, naveg
 import { conDatos, datosAtom, nuevoId, recargarDatos, sesionAtom } from "./almacen";
 import { COLORES_CURSO, copiarCurso, esColorPropio, luminancia, moduloVisible, nombreCurso, proximasFechas, subtituloCurso, urlSegura, type Anuncio, type ClaseVirtual, type ItemModulo, type Modulo, type Recurso, type TipoItem } from "./cursos";
 import { apuntesDelProfesor, esPizarra } from "./duenos";
+import { ListaPizarras } from "../pizarra/ListaPizarras";
 import { MisExamenes } from "./ExamenEstudiante";
 import { ExamenesProfesor } from "./ExamenesProfesor";
 import { notaExamen, puntosExamen } from "./examenes";
 import { MisTareas } from "./MisTareas";
 import { estadoTarea, nombreParcial, notaTarea, parcialDeTema, PARCIALES, temaVisible, type Datos, type IdParcial, type Paralelo } from "./modelo";
-import { abrirApunte, apunteLocalVigente, prepararApuntesDeCursos } from "./material";
+import { abrirApunte, abrirPizarra, apunteLocalVigente, prepararApuntesDeCursos, traerPizarra } from "./material";
 import { ControlSeccion, SelectorParcial } from "./Parciales";
 import { Icon } from "../icons";
 import { Calificaciones, Estudiantes, Publicacion, Resumen, Revisar, Tareas } from "./Profesor";
@@ -30,6 +32,7 @@ export const SECCIONES = [
   { id: "inicio", nombre: "Inicio" },
   { id: "anuncios", nombre: "Anuncios" },
   { id: "modulos", nombre: "Módulos" },
+  { id: "pizarras", nombre: "Pizarras" },
   { id: "tareas", nombre: "Tareas" },
   { id: "examenes", nombre: "Exámenes" },
   { id: "ejercicios", nombre: "Ejercicios" },
@@ -274,11 +277,12 @@ export function Curso() {
   const profesor = sesion.rol === "profesor";
   if (!profesor && curso.seccionesOcultas?.includes(seccion)) return <NoEncontrada />;
   const apunteAbierto = seccion === "modulos" && !!route.sub;
+  const pizarraAbierta = seccion === "pizarras" && !!route.sub;
   return (
     <>
       {telefono && <NavCurso curso={curso} seccion={seccion} profesor={profesor} />}
       <div key={`${seccion}/${route.sub ?? ""}`} className="vista">
-        {apunteAbierto ? <VistaApunte curso={curso} itemId={route.sub!} profesor={profesor} /> : (
+        {pizarraAbierta ? <VistaPizarra curso={curso} pizarraId={route.sub!} profesor={profesor} /> : apunteAbierto ? <VistaApunte curso={curso} itemId={route.sub!} profesor={profesor} /> : (
     <div className="pr-pagina pf">
       <header className="cu-cab">
         <span className="tb-punto" style={{ background: curso.color ?? COLORES_CURSO[0] }} />
@@ -294,6 +298,7 @@ export function Curso() {
       {seccion === "ruta" && <Ruta curso={curso} profesor={profesor} />}
       {seccion === "anuncios" && <Anuncios curso={curso} profesor={profesor} />}
       {seccion === "modulos" && <Modulos curso={curso} datos={datos} profesor={profesor} />}
+      {seccion === "pizarras" && <ListaPizarras curso={curso} profesor={profesor} />}
       {seccion === "tareas" && (profesor ? <Tareas datos={datos} materia={materiaAtom.get()!} paralelo={curso} /> : <MisTareas />)}
       {seccion === "examenes" && (profesor ? <ExamenesProfesor key={curso.id} datos={datos} paralelo={curso} /> : <MisExamenes />)}
       {seccion === "ejercicios" && <Ejercicios curso={curso} profesor={profesor} />}
@@ -938,7 +943,7 @@ function EditarModulo({ modulo, curso, datos, guardar, cerrar }: { modulo: Modul
     if (!elegido) return;
     const sinNivel = elegido.titulo.replace(/^(— )+/, "");
     const titulo = i.tipo === "apunte" ? sinNivel : sinNivel.replace(/^Tema \d+ · /, "");
-    cambiarItem(i.id, i.tipo === "apunte" ? { paginaId: id, paginaTitulo: titulo, titulo, pizarra: esPizarra(id) } : i.tipo === "pdf" ? { archivo: id, titulo: sinNivel } : { ref: id, titulo });
+    cambiarItem(i.id, i.tipo === "apunte" ? { paginaId: id, paginaTitulo: titulo, titulo } : i.tipo === "pdf" ? { archivo: id, titulo: sinNivel } : { ref: id, titulo });
   };
   const [titulo, setTitulo] = useState(modulo.titulo);
   const [parcial, setParcial] = useState(modulo.parcial);
@@ -1081,7 +1086,7 @@ function AgregarItem({ curso, datos, agregar }: { curso: Paralelo; datos: Datos;
   const apuntes = useMemo(() => (tipo === "apunte" ? apuntesDelProfesor() : []), [tipo]);
   const opciones: { id: string; titulo: string }[] =
     tipo === "apunte"
-      ? apuntes.map((a) => ({ id: a.id, titulo: `${"— ".repeat(a.nivel)}${esPizarra(a.id) ? "Pizarra: " : ""}${a.titulo}` }))
+      ? apuntes.filter((a) => !esPizarra(a.id)).map((a) => ({ id: a.id, titulo: `${"— ".repeat(a.nivel)}${a.titulo}` }))
       : tipo === "tarea"
         ? datos.tareas.filter((t) => t.paraleloId === curso.id).map((t) => ({ id: t.id, titulo: t.titulo }))
         : tipo === "examen"
@@ -1110,7 +1115,7 @@ function AgregarItem({ curso, datos, agregar }: { curso: Paralelo; datos: Datos;
       const elegido = opciones.find((o) => o.id === valor);
       if (!elegido) return;
       const limpio = elegido.titulo.replace(/^(— )+/, "").replace(/^Tema \d+ · /, "");
-      if (tipo === "apunte") agregar({ id: nuevoId(), tipo, titulo: limpio, paginaId: valor, pizarra: esPizarra(valor) });
+      if (tipo === "apunte") agregar({ id: nuevoId(), tipo, titulo: limpio, paginaId: valor });
       else if (tipo === "pdf") agregar({ id: nuevoId(), tipo, titulo: limpio, archivo: valor });
       else agregar({ id: nuevoId(), tipo, titulo: limpio, ref: valor });
     }
@@ -1224,14 +1229,10 @@ function marcaDeAgua(texto: string) {
   return `${imagen}, ${imagen}`;
 }
 
-/**
- * Dificulta copiar el apunte. Una página web no puede impedir de verdad una captura ni una foto:
- * por eso la marca de agua identifica a quien lo ve.
- */
+/** Un apunte de un módulo, protegido. */
 function VistaApunte({ curso, itemId, profesor }: { curso: Paralelo; itemId: string; profesor: boolean }) {
   const sesion = useAtom(sesionAtom);
   const contenedor = useRef<HTMLDivElement>(null);
-  const [oculto, setOculto] = useState(false);
   const modulo = (curso.modulos ?? []).find((m) => m.items.some((i) => i.id === itemId));
   const item = modulo?.items.find((i) => i.id === itemId);
   const permitido = !!modulo && (profesor || moduloVisible(modulo));
@@ -1311,7 +1312,54 @@ function VistaApunte({ curso, itemId, profesor }: { curso: Paralelo; itemId: str
     return () => clearInterval(reloj);
   }, [apartado]);
 
+  const oculto = useProteccion(contenedor, true);
+
+  if (!item || item.tipo !== "apunte" || !permitido || estadoApunte === "error") {
+    return <NoEncontrada />;
+  }
+  if (estadoApunte === "cargando") return <EsqueletoApunte />;
+  if (estadoApunte === "bloqueado" || estadoApunte === "pendiente") {
+    return (
+      <div className="pr-pagina pf">
+        <button className="btn ghost sm" onClick={() => navegarCurso(curso.id, "modulos")}>
+          ← {modulo.titulo}
+        </button>
+        {estadoApunte === "bloqueado" ? <Bloqueado parcial={modulo.parcial} /> : <p className="pa-bloqueado">Este apunte aún no está disponible. Avísale a tu profesor.</p>}
+      </div>
+    );
+  }
+  return (
+    <div className="ap-pagina">
+      <div className="ap-barra">
+        <button className="btn ghost sm" onClick={() => navegarCurso(curso.id, "modulos")}>
+          ← {modulo.titulo}
+        </button>
+        <span className="muted">Solo lectura. Tu correo aparece como marca de agua.</span>
+      </div>
+      <div ref={contenedor} className={`protegido${oculto ? " oculto" : ""}`}>
+        {subpagina && (
+          <button className="btn ghost sm ap-volver" onClick={() => setSubpagina(null)}>
+            ← Volver al apunte
+          </button>
+        )}
+        <Suspense fallback={<EsqueletoApunte />}>
+          <PageView key={subpagina ?? item.paginaId} pageId={(subpagina ?? item.paginaId)!} />
+        </Suspense>
+        <div className="ap-agua" style={{ backgroundImage: marcaDeAgua(`${identidad} · ${new Date().toLocaleDateString("es-EC")}`) }} aria-hidden="true" />
+      </div>
+      {oculto && <div className="ap-velo">El contenido se oculta cuando la ventana no está activa.</div>}
+    </div>
+  );
+}
+
+/**
+ * Dificulta copiar lo protegido: una página web no puede impedir de verdad una captura ni una foto,
+ * por eso la marca de agua identifica a quien lo ve.
+ */
+function useProteccion(contenedor: React.RefObject<HTMLDivElement | null>, activa: boolean) {
+  const [oculto, setOculto] = useState(false);
   useEffect(() => {
+    if (!activa) return;
     soloLecturaAtom.set(true);
     // Se consulta al momento: mientras el apunte llega del servidor, el contenedor aún no existe.
     const impedir = (e: Event) => {
@@ -1359,40 +1407,75 @@ function VistaApunte({ curso, itemId, profesor }: { curso: Paralelo; itemId: str
       window.removeEventListener("blur", ocultar);
       window.removeEventListener("focus", mostrar);
     };
-  }, []);
+  }, [activa]);
+  return oculto;
+}
 
-  if (!item || item.tipo !== "apunte" || !permitido || estadoApunte === "error") {
-    return <NoEncontrada />;
-  }
-  if (estadoApunte === "cargando") return <EsqueletoApunte />;
-  if (estadoApunte === "bloqueado" || estadoApunte === "pendiente") {
+/** Una pizarra del curso: el profesor la edita en cualquier dispositivo; el estudiante solo la ve, protegida. */
+function VistaPizarra({ curso, pizarraId, profesor }: { curso: Paralelo; pizarraId: string; profesor: boolean }) {
+  const sesion = useAtom(sesionAtom);
+  const contenedor = useRef<HTMLDivElement>(null);
+  const oculto = useProteccion(contenedor, !profesor);
+  const existe = !!curso.pizarras?.some((z) => z.id === pizarraId);
+  const [estado, setEstado] = useState<"cargando" | "listo" | "pendiente">("cargando");
+  useEffect(() => {
+    if (!existe) return;
+    let cancelado = false;
+    let quitar: (() => void) | null = null;
+    if (profesor) {
+      // Sin conexión, o si aún no se subió, sigue valiendo la copia de este dispositivo.
+      const fin = () => !cancelado && setEstado(store.get("block", pizarraId) ? "listo" : "pendiente");
+      traerPizarra(curso.id, pizarraId).then(fin, fin);
+    } else {
+      abrirPizarra(curso.id, pizarraId).then(
+        (q) => {
+          if (cancelado) q();
+          else {
+            quitar = q;
+            setEstado("listo");
+          }
+        },
+        () => !cancelado && setEstado("pendiente"),
+      );
+    }
+    return () => {
+      cancelado = true;
+      quitar?.();
+    };
+  }, [existe, profesor, curso.id, pizarraId]);
+  const volver = (
+    <button className="btn ghost sm" onClick={() => navegarCurso(curso.id, "pizarras")}>
+      ← Pizarras
+    </button>
+  );
+  if (!existe) return <NoEncontrada />;
+  if (estado === "cargando") return <EsqueletoApunte />;
+  if (estado === "pendiente") {
     return (
       <div className="pr-pagina pf">
-        <button className="btn ghost sm" onClick={() => navegarCurso(curso.id, "modulos")}>
-          ← {modulo.titulo}
-        </button>
-        {estadoApunte === "bloqueado" ? <Bloqueado parcial={modulo.parcial} /> : <p className="pa-bloqueado">Este apunte aún no está disponible. Avísale a tu profesor.</p>}
+        {volver}
+        <p className="pa-bloqueado">Esta pizarra aún no está disponible.</p>
       </div>
+    );
+  }
+  if (profesor) {
+    return (
+      <Suspense fallback={<EsqueletoApunte />}>
+        <PageView key={pizarraId} pageId={pizarraId} />
+      </Suspense>
     );
   }
   return (
     <div className="ap-pagina">
       <div className="ap-barra">
-        <button className="btn ghost sm" onClick={() => navegarCurso(curso.id, "modulos")}>
-          ← {modulo.titulo}
-        </button>
+        {volver}
         <span className="muted">Solo lectura. Tu correo aparece como marca de agua.</span>
       </div>
       <div ref={contenedor} className={`protegido${oculto ? " oculto" : ""}`}>
-        {subpagina && (
-          <button className="btn ghost sm ap-volver" onClick={() => setSubpagina(null)}>
-            ← Volver al apunte
-          </button>
-        )}
         <Suspense fallback={<EsqueletoApunte />}>
-          <PageView key={subpagina ?? item.paginaId} pageId={(subpagina ?? item.paginaId)!} />
+          <PageView key={pizarraId} pageId={pizarraId} />
         </Suspense>
-        <div className="ap-agua" style={{ backgroundImage: marcaDeAgua(`${identidad} · ${new Date().toLocaleDateString("es-EC")}`) }} aria-hidden="true" />
+        <div className="ap-agua" style={{ backgroundImage: marcaDeAgua(`${sesion.correo ?? ""} · ${new Date().toLocaleDateString("es-EC")}`) }} aria-hidden="true" />
       </div>
       {oculto && <div className="ap-velo">El contenido se oculta cuando la ventana no está activa.</div>}
     </div>
