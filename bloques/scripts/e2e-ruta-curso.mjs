@@ -119,10 +119,10 @@ try {
   const primerTema = await est.locator('.rc-tema:has(h2:has-text("Tema 1 "))').innerText();
   check("cada tema separa diapositivas, guía y hoja", ["Diapositivas", "Guía", "Hoja de ejercicios"].every((x) => primerTema.includes(x)), primerTema.replace(/\n/g, " | "));
   check("el estudiante no ve los botones de ocultar", (await est.locator(".rc-acciones").count()) === 0);
-  check("los recursos van por tema", temasRec[0] === "Sección de pruebas" && temasRec[1] === "Formularios" && temasRec[2].startsWith("Tema 1 ·") && !temasRec.some((t) => t.startsWith("Tema 13 ")), temasRec.slice(0, 3).join(" | "));
-  const iconos = await est.locator(".rc-pruebas .rc-icono, .rc-formulario .rc-icono").evaluateAll((l) => l.map((x) => [getComputedStyle(x).color, getComputedStyle(x).backgroundColor]));
-  check("los iconos de pruebas y formularios son blancos sobre color", iconos.length === 2 && iconos.every(([c, f]) => c === "rgb(255, 255, 255)" && f !== "rgba(0, 0, 0, 0)" && f !== c), JSON.stringify(iconos));
-  check("la sección de pruebas enlaza VS Code", (await est.locator(".rc-pruebas a").getAttribute("href")) === "https://vscode.dev/?vscode-lang=es-es");
+  check("los recursos van por tema", temasRec[0] === "Formularios" && temasRec[1].startsWith("Tema 1 ·") && !temasRec.includes("Sección de pruebas") && !temasRec.some((t) => t.startsWith("Tema 13 ")), temasRec.slice(0, 3).join(" | "));
+  const iconos = await est.locator(".rc-formulario .rc-icono").evaluateAll((l) => l.map((x) => [getComputedStyle(x).color, getComputedStyle(x).backgroundColor]));
+  check("el icono de formularios es blanco sobre color", iconos.length === 1 && iconos.every(([c, f]) => c === "rgb(255, 255, 255)" && f !== "rgba(0, 0, 0, 0)" && f !== c), JSON.stringify(iconos));
+  check("ya no hay enlace a VS Code en el navegador", (await est.locator("a[href*='vscode.dev']").count()) === 0);
   const formularios = await est.locator(".rc-formulario strong").allInnerTexts();
   check("el estudiante solo ve el formulario de su parcial", formularios.length === 1 && formularios[0] === "Formulario Primer Parcial", formularios.join());
   const estadoFormulario = (n) => est.evaluate(async (a) => (await fetch(`/materia/pdfs/${encodeURIComponent(a)}`)).status, n);
