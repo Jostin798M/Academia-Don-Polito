@@ -53,3 +53,13 @@ describe("importar apuntes con bloques ricos", () => {
     expect(top.map((b) => b.type)).toEqual(["text"]);
   });
 });
+
+describe("tablas con barras escapadas", () => {
+  it("una barra escapada queda dentro de la celda", () => {
+    const { ops, topIds } = markdownToOps("| A | P(D \\| B) |\n|---|---|\n| 1 | 2 |", "pagina");
+    const b = ops.find((o) => o.id === topIds[0])!.args as Block;
+    const h = b.properties.sheet as SheetData;
+    expect(h.cols).toBe(2);
+    expect(h.cells.B1.v).toBe("P(D | B)");
+  });
+});

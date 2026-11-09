@@ -267,7 +267,7 @@ interface Parsed {
 
 /** Tabla con barras («| a | b |»): pasa a hoja de cálculo; la fila «|---|» separa el encabezado. Las celdas «=…» son fórmulas. */
 function tablaAHoja(lineas: string[]): SheetData {
-  const celdas = (l: string) => l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim().replace(/\\\|/g, "|"));
+  const celdas = (l: string) => l.trim().replace(/^\|/, "").replace(/\|$/, "").split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, "|"));
   const filas = lineas.filter((l) => !/^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(l.trim())).map(celdas);
   const encabezado = lineas.length > 1 && /^\|?\s*:?-{2,}/.test(lineas[1].trim());
   const cols = Math.max(...filas.map((f) => f.length));

@@ -1,5 +1,5 @@
 {
- "version": "242f7a0930a9",
+ "version": "108c7bc827a5",
  "temas": [
   {
    "tema": 1,
@@ -957,6 +957,2461 @@
      "casos": []
     }
    ]
+  },
+  {
+   "tema": 3,
+   "titulo": "Gráficos y análisis exploratorio",
+   "indicacion": "Resuelve con lo visto hasta el Tema 3. Usa 4 decimales si no se indica otra cosa.",
+   "referencia": [
+    [
+     "Diagrama de caja",
+     [
+      "$RIC = Q_3 - Q_1$",
+      "$L_{inf} = Q_1 - 1.5\\,RIC$",
+      "$L_{sup} = Q_3 + 1.5\\,RIC$"
+     ]
+    ]
+   ],
+   "ejercicios": [
+    {
+     "id": "es3-01",
+     "nivel": "Fácil",
+     "tema": "3.1",
+     "titulo": "Forma del histograma",
+     "enunciado": "El histograma del tiempo que tardan los clientes en pagar sus facturas tiene un pico entre 5 y 10 días y una cola larga que llega hasta 60 días. La distribución es:",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "Asimétrica positiva: la media será mayor que la mediana",
+      "Asimétrica negativa: la media será menor que la mediana",
+      "Simétrica",
+      "Uniforme"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es3-02",
+     "nivel": "Intermedio",
+     "tema": "3.1",
+     "titulo": "Lee la ojiva",
+     "enunciado": "Una ojiva del gasto semanal en comida (dólares) de 200 estudiantes pasa por estos puntos:",
+     "prohibir": [],
+     "tabla": [
+      [
+       "Límite superior",
+       "Hᵢ"
+      ],
+      [
+       "20",
+       "0,08"
+      ],
+      [
+       "30",
+       "0,27"
+      ],
+      [
+       "40",
+       "0,55"
+      ],
+      [
+       "50",
+       "0,81"
+      ],
+      [
+       "60",
+       "0,95"
+      ],
+      [
+       "70",
+       "1,00"
+      ]
+     ],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Proporción de estudiantes que gasta 40 dólares o menos",
+       "valor": 0.55,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Proporción que gasta más de 50 dólares",
+       "valor": 0.18999999999999995,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Número de estudiantes que gasta entre 30 y 50 dólares",
+       "valor": 108.0,
+       "tolerancia": 0.0
+      },
+      {
+       "entradas": [],
+       "etiqueta": "d) Mediana aproximada, interpolando entre 30 y 40",
+       "valor": 38.214285714285715,
+       "tolerancia": 0.05
+      }
+     ]
+    },
+    {
+     "id": "es3-03",
+     "nivel": "Intermedio",
+     "tema": "3.2",
+     "titulo": "Atípicos en las sesiones",
+     "enunciado": "Duración (minutos) de 15 sesiones de tutoría: `42  47  51  45  49  53  44  48  50  46  52  88  43  47  49`\nUsa la regla del curso para los cuartiles.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $Q_1$",
+       "valor": 45.0,
+       "tolerancia": 0.01,
+       "otros": [
+        45.5
+       ]
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $Q_3$",
+       "valor": 51.0,
+       "tolerancia": 0.01,
+       "otros": [
+        50.5
+       ]
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Límite superior $Q_3 + 1{,}5\\,RIC$",
+       "valor": 60.0,
+       "tolerancia": 0.01,
+       "otros": [
+        58.0
+       ]
+      },
+      {
+       "entradas": [],
+       "etiqueta": "d) ¿Cuántos datos son atípicos?",
+       "valor": 1.0,
+       "tolerancia": 0.0
+      }
+     ]
+    },
+    {
+     "id": "es3-04",
+     "nivel": "Intermedio",
+     "tema": "3.2",
+     "titulo": "Compara dos mercados",
+     "enunciado": "Los cuartiles de los ingresos (miles de dólares) de las películas de una productora son los de la tabla. ¿Qué conclusión está bien sustentada?",
+     "prohibir": [],
+     "tabla": [
+      [
+       "Cuartil",
+       "Nacional",
+       "Internacional"
+      ],
+      [
+       "Q₁",
+       "180",
+       "95"
+      ],
+      [
+       "Mediana",
+       "310",
+       "160"
+      ],
+      [
+       "Q₃",
+       "520",
+       "240"
+      ]
+     ],
+     "tipo": "opcion",
+     "opciones": [
+      "Son más populares en el mercado nacional: su mediana (310) y su Q₁ (180) superan a los del internacional (160 y 95)",
+      "Son más populares en el internacional, porque su RIC es menor",
+      "No se puede comparar sin la media",
+      "Son igual de populares, porque los dos mercados tienen tres cuartiles"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es3-05",
+     "nivel": "Fácil",
+     "tema": "3.2",
+     "titulo": "Variabilidad con el RIC",
+     "enunciado": "Con los mismos cuartiles de los ingresos (miles de dólares):",
+     "prohibir": [],
+     "tabla": [
+      [
+       "Cuartil",
+       "Nacional",
+       "Internacional"
+      ],
+      [
+       "Q₁",
+       "180",
+       "95"
+      ],
+      [
+       "Mediana",
+       "310",
+       "160"
+      ],
+      [
+       "Q₃",
+       "520",
+       "240"
+      ]
+     ],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) RIC del mercado nacional",
+       "valor": 340.0,
+       "tolerancia": 0.0
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) RIC del mercado internacional",
+       "valor": 145.0,
+       "tolerancia": 0.0
+      }
+     ]
+    },
+    {
+     "id": "es3-06",
+     "nivel": "Fácil",
+     "tema": "3.3",
+     "titulo": "Pareto de reparaciones",
+     "enunciado": "Motivos de 100 reparaciones de celulares en un taller:",
+     "prohibir": [],
+     "tabla": [
+      [
+       "Causa",
+       "Reparaciones"
+      ],
+      [
+       "Falla de batería",
+       "46"
+      ],
+      [
+       "Pantalla rota",
+       "30"
+      ],
+      [
+       "Software",
+       "14"
+      ],
+      [
+       "Puerto de carga",
+       "6"
+      ],
+      [
+       "Otros",
+       "4"
+      ]
+     ],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Porcentaje acumulado de las dos primeras causas",
+       "valor": 76.0,
+       "tolerancia": 0.05,
+       "unidad": "%"
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) ¿Cuántas causas hacen falta para superar el 80 %?",
+       "valor": 3.0,
+       "tolerancia": 0.0
+      }
+     ]
+    },
+    {
+     "id": "es3-07",
+     "nivel": "Fácil",
+     "tema": "3.3",
+     "titulo": "Elige el gráfico",
+     "enunciado": "Quieres mostrar cómo se reparte el presupuesto de un hogar entre 4 rubros (vivienda, comida, transporte, otros). Un gráfico adecuado y el menos adecuado son:",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "Adecuado: pastel; menos adecuado: histograma",
+      "Adecuado: histograma; menos adecuado: barras",
+      "Adecuado: dispersión; menos adecuado: pastel",
+      "Adecuado: ojiva; menos adecuado: pastel"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es3-08",
+     "nivel": "Intermedio",
+     "tema": "3.3",
+     "titulo": "Lee el tallo y hojas",
+     "enunciado": "Notas de un examen (sobre 100) en un diagrama de tallo y hojas (tallo = decenas, hoja = unidades):",
+     "prohibir": [],
+     "tabla": [
+      [
+       "Tallo",
+       "Hojas"
+      ],
+      [
+       "5",
+       "2 7 8"
+      ],
+      [
+       "6",
+       "0 3 3 5 9"
+      ],
+      [
+       "7",
+       "1 2 4 4 4 8"
+      ],
+      [
+       "8",
+       "0 5 6"
+      ],
+      [
+       "9",
+       "3"
+      ]
+     ],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Número de estudiantes",
+       "valor": 18.0,
+       "tolerancia": 0.0
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Moda",
+       "valor": 74.0,
+       "tolerancia": 0.0
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Mediana",
+       "valor": 71.5,
+       "tolerancia": 0.01
+      }
+     ]
+    },
+    {
+     "id": "es3-09",
+     "nivel": "Fácil",
+     "tema": "3.4",
+     "titulo": "Gráfico y coeficiente",
+     "enunciado": "Tres gráficos de dispersión tienen correlaciones 0,95, 0,40 y −0,85. El gráfico P muestra puntos que bajan casi en línea recta. ¿Cuál es su correlación?",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "−0,85",
+      "0,95",
+      "0,40",
+      "0"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es3-10",
+     "nivel": "Intermedio",
+     "tema": "3.4",
+     "titulo": "Relación curva",
+     "enunciado": "Un gráfico de dispersión muestra una U perfecta: $y$ baja y luego sube con $x$. El coeficiente de correlación de Pearson será:",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "Cercano a 0, aunque las variables están muy relacionadas",
+      "Cercano a 1",
+      "Cercano a −1",
+      "Exactamente 1"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es3-11",
+     "nivel": "Intermedio",
+     "tema": "3.5",
+     "titulo": "Lee el gráfico Q-Q",
+     "enunciado": "En un gráfico Q-Q normal, los puntos siguen la recta en el centro, pero en el extremo derecho se van muy por encima de ella. Esto sugiere:",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "Una cola derecha más pesada que la normal (asimetría positiva)",
+      "Datos perfectamente normales",
+      "Una cola izquierda pesada",
+      "Que la media es negativa"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es3-12",
+     "nivel": "Intermedio",
+     "tema": "3.5",
+     "titulo": "Escribe el análisis exploratorio",
+     "enunciado": "Con el diagrama de caja de los tiempos de respuesta de los servidores A y B del apunte (A: Q₁ = 122, Me = 128, Q₃ = 135, un atípico en 210; B: Q₁ = 147, Me = 153, Q₃ = 160, sin atípicos), redacta un párrafo de análisis exploratorio para el área de sistemas: centro, variabilidad, atípicos y recomendación.",
+     "prohibir": [],
+     "tipo": "pregunta",
+     "casos": []
+    }
+   ]
+  },
+  {
+   "tema": 4,
+   "titulo": "Probabilidad",
+   "indicacion": "Resuelve con lo visto hasta el Tema 4. Usa 4 decimales si no se indica otra cosa.",
+   "referencia": [
+    [
+     "Reglas",
+     [
+      "$P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$",
+      "$P(A^c) = 1 - P(A)$",
+      "$P(B|A) = P(A\\cap B)/P(A)$"
+     ]
+    ],
+    [
+     "Conteo",
+     [
+      "${}_nP_r = n!/(n-r)!$",
+      "$\\binom{n}{r} = \\frac{n!}{r!(n-r)!}$"
+     ]
+    ],
+    [
+     "Bayes",
+     [
+      "$P(A) = \\sum P(B_i)P(A|B_i)$",
+      "$P(B_r|A) = \\frac{P(B_r)P(A|B_r)}{\\sum P(B_i)P(A|B_i)}$"
+     ]
+    ]
+   ],
+   "ejercicios": [
+    {
+     "id": "es4-01",
+     "nivel": "Fácil",
+     "tema": "4.1",
+     "titulo": "Tamaño del espacio muestral",
+     "enunciado": "Se lanza un dado y una moneda. Después, por separado, se lanzan tres monedas.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Número de resultados de dado y moneda",
+       "valor": 12.0,
+       "tolerancia": 0.0
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Número de resultados de tres monedas",
+       "valor": 8.0,
+       "tolerancia": 0.0
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) En tres monedas, resultados con exactamente dos caras",
+       "valor": 3.0,
+       "tolerancia": 0.0
+      }
+     ]
+    },
+    {
+     "id": "es4-02",
+     "nivel": "Fácil",
+     "tema": "4.1",
+     "titulo": "Excluyentes",
+     "enunciado": "Se elige un estudiante al azar. ¿Qué par de eventos es mutuamente excluyente?",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "«Tiene 18 años» y «tiene 21 años»",
+      "«Es de Ingeniería» y «trabaja»",
+      "«Aprobó Cálculo» y «aprobó Física»",
+      "«Es mujer» y «tiene beca»"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es4-03",
+     "nivel": "Fácil",
+     "tema": "4.2",
+     "titulo": "Cuenta las formas",
+     "enunciado": "Resuelve cada conteo.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Placas con 3 letras (de 26) y 4 dígitos",
+       "valor": 175760000.0,
+       "tolerancia": 0.0
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Formas de elegir presidente, vicepresidente y secretario de un grupo de 12",
+       "valor": 1320.0,
+       "tolerancia": 0.0
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Formas de elegir un comité de 4 personas de un grupo de 12",
+       "valor": 495.0,
+       "tolerancia": 0.0
+      }
+     ]
+    },
+    {
+     "id": "es4-04",
+     "nivel": "Fácil",
+     "tema": "4.2",
+     "titulo": "¿Orden o no?",
+     "enunciado": "De 20 canciones, un DJ elige 5 para tocarlas en un orden determinado. El número de formas se calcula con:",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "${}_{20}P_5$, porque importa el orden",
+      "$\\binom{20}{5}$, porque no importa el orden",
+      "$20^5$",
+      "$5!$"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es4-05",
+     "nivel": "Intermedio",
+     "tema": "4.3",
+     "titulo": "Selección de un jurado",
+     "enunciado": "Un jurado de 3 personas se elige al azar entre 5 docentes y 10 estudiantes.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Probabilidad de que haya exactamente 2 docentes",
+       "valor": 0.21978021978021978,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Probabilidad de que no haya docentes",
+       "valor": 0.26373626373626374,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Probabilidad de que haya al menos un docente",
+       "valor": 0.7362637362637363,
+       "tolerancia": 0.0006
+      }
+     ]
+    },
+    {
+     "id": "es4-06",
+     "nivel": "Fácil",
+     "tema": "4.3",
+     "titulo": "Regla de la suma",
+     "enunciado": "En una ciudad, el 45 % de los hogares tiene internet fijo, el 80 % tiene plan de datos móviles y el 38 % tiene ambos.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $P$(internet fijo o datos móviles)",
+       "valor": 0.87,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $P$(ninguno de los dos)",
+       "valor": 0.13,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $P$(solo internet fijo)",
+       "valor": 0.07,
+       "tolerancia": 0.0006
+      }
+     ]
+    },
+    {
+     "id": "es4-07",
+     "nivel": "Intermedio",
+     "tema": "4.4",
+     "titulo": "Actividad física y deporte",
+     "enunciado": "El 70 % de los estudiantes hace actividad física al menos tres veces por semana ($F$), el 50 % participa en deportes organizados ($D$) y el 40 % hace ambas cosas.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $P(D \\mid F)$",
+       "valor": 0.5714285714285715,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $P(F \\mid D)$",
+       "valor": 0.8,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $P(F)\\,P(D)$, para revisar independencia",
+       "valor": 0.35,
+       "tolerancia": 0.0006
+      }
+     ]
+    },
+    {
+     "id": "es4-08",
+     "nivel": "Intermedio",
+     "tema": "4.4",
+     "titulo": "Tabla de satisfacción",
+     "enunciado": "Encuesta a 250 clientes de un supermercado según el turno en que compran:",
+     "prohibir": [],
+     "tabla": [
+      [
+       "Turno",
+       "Satisfecho",
+       "No satisfecho"
+      ],
+      [
+       "Mañana",
+       "84",
+       "16"
+      ],
+      [
+       "Tarde",
+       "66",
+       "34"
+      ],
+      [
+       "Noche",
+       "30",
+       "20"
+      ]
+     ],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $P$(satisfecho)",
+       "valor": 0.72,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $P$(satisfecho | noche)",
+       "valor": 0.6,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $P$(noche | satisfecho)",
+       "valor": 0.16666666666666666,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "d) $P$(tarde y no satisfecho)",
+       "valor": 0.136,
+       "tolerancia": 0.0006
+      }
+     ]
+    },
+    {
+     "id": "es4-09",
+     "nivel": "Intermedio",
+     "tema": "4.4",
+     "titulo": "¿Son independientes?",
+     "enunciado": "Con la tabla de satisfacción por turno, ¿«comprar en la mañana» y «estar satisfecho» son independientes?",
+     "prohibir": [],
+     "tabla": [
+      [
+       "Turno",
+       "Satisfecho",
+       "No satisfecho"
+      ],
+      [
+       "Mañana",
+       "84",
+       "16"
+      ],
+      [
+       "Tarde",
+       "66",
+       "34"
+      ],
+      [
+       "Noche",
+       "30",
+       "20"
+      ]
+     ],
+     "tipo": "opcion",
+     "opciones": [
+      "No: $P$(satisfecho | mañana) = 0,84 es distinta de $P$(satisfecho) = 0,72",
+      "Sí, porque los dos eventos pueden ocurrir juntos",
+      "Sí: $P$(mañana) = 0,4 y $P$(satisfecho) = 0,72",
+      "No se puede saber sin más datos"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es4-10",
+     "nivel": "Fácil",
+     "tema": "4.4",
+     "titulo": "Eventos independientes",
+     "enunciado": "Dos sistemas de alarma funcionan de forma independiente. El primero detecta un intruso con probabilidad 0,6 y el segundo con probabilidad 0,3.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Probabilidad de que ambos lo detecten",
+       "valor": 0.18,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Probabilidad de que al menos uno lo detecte",
+       "valor": 0.72,
+       "tolerancia": 0.0006
+      }
+     ]
+    },
+    {
+     "id": "es4-11",
+     "nivel": "Intermedio",
+     "tema": "4.5",
+     "titulo": "Proveedores de una tienda",
+     "enunciado": "Una tienda compra laptops a tres proveedores: A (45 %), B (35 %) y C (20 %). Llegan con fallas el 4 %, 6 % y 10 % de sus equipos, respectivamente.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Probabilidad de que una laptop llegue con fallas",
+       "valor": 0.059000000000000004,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Si llegó con fallas, probabilidad de que sea de C",
+       "valor": 0.33898305084745767,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Si llegó con fallas, probabilidad de que sea de A",
+       "valor": 0.3050847457627119,
+       "tolerancia": 0.0006
+      }
+     ]
+    },
+    {
+     "id": "es4-12",
+     "nivel": "Avanzado",
+     "tema": "4.5",
+     "titulo": "Detector de fraude",
+     "enunciado": "El 2 % de las transacciones con tarjeta son fraudulentas. Un sistema marca como sospechosas el 98 % de las fraudulentas y el 5 % de las legítimas.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Probabilidad de que una transacción sea marcada",
+       "valor": 0.06860000000000005,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Si fue marcada, probabilidad de que sea fraude",
+       "valor": 0.2857142857142855,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Si no fue marcada, probabilidad de que sea fraude",
+       "valor": 0.0004294610264118535,
+       "tolerancia": 5e-05
+      }
+     ]
+    },
+    {
+     "id": "es4-13",
+     "nivel": "Intermedio",
+     "tema": "4.5",
+     "titulo": "Interpreta el resultado de Bayes",
+     "enunciado": "En el detector de fraude, solo cerca del 29 % de las transacciones marcadas son realmente fraude. Explica a la gerencia por qué ocurre esto aunque el sistema detecta el 98 % de los fraudes, y qué sugerirías.",
+     "prohibir": [],
+     "tipo": "pregunta",
+     "casos": []
+    }
+   ]
+  },
+  {
+   "tema": 5,
+   "titulo": "Variables aleatorias y modelos discretos",
+   "indicacion": "Resuelve con lo visto hasta el Tema 5. Usa 4 decimales si no se indica otra cosa.",
+   "referencia": [
+    [
+     "Variable discreta",
+     [
+      "$E(X) = \\sum x f(x)$",
+      "$V(X) = E(X^2) - \\mu^2$",
+      "$F(x) = \\sum_{t\\le x} f(t)$"
+     ]
+    ],
+    [
+     "Modelos",
+     [
+      "$\\binom{n}{x}p^x(1-p)^{n-x}$",
+      "$\\binom{x-1}{k-1}p^k(1-p)^{x-k}$",
+      "$e^{-\\lambda}\\lambda^x/x!$",
+      "$\\binom{M}{x}\\binom{N-M}{n-x}/\\binom{N}{n}$"
+     ]
+    ],
+    [
+     "Medias",
+     [
+      "$B$: $np$, $np(1-p)$",
+      "$BN$: $k/p$, $k(1-p)/p^2$",
+      "$P$: $\\lambda$, $\\lambda$"
+     ]
+    ]
+   ],
+   "ejercicios": [
+    {
+     "id": "es5-01",
+     "nivel": "Fácil",
+     "tema": "5.1",
+     "titulo": "Encuentra la constante",
+     "enunciado": "La variable $X$ toma los valores 1, 2, 3 y 4 con $f(x) = c\\,x$.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Valor de $c$",
+       "valor": 0.1,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $P(X \\ge 3)$",
+       "valor": 0.7000000000000001,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $F(2)$",
+       "valor": 0.30000000000000004,
+       "tolerancia": 0.0006
+      }
+     ]
+    },
+    {
+     "id": "es5-02",
+     "nivel": "Fácil",
+     "tema": "5.1",
+     "titulo": "Discreta o continua",
+     "enunciado": "¿Cuál de estas variables aleatorias es discreta?",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "El número de mensajes que recibes en una hora",
+      "El tiempo hasta que llega el bus",
+      "La temperatura a mediodía",
+      "El peso de un paquete"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es5-03",
+     "nivel": "Intermedio",
+     "tema": "5.2",
+     "titulo": "Errores por formulario",
+     "enunciado": "$X$ = número de errores en un formulario llenado en línea:",
+     "prohibir": [],
+     "tabla": [
+      [
+       "x",
+       "0",
+       "1",
+       "2",
+       "3"
+      ],
+      [
+       "f(x)",
+       "0,30",
+       "0,40",
+       "0,20",
+       "0,10"
+      ]
+     ],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $E(X)$",
+       "valor": 1.1,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $E(X^2)$",
+       "valor": 2.1,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $V(X)$",
+       "valor": 0.8899999999999999,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "d) Desviación estándar",
+       "valor": 0.9433981132056604,
+       "tolerancia": 0.0006
+      }
+     ]
+    },
+    {
+     "id": "es5-04",
+     "nivel": "Intermedio",
+     "tema": "5.2",
+     "titulo": "Ganancia de un puesto",
+     "enunciado": "Un puesto de jugos vende $X$ jugos por hora con $E(X) = 12$ y $\\sigma_X = 3$. Cada jugo deja 1,50 dólares y el puesto paga 4 dólares por hora. Ganancia por hora: $G = 1{,}5X - 4$.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $E(G)$",
+       "valor": 14.0,
+       "tolerancia": 0.001,
+       "unidad": "dólares"
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $\\sigma_G$",
+       "valor": 4.5,
+       "tolerancia": 0.001,
+       "unidad": "dólares"
+      }
+     ]
+    },
+    {
+     "id": "es5-05",
+     "nivel": "Fácil",
+     "tema": "5.3",
+     "titulo": "Encuesta telefónica",
+     "enunciado": "El 30 % de las personas contactadas acepta responder una encuesta. Se llama a 10 personas. $X$ = número que acepta.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $P(X = 3)$",
+       "valor": 0.2668279319999998,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $P(X \\le 2)$",
+       "valor": 0.3827827863999998,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $P(X \\ge 5)$",
+       "valor": 0.15026833259999992,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "d) $E(X)$",
+       "valor": 3.0,
+       "tolerancia": 0.001
+      }
+     ]
+    },
+    {
+     "id": "es5-06",
+     "nivel": "Intermedio",
+     "tema": "5.3",
+     "titulo": "Paneles solares",
+     "enunciado": "Cada uno de los 8 paneles de un techo funciona después de una tormenta con probabilidad 0,9, de forma independiente. El sistema produce suficiente energía si funcionan al menos 7.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Probabilidad de que el sistema produzca suficiente energía",
+       "valor": 0.81310473,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Desviación estándar del número de paneles que funcionan",
+       "valor": 0.8485281374238569,
+       "tolerancia": 0.0006
+      }
+     ]
+    },
+    {
+     "id": "es5-07",
+     "nivel": "Intermedio",
+     "tema": "5.3",
+     "titulo": "¿Es binomial?",
+     "enunciado": "¿En cuál situación $X$ **no** sigue una distribución binomial?",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "$X$ = número de cartas rojas al sacar 5 de una baraja de 52 sin devolverlas",
+      "$X$ = número de caras en 20 lanzamientos de una moneda",
+      "$X$ = número de clientes, de 15 atendidos, que compran un seguro con probabilidad 0,2 cada uno",
+      "$X$ = número de respuestas correctas al adivinar 10 preguntas de 4 opciones"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es5-08",
+     "nivel": "Intermedio",
+     "tema": "5.4",
+     "titulo": "Pozos de exploración",
+     "enunciado": "Una empresa encuentra petróleo en el 25 % de los pozos que perfora, de forma independiente. $X$ = número del pozo en que encuentra petróleo por **segunda** vez.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $P(X = 5)$",
+       "valor": 0.10546875,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $E(X)$",
+       "valor": 8.0,
+       "tolerancia": 0.001
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $V(X)$",
+       "valor": 24.0,
+       "tolerancia": 0.001
+      }
+     ]
+    },
+    {
+     "id": "es5-09",
+     "nivel": "Fácil",
+     "tema": "5.4",
+     "titulo": "Primer acierto",
+     "enunciado": "Un jugador de básquet encesta un tiro libre con probabilidad 0,7. $X$ = número del tiro en que encesta por primera vez.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $P(X = 3)$",
+       "valor": 0.063,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $P(X \\le 2)$",
+       "valor": 0.9099999999999999,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $E(X)$",
+       "valor": 1.4285714285714286,
+       "tolerancia": 0.0006
+      }
+     ]
+    },
+    {
+     "id": "es5-10",
+     "nivel": "Fácil",
+     "tema": "5.5",
+     "titulo": "Mensajes a soporte",
+     "enunciado": "A una mesa de ayuda llegan en promedio 3 mensajes cada 10 minutos.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $P$(exactamente 2 mensajes en 10 minutos)",
+       "valor": 0.22404180765538775,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $P$(ningún mensaje en 10 minutos)",
+       "valor": 0.049787068367863944,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $P$(más de 5 mensajes en 20 minutos)",
+       "valor": 0.5543203586353885,
+       "tolerancia": 0.0006
+      }
+     ]
+    },
+    {
+     "id": "es5-11",
+     "nivel": "Intermedio",
+     "tema": "5.5",
+     "titulo": "Averías y costos",
+     "enunciado": "Una repetidora presenta en promedio 2 averías cada 100 horas. Cada intervención cuesta 60 dólares.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $P$(ninguna avería en 50 horas)",
+       "valor": 0.36787944117144233,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $P$(al menos 3 averías en 150 horas)",
+       "valor": 0.5768099188731566,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Costo esperado en 500 horas",
+       "valor": 600.0,
+       "tolerancia": 0.01,
+       "unidad": "dólares"
+      }
+     ]
+    },
+    {
+     "id": "es5-12",
+     "nivel": "Intermedio",
+     "tema": "5.5",
+     "titulo": "Aproxima con Poisson",
+     "enunciado": "El 0,5 % de los envíos de una empresa de mensajería se extravía. En un día salen 400 envíos.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $\\lambda$ de la aproximación",
+       "valor": 2.0,
+       "tolerancia": 0.0001
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $P$(se extravían exactamente 2), con Poisson",
+       "valor": 0.2706705664732254,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $P$(se extravían exactamente 2), con la binomial exacta",
+       "valor": 0.27134950696941695,
+       "tolerancia": 0.0006
+      }
+     ]
+    },
+    {
+     "id": "es5-13",
+     "nivel": "Intermedio",
+     "tema": "5.6",
+     "titulo": "Auditoría de facturas",
+     "enunciado": "De 15 facturas, 4 tienen errores. Un auditor revisa 3 elegidas al azar, sin reemplazo.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $P$(exactamente 1 con error)",
+       "valor": 0.4835164835164834,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $P$(ninguna con error)",
+       "valor": 0.36263736263736257,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $E(X)$",
+       "valor": 0.8,
+       "tolerancia": 0.0006
+      }
+     ]
+    },
+    {
+     "id": "es5-14",
+     "nivel": "Intermedio",
+     "tema": "5.6",
+     "titulo": "Elige el modelo",
+     "enunciado": "Un call center recibe en promedio 18 llamadas por hora. Se quiere la probabilidad de recibir más de 25 llamadas en una hora. El modelo adecuado es:",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "Poisson con λ = 18",
+      "Binomial con n = 18",
+      "Hipergeométrica",
+      "Binomial negativa con k = 25"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tema": 6,
+   "titulo": "Modelos continuos",
+   "indicacion": "Resuelve con lo visto hasta el Tema 6. Usa 4 decimales si no se indica otra cosa.",
+   "referencia": [
+    [
+     "Continuas",
+     [
+      "$P(a\\le X\\le b) = \\int_a^b f(x)dx$",
+      "$E(X) = \\int x f(x) dx$",
+      "$V(X) = E(X^2) - \\mu^2$"
+     ]
+    ],
+    [
+     "Modelos",
+     [
+      "$U(a,b)$: $\\frac{a+b}{2}$, $\\frac{(b-a)^2}{12}$",
+      "$Z = \\frac{X-\\mu}{\\sigma}$",
+      "$P(X > x) = e^{-x/\\beta}$",
+      "$G(\\alpha,\\beta)$: $\\alpha\\beta$, $\\alpha\\beta^2$"
+     ]
+    ],
+    [
+     "Binomial → normal",
+     [
+      "$\\mu = np$",
+      "$\\sigma = \\sqrt{np(1-p)}$",
+      "$P(a \\le X \\le b) \\approx P(a - 0.5 \\le Y \\le b + 0.5)$"
+     ]
+    ]
+   ],
+   "ejercicios": [
+    {
+     "id": "es6-01",
+     "nivel": "Intermedio",
+     "tema": "6.1",
+     "titulo": "Densidad triangular",
+     "enunciado": "El tiempo (minutos) que tarda en imprimirse un trabajo tiene densidad $f(x) = x/8$ para $0 \\le x \\le 4$.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $P(X < 2)$",
+       "valor": 0.25,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $P(1 < X < 3)$",
+       "valor": 0.5,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $E(X)$",
+       "valor": 2.666666666666667,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "d) $V(X)$",
+       "valor": 0.8888888888888893,
+       "tolerancia": 0.0006
+      }
+     ]
+    },
+    {
+     "id": "es6-02",
+     "nivel": "Intermedio",
+     "tema": "6.1",
+     "titulo": "Encuentra la constante",
+     "enunciado": "$f(x) = k(1 - x^2)$ para $0 \\le x \\le 1$ es una función de densidad.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Valor de $k$",
+       "valor": 1.5,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $P(X < 0{,}5)$",
+       "valor": 0.6875,
+       "tolerancia": 0.0006
+      }
+     ]
+    },
+    {
+     "id": "es6-03",
+     "nivel": "Fácil",
+     "tema": "6.2",
+     "titulo": "Espera del bus",
+     "enunciado": "El bus pasa cada 15 minutos y llegas a la parada en un momento cualquiera. Tu espera es $X \\sim U(0, 15)$.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $P$(esperar más de 10 minutos)",
+       "valor": 0.3333333333333333,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $E(X)$",
+       "valor": 7.5,
+       "tolerancia": 0.001
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Desviación estándar",
+       "valor": 4.330127018922194,
+       "tolerancia": 0.0006
+      }
+     ]
+    },
+    {
+     "id": "es6-04",
+     "nivel": "Fácil",
+     "tema": "6.3",
+     "titulo": "Estaturas",
+     "enunciado": "La estatura de los estudiantes varones sigue $N(170;\\ 8)$ cm. Usa la tabla normal.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $P(X < 180)$",
+       "valor": 0.8943502263331446,
+       "tolerancia": 0.003
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $P(X > 162)$",
+       "valor": 0.8413447460685429,
+       "tolerancia": 0.003
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $P(165 < X < 175)$",
+       "valor": 0.4680289419025989,
+       "tolerancia": 0.005
+      }
+     ]
+    },
+    {
+     "id": "es6-05",
+     "nivel": "Intermedio",
+     "tema": "6.3",
+     "titulo": "Puntaje para la beca",
+     "enunciado": "Las notas de un examen de admisión siguen $N(72;\\ 9)$. La universidad da beca al 10 % con mejor nota y pide nivelación al 15 % más bajo.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Nota mínima para la beca",
+       "valor": 83.5339640899014,
+       "tolerancia": 0.1
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Nota bajo la cual se pide nivelación",
+       "valor": 62.672099494555894,
+       "tolerancia": 0.1
+      }
+     ]
+    },
+    {
+     "id": "es6-06",
+     "nivel": "Avanzado",
+     "tema": "6.3",
+     "titulo": "Ajusta la máquina",
+     "enunciado": "Una máquina llena bolsas de arroz con desviación estándar de 15 g. ¿En qué media hay que calibrarla para que solo el 2 % de las bolsas tenga menos de 1000 g?",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "Media μ",
+       "valor": 1030.8062336594774,
+       "tolerancia": 0.15,
+       "unidad": "g"
+      }
+     ]
+    },
+    {
+     "id": "es6-07",
+     "nivel": "Fácil",
+     "tema": "6.3",
+     "titulo": "Lee la z",
+     "enunciado": "Un estudiante obtuvo $z = -1{,}5$ en un examen. Esto significa que:",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "Su nota está 1,5 desviaciones estándar por debajo de la media",
+      "Sacó 1,5 puntos menos que la media",
+      "Está en el percentil 15",
+      "Reprobó"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es6-08",
+     "nivel": "Fácil",
+     "tema": "6.4",
+     "titulo": "Vida de un foco",
+     "enunciado": "La vida de un foco LED (en miles de horas) es exponencial con media $\\beta = 5$.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $P$(dura más de 8 mil horas)",
+       "valor": 0.20189651799465538,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $P$(falla antes de 2 mil horas)",
+       "valor": 0.3296799539643607,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Mediana",
+       "valor": 3.4657359027997265,
+       "tolerancia": 0.001,
+       "unidad": "miles de horas"
+      }
+     ]
+    },
+    {
+     "id": "es6-09",
+     "nivel": "Intermedio",
+     "tema": "6.4",
+     "titulo": "Fallas de un servidor",
+     "enunciado": "Un servidor presenta en promedio 3 fallas por día (Poisson). $T$ = tiempo, en horas, hasta la próxima falla.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Tiempo medio entre fallas, en horas",
+       "valor": 8.0,
+       "tolerancia": 0.001,
+       "unidad": "horas"
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $P(T > 12\\text{ horas})$",
+       "valor": 0.22313016014842982,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Si ya pasaron 6 horas sin fallas, $P$(pasan 12 horas más sin fallas)",
+       "valor": 0.22313016014842982,
+       "tolerancia": 0.0006
+      }
+     ]
+    },
+    {
+     "id": "es6-10",
+     "nivel": "Avanzado",
+     "tema": "6.4",
+     "titulo": "Tiempo hasta la segunda llegada",
+     "enunciado": "Las llegadas a una ventanilla son Poisson con un promedio de 1 cada 3 minutos. El tiempo hasta la **segunda** llegada sigue una gamma con $\\alpha = 2$ y $\\beta = 3$.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $E(X)$",
+       "valor": 6.0,
+       "tolerancia": 0.001,
+       "unidad": "minutos"
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $V(X)$",
+       "valor": 18.0,
+       "tolerancia": 0.001
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $P(X \\le 6)$",
+       "valor": 0.5939941502901616,
+       "tolerancia": 0.0006
+      }
+     ]
+    },
+    {
+     "id": "es6-11",
+     "nivel": "Intermedio",
+     "tema": "6.5",
+     "titulo": "Aproxima con la normal",
+     "enunciado": "El 30 % de los usuarios de una app activa las notificaciones. Se eligen 400 usuarios. Usa la aproximación normal con corrección por continuidad.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Media $\\mu$",
+       "valor": 120.0,
+       "tolerancia": 0.001
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Desviación $\\sigma$",
+       "valor": 9.16515138991168,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $P(X \\ge 130)$",
+       "valor": 0.1499763148505006,
+       "tolerancia": 0.003
+      },
+      {
+       "entradas": [],
+       "etiqueta": "d) $P(110 \\le X \\le 125)$",
+       "valor": 0.5998086789515824,
+       "tolerancia": 0.003
+      }
+     ]
+    },
+    {
+     "id": "es6-12",
+     "nivel": "Fácil",
+     "tema": "6.5",
+     "titulo": "Corrección por continuidad",
+     "enunciado": "Con la aproximación normal, $P(X < 40)$ para una binomial se calcula como:",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "$P(Y \\le 39{,}5)$",
+      "$P(Y \\le 40{,}5)$",
+      "$P(Y < 40)$",
+      "$P(Y \\le 39)$"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es6-13",
+     "nivel": "Fácil",
+     "tema": "6.5",
+     "titulo": "¿Se puede aproximar?",
+     "enunciado": "¿En cuál caso es adecuada la aproximación normal a la binomial según la regla del curso?",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "$n = 200$, $p = 0{,}1$",
+      "$n = 50$, $p = 0{,}05$",
+      "$n = 30$, $p = 0{,}9$",
+      "$n = 15$, $p = 0{,}5$"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es6-14",
+     "nivel": "Fácil",
+     "tema": "6.6",
+     "titulo": "Lee las tablas",
+     "enunciado": "Busca en las tablas (o calcula) los valores críticos.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $t_{0{,}025;\\,15}$ (2,5 % a la derecha)",
+       "valor": 2.131449545559776,
+       "tolerancia": 0.002
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $\\chi^2_{0{,}05;\\,10}$ (5 % a la derecha)",
+       "valor": 18.307038053275146,
+       "tolerancia": 0.002
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $\\chi^2_{0{,}95;\\,10}$ (95 % a la derecha)",
+       "valor": 3.9402991361190605,
+       "tolerancia": 0.002
+      }
+     ]
+    },
+    {
+     "id": "es6-15",
+     "nivel": "Fácil",
+     "tema": "6.6",
+     "titulo": "t frente a la normal",
+     "enunciado": "Al aumentar los grados de libertad, la distribución t de Student:",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "Se parece cada vez más a la normal estándar",
+      "Se vuelve asimétrica",
+      "Tiene colas cada vez más pesadas",
+      "Solo toma valores positivos"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tema": 7,
+   "titulo": "Distribuciones conjuntas",
+   "indicacion": "Resuelve con lo visto hasta el Tema 7. Usa 4 decimales si no se indica otra cosa.",
+   "referencia": [
+    [
+     "Conjuntas",
+     [
+      "$f(x) = \\sum_y f(x,y)$",
+      "$f(y|x) = f(x,y)/f(x)$",
+      "$Cov = E(XY) - E(X)E(Y)$",
+      "$\\rho = Cov/(\\sigma_X\\sigma_Y)$"
+     ]
+    ],
+    [
+     "Combinaciones",
+     [
+      "$E(aX+bY) = aE(X)+bE(Y)$",
+      "$V(aX+bY) = a^2V(X)+b^2V(Y)+2ab\\,Cov$"
+     ]
+    ]
+   ],
+   "ejercicios": [
+    {
+     "id": "es7-01",
+     "nivel": "Fácil",
+     "tema": "7.1",
+     "titulo": "Lee la tabla conjunta",
+     "enunciado": "$X$ = fallas eléctricas e $Y$ = fallas mecánicas de un auto en su primer año:",
+     "prohibir": [],
+     "tabla": [
+      [
+       "X \\ Y",
+       "0",
+       "1",
+       "2"
+      ],
+      [
+       "0",
+       "0,3",
+       "0,1",
+       "0,05"
+      ],
+      [
+       "1",
+       "0,15",
+       "0,2",
+       "0,05"
+      ],
+      [
+       "2",
+       "0,05",
+       "0,05",
+       "0,05"
+      ]
+     ],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $P(X = 1, Y = 1)$",
+       "valor": 0.2,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $P(X = Y)$",
+       "valor": 0.55,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $P(X + Y \\le 1)$",
+       "valor": 0.55,
+       "tolerancia": 0.0006
+      }
+     ]
+    },
+    {
+     "id": "es7-02",
+     "nivel": "Fácil",
+     "tema": "7.1",
+     "titulo": "Marginales",
+     "enunciado": "Con la misma tabla de fallas eléctricas ($X$) y mecánicas ($Y$):",
+     "prohibir": [],
+     "tabla": [
+      [
+       "X \\ Y",
+       "0",
+       "1",
+       "2"
+      ],
+      [
+       "0",
+       "0,3",
+       "0,1",
+       "0,05"
+      ],
+      [
+       "1",
+       "0,15",
+       "0,2",
+       "0,05"
+      ],
+      [
+       "2",
+       "0,05",
+       "0,05",
+       "0,05"
+      ]
+     ],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $P(X = 0)$",
+       "valor": 0.45,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $P(Y = 2)$",
+       "valor": 0.15000000000000002,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $E(X)$",
+       "valor": 0.7,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "d) $E(Y)$",
+       "valor": 0.6500000000000001,
+       "tolerancia": 0.0006
+      }
+     ]
+    },
+    {
+     "id": "es7-03",
+     "nivel": "Intermedio",
+     "tema": "7.2",
+     "titulo": "Distribución condicional",
+     "enunciado": "Con la tabla de fallas: si un auto tuvo exactamente 1 falla eléctrica ($X = 1$), ¿cómo se distribuye $Y$?",
+     "prohibir": [],
+     "tabla": [
+      [
+       "X \\ Y",
+       "0",
+       "1",
+       "2"
+      ],
+      [
+       "0",
+       "0,3",
+       "0,1",
+       "0,05"
+      ],
+      [
+       "1",
+       "0,15",
+       "0,2",
+       "0,05"
+      ],
+      [
+       "2",
+       "0,05",
+       "0,05",
+       "0,05"
+      ]
+     ],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $P(Y = 0 \\mid X = 1)$",
+       "valor": 0.375,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $P(Y \\ge 1 \\mid X = 1)$",
+       "valor": 0.625,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $E(Y \\mid X = 1)$",
+       "valor": 0.7500000000000002,
+       "tolerancia": 0.0006
+      }
+     ]
+    },
+    {
+     "id": "es7-04",
+     "nivel": "Intermedio",
+     "tema": "7.3",
+     "titulo": "Covarianza y correlación",
+     "enunciado": "Con la tabla de fallas eléctricas ($X$) y mecánicas ($Y$):",
+     "prohibir": [],
+     "tabla": [
+      [
+       "X \\ Y",
+       "0",
+       "1",
+       "2"
+      ],
+      [
+       "0",
+       "0,3",
+       "0,1",
+       "0,05"
+      ],
+      [
+       "1",
+       "0,15",
+       "0,2",
+       "0,05"
+      ],
+      [
+       "2",
+       "0,05",
+       "0,05",
+       "0,05"
+      ]
+     ],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $E(XY)$",
+       "valor": 0.6000000000000001,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $\\text{Cov}(X, Y)$",
+       "valor": 0.14500000000000002,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $\\rho$",
+       "valor": 0.2795578438345771,
+       "tolerancia": 0.0006
+      }
+     ]
+    },
+    {
+     "id": "es7-05",
+     "nivel": "Intermedio",
+     "tema": "7.3",
+     "titulo": "¿Son independientes?",
+     "enunciado": "Con la tabla de fallas, ¿$X$ e $Y$ son independientes?",
+     "prohibir": [],
+     "tabla": [
+      [
+       "X \\ Y",
+       "0",
+       "1",
+       "2"
+      ],
+      [
+       "0",
+       "0,3",
+       "0,1",
+       "0,05"
+      ],
+      [
+       "1",
+       "0,15",
+       "0,2",
+       "0,05"
+      ],
+      [
+       "2",
+       "0,05",
+       "0,05",
+       "0,05"
+      ]
+     ],
+     "tipo": "opcion",
+     "opciones": [
+      "No: $f(0,0) = 0{,}30$ pero $f(0)\\,h(0) = 0,225$",
+      "Sí, porque las marginales suman 1",
+      "Sí, porque $\\text{Cov} > 0$",
+      "No se puede saber sin las condicionales"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es7-06",
+     "nivel": "Intermedio",
+     "tema": "7.3",
+     "titulo": "Una tabla independiente",
+     "enunciado": "En esta tabla, ¿$X$ e $Y$ son independientes?",
+     "prohibir": [],
+     "tabla": [
+      [
+       "X \\ Y",
+       "0",
+       "1",
+       "2"
+      ],
+      [
+       "0",
+       "0,18",
+       "0,3",
+       "0,12"
+      ],
+      [
+       "1",
+       "0,12",
+       "0,2",
+       "0,08"
+      ]
+     ],
+     "tipo": "opcion",
+     "opciones": [
+      "Sí: cada celda es el producto de sus marginales",
+      "No: las filas son distintas",
+      "No: $\\text{Cov}$ no se puede calcular",
+      "Sí, porque $X$ solo toma dos valores"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es7-07",
+     "nivel": "Intermedio",
+     "tema": "7.4",
+     "titulo": "Costo de reparación",
+     "enunciado": "Cada falla eléctrica cuesta 120 dólares y cada mecánica 300. Costo anual: $C = 120X + 300Y$, con la tabla de fallas.",
+     "prohibir": [],
+     "tabla": [
+      [
+       "X \\ Y",
+       "0",
+       "1",
+       "2"
+      ],
+      [
+       "0",
+       "0,3",
+       "0,1",
+       "0,05"
+      ],
+      [
+       "1",
+       "0,15",
+       "0,2",
+       "0,05"
+      ],
+      [
+       "2",
+       "0,05",
+       "0,05",
+       "0,05"
+      ]
+     ],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $E(C)$",
+       "valor": 279.0,
+       "tolerancia": 0.01,
+       "unidad": "dólares"
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $V(C)$",
+       "valor": 65259.00000000001,
+       "tolerancia": 0.5
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $\\sigma_C$",
+       "valor": 255.45841148805417,
+       "tolerancia": 0.01,
+       "unidad": "dólares"
+      }
+     ]
+    },
+    {
+     "id": "es7-08",
+     "nivel": "Fácil",
+     "tema": "7.4",
+     "titulo": "Suma de independientes",
+     "enunciado": "El tiempo de la etapa A tiene media 20 min y desviación 4 min; el de la etapa B, media 35 min y desviación 3 min. Son independientes. $T = A + B$.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $E(T)$",
+       "valor": 55.0,
+       "tolerancia": 0.001,
+       "unidad": "min"
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $\\sigma_T$",
+       "valor": 5.0,
+       "tolerancia": 0.001,
+       "unidad": "min"
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $\\sigma$ de $A - B$",
+       "valor": 5.0,
+       "tolerancia": 0.001,
+       "unidad": "min"
+      }
+     ]
+    },
+    {
+     "id": "es7-09",
+     "nivel": "Avanzado",
+     "tema": "7.5",
+     "titulo": "Densidad conjunta continua",
+     "enunciado": "$f(x, y) = 6xy^2$ para $0 \\le x \\le 1$ y $0 \\le y \\le 1$.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $P(X < 0{,}5,\\ Y < 0{,}5)$",
+       "valor": 0.03125,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $E(X)$",
+       "valor": 0.6666666666666667,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $E(XY)$",
+       "valor": 0.5000000000000001,
+       "tolerancia": 0.0006
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tema": 8,
+   "titulo": "Distribuciones muestrales y TLC",
+   "indicacion": "Resuelve con lo visto hasta el Tema 8. Usa 4 decimales si no se indica otra cosa.",
+   "referencia": [
+    [
+     "Media y proporción",
+     [
+      "$\\bar{X} \\sim N(\\mu, \\sigma/\\sqrt{n})$",
+      "$Z = \\frac{\\bar{X}-\\mu}{\\sigma/\\sqrt{n}}$",
+      "$\\sigma_{\\hat{p}} = \\sqrt{p(1-p)/n}$",
+      "$\\sqrt{\\frac{N-n}{N-1}}$"
+     ]
+    ],
+    [
+     "Otros",
+     [
+      "$\\sigma_{\\bar{X}_1-\\bar{X}_2} = \\sqrt{\\sigma_1^2/n_1 + \\sigma_2^2/n_2}$",
+      "$T = \\frac{\\bar{X}-\\mu}{S/\\sqrt{n}}$",
+      "$\\chi^2 = \\frac{(n-1)S^2}{\\sigma^2}$"
+     ]
+    ]
+   ],
+   "ejercicios": [
+    {
+     "id": "es8-01",
+     "nivel": "Fácil",
+     "tema": "8.2",
+     "titulo": "Error estándar",
+     "enunciado": "Una población tiene $\\sigma = 20$.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Error estándar de $\\bar{X}$ con $n = 25$",
+       "valor": 4.0,
+       "tolerancia": 0.0001
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Con $n = 100$",
+       "valor": 2.0,
+       "tolerancia": 0.0001
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) ¿Por cuánto se multiplica $n$ para reducir el error estándar a la cuarta parte?",
+       "valor": 16.0,
+       "tolerancia": 0.0
+      }
+     ]
+    },
+    {
+     "id": "es8-02",
+     "nivel": "Fácil",
+     "tema": "8.1",
+     "titulo": "¿Qué es aleatorio?",
+     "enunciado": "Se quiere estimar el gasto medio $\\mu$ de los clientes de un local con una muestra de 50. Antes de tomar la muestra, ¿qué es una variable aleatoria?",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "$\\bar{X}$, porque depende de qué clientes salgan en la muestra",
+      "$\\mu$, porque no se conoce",
+      "$n = 50$",
+      "$\\sigma$"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es8-03",
+     "nivel": "Intermedio",
+     "tema": "8.2",
+     "titulo": "Población finita",
+     "enunciado": "Una empresa tiene 400 empleados cuyo salario tiene $\\sigma = 180$ dólares. Se toma una muestra de 80 empleados sin reemplazo.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Factor de corrección $\\sqrt{(N - n)/(N - 1)}$",
+       "valor": 0.89554732567929,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Error estándar corregido",
+       "valor": 18.022542275583316,
+       "tolerancia": 0.01,
+       "unidad": "dólares"
+      }
+     ]
+    },
+    {
+     "id": "es8-04",
+     "nivel": "Intermedio",
+     "tema": "8.3",
+     "titulo": "Peso de las porciones",
+     "enunciado": "El peso de las porciones de un restaurante tiene media 350 g y desviación 8 g. Se pesan 49 porciones.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Error estándar",
+       "valor": 1.1428571428571428,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $P(\\bar{X} < 348)$",
+       "valor": 0.040059156863817086,
+       "tolerancia": 0.003
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $P(348 < \\bar{X} < 352)$",
+       "valor": 0.9198816862723658,
+       "tolerancia": 0.003
+      }
+     ]
+    },
+    {
+     "id": "es8-05",
+     "nivel": "Intermedio",
+     "tema": "8.3",
+     "titulo": "Capacidad de un montacargas",
+     "enunciado": "Un montacargas con capacidad de 1000 kg lleva 36 cajas. El peso de cada caja tiene media 26 kg y desviación 6 kg.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Media del peso total",
+       "valor": 936.0,
+       "tolerancia": 0.001,
+       "unidad": "kg"
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Desviación del peso total",
+       "valor": 36.0,
+       "tolerancia": 0.001,
+       "unidad": "kg"
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $P$(el peso total supera 1000 kg)",
+       "valor": 0.03772017981340025,
+       "tolerancia": 0.003
+      }
+     ]
+    },
+    {
+     "id": "es8-06",
+     "nivel": "Intermedio",
+     "tema": "8.3",
+     "titulo": "¿Cuándo se usa el TLC?",
+     "enunciado": "La población de tiempos de reparación es muy asimétrica y $\\sigma$ es conocida. ¿En cuál caso se puede usar $N(\\mu, \\sigma/\\sqrt{n})$ para $\\bar{X}$?",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "Con $n = 45$, por el teorema del límite central",
+      "Con $n = 8$, porque $\\sigma$ es conocida",
+      "Nunca, porque la población no es normal",
+      "Solo si $n = N$"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es8-07",
+     "nivel": "Intermedio",
+     "tema": "8.4",
+     "titulo": "Intención de voto",
+     "enunciado": "El 60 % de los estudiantes apoya un cambio de horario. Se encuesta a 150.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Error estándar de $\\hat{p}$",
+       "valor": 0.04,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $P(\\hat{p} < 0{,}55)$",
+       "valor": 0.10564977366685557,
+       "tolerancia": 0.003
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $P$(el apoyo en la muestra supera el 65 %)",
+       "valor": 0.10564977366685513,
+       "tolerancia": 0.003
+      }
+     ]
+    },
+    {
+     "id": "es8-08",
+     "nivel": "Intermedio",
+     "tema": "8.5",
+     "titulo": "Dos sucursales",
+     "enunciado": "En la sucursal A, el monto de compra tiene media 45 y desviación 5 dólares; en la B, media 42 y desviación 6. Se toman 36 compras de A y 40 de B.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Desviación de $\\bar{X}_A - \\bar{X}_B$",
+       "valor": 1.2627131283250541,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $P(\\bar{X}_A - \\bar{X}_B > 4)$",
+       "valor": 0.2141962228375769,
+       "tolerancia": 0.003
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $P(\\bar{X}_A < \\bar{X}_B)$",
+       "valor": 0.00875460850236906,
+       "tolerancia": 0.003
+      }
+     ]
+    },
+    {
+     "id": "es8-09",
+     "nivel": "Intermedio",
+     "tema": "8.6",
+     "titulo": "Estadístico t",
+     "enunciado": "Una población normal tiene $\\mu = 120$. Una muestra de 25 tiene $\\bar{x} = 124$ y $s = 10$.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Valor de $t$",
+       "valor": 2.0,
+       "tolerancia": 0.0001
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Grados de libertad",
+       "valor": 24.0,
+       "tolerancia": 0.0
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $P(T > t)$",
+       "valor": 0.028469924968295864,
+       "tolerancia": 0.002
+      }
+     ]
+    },
+    {
+     "id": "es8-10",
+     "nivel": "Avanzado",
+     "tema": "8.6",
+     "titulo": "Estadístico ji-cuadrado",
+     "enunciado": "El llenado de una máquina tiene $\\sigma^2 = 9$ (población normal). Con una muestra de 15 envases, ¿qué tan probable es obtener $s^2 > 14$?",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Valor de $\\chi^2$",
+       "valor": 21.77777777777778,
+       "tolerancia": 0.001
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $P(S^2 > 14)$",
+       "valor": 0.0832972182966667,
+       "tolerancia": 0.002
+      }
+     ]
+    }
+   ]
   }
  ],
  "bancoTareas": [
@@ -1147,6 +3602,463 @@
      "tema": "2.5",
      "titulo": "Tarea: elige y justifica",
      "enunciado": "Para los sueldos de una empresa, la media es 1450 dólares y la mediana 980. Escribe un párrafo para el sindicato que explique cuál de los dos valores representa mejor el sueldo de un trabajador típico y por qué, mencionando la forma de la distribución.",
+     "prohibir": [],
+     "tipo": "pregunta",
+     "casos": []
+    }
+   ]
+  },
+  {
+   "tema": 3,
+   "titulo": "Gráficos y análisis exploratorio",
+   "indicacion": "Resuelve con lo visto hasta el Tema 3. Usa 4 decimales si no se indica otra cosa.",
+   "referencia": [
+    [
+     "Diagrama de caja",
+     [
+      "$RIC = Q_3 - Q_1$",
+      "$L_{inf} = Q_1 - 1.5\\,RIC$",
+      "$L_{sup} = Q_3 + 1.5\\,RIC$"
+     ]
+    ]
+   ],
+   "ejercicios": [
+    {
+     "id": "et3-01",
+     "nivel": "Intermedio",
+     "tema": "3.2",
+     "titulo": "Tarea: caja y atípicos",
+     "enunciado": "Minutos de retraso de 16 vuelos: `12  15  14  18  13  16  15  17  14  35  16  13  15  14  19  2`\nUsa la regla del curso.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $Q_1$",
+       "valor": 13.25,
+       "tolerancia": 0.01,
+       "otros": [
+        13.75
+       ]
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $Q_3$",
+       "valor": 16.75,
+       "tolerancia": 0.01,
+       "otros": [
+        16.25
+       ]
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $L_{inf}$",
+       "valor": 8.0,
+       "tolerancia": 0.01,
+       "otros": [
+        10.0
+       ]
+      },
+      {
+       "entradas": [],
+       "etiqueta": "d) ¿Cuántos atípicos hay?",
+       "valor": 2.0,
+       "tolerancia": 0.0
+      }
+     ]
+    },
+    {
+     "id": "et3-02",
+     "nivel": "Avanzado",
+     "tema": "3.5",
+     "titulo": "Tarea: análisis exploratorio con datos propios",
+     "enunciado": "Recolecta al menos 25 datos de una variable cuantitativa de tu entorno (por ejemplo, tiempo de traslado de tus compañeros) junto con una variable cualitativa para formar dos grupos. Presenta: tabla de frecuencias, histograma, diagramas de caja por grupo, medidas de centro y dispersión, atípicos y una conclusión de 5 a 8 líneas. Puedes usar Python.",
+     "prohibir": [],
+     "tipo": "pregunta",
+     "casos": []
+    }
+   ]
+  },
+  {
+   "tema": 4,
+   "titulo": "Probabilidad",
+   "indicacion": "Resuelve con lo visto hasta el Tema 4. Usa 4 decimales si no se indica otra cosa.",
+   "referencia": [
+    [
+     "Reglas",
+     [
+      "$P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$",
+      "$P(A^c) = 1 - P(A)$",
+      "$P(B|A) = P(A\\cap B)/P(A)$"
+     ]
+    ],
+    [
+     "Conteo",
+     [
+      "${}_nP_r = n!/(n-r)!$",
+      "$\\binom{n}{r} = \\frac{n!}{r!(n-r)!}$"
+     ]
+    ],
+    [
+     "Bayes",
+     [
+      "$P(A) = \\sum P(B_i)P(A|B_i)$",
+      "$P(B_r|A) = \\frac{P(B_r)P(A|B_r)}{\\sum P(B_i)P(A|B_i)}$"
+     ]
+    ]
+   ],
+   "ejercicios": [
+    {
+     "id": "et4-01",
+     "nivel": "Intermedio",
+     "tema": "4.4",
+     "titulo": "Tarea: tabla de un estudio de hábitos",
+     "enunciado": "En una encuesta a 400 estudiantes, 240 desayunan todos los días; de ellos, 180 aprobaron todas sus materias. De los que no desayunan todos los días, 90 aprobaron todas.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $P$(aprobó todas)",
+       "valor": 0.675,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $P$(aprobó todas | desayuna)",
+       "valor": 0.75,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $P$(desayuna | aprobó todas)",
+       "valor": 0.6666666666666666,
+       "tolerancia": 0.0006
+      }
+     ]
+    },
+    {
+     "id": "et4-02",
+     "nivel": "Intermedio",
+     "tema": "4.4",
+     "titulo": "Tarea: ¿hay relación?",
+     "enunciado": "Con los datos de la encuesta de desayuno, analiza con un procedimiento probabilístico si desayunar y aprobar todas las materias son independientes. Interpreta y comenta si esto prueba que desayunar causa mejores notas.",
+     "prohibir": [],
+     "tipo": "pregunta",
+     "casos": []
+    }
+   ]
+  },
+  {
+   "tema": 5,
+   "titulo": "Variables aleatorias y modelos discretos",
+   "indicacion": "Resuelve con lo visto hasta el Tema 5. Usa 4 decimales si no se indica otra cosa.",
+   "referencia": [
+    [
+     "Variable discreta",
+     [
+      "$E(X) = \\sum x f(x)$",
+      "$V(X) = E(X^2) - \\mu^2$",
+      "$F(x) = \\sum_{t\\le x} f(t)$"
+     ]
+    ],
+    [
+     "Modelos",
+     [
+      "$\\binom{n}{x}p^x(1-p)^{n-x}$",
+      "$\\binom{x-1}{k-1}p^k(1-p)^{x-k}$",
+      "$e^{-\\lambda}\\lambda^x/x!$",
+      "$\\binom{M}{x}\\binom{N-M}{n-x}/\\binom{N}{n}$"
+     ]
+    ],
+    [
+     "Medias",
+     [
+      "$B$: $np$, $np(1-p)$",
+      "$BN$: $k/p$, $k(1-p)/p^2$",
+      "$P$: $\\lambda$, $\\lambda$"
+     ]
+    ]
+   ],
+   "ejercicios": [
+    {
+     "id": "et5-01",
+     "nivel": "Intermedio",
+     "tema": "5.3",
+     "titulo": "Tarea: control de calidad",
+     "enunciado": "El 12 % de las piezas de una línea tiene un defecto leve. Se inspeccionan 20 piezas. El lote se rechaza si hay más de 3 defectuosas.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $P$(rechazar el lote)",
+       "valor": 0.21265897457131525,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Número esperado de defectuosas",
+       "valor": 2.4,
+       "tolerancia": 0.001
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $P$(ninguna defectuosa)",
+       "valor": 0.07756279363818953,
+       "tolerancia": 0.0006
+      }
+     ]
+    },
+    {
+     "id": "et5-02",
+     "nivel": "Avanzado",
+     "tema": "5.5",
+     "titulo": "Tarea: dimensiona el personal",
+     "enunciado": "A una ventanilla llegan en promedio 5 clientes cada 15 minutos. Se asigna un segundo cajero si en 15 minutos llegan más de 7 clientes.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $P$(hace falta el segundo cajero en un periodo de 15 minutos)",
+       "valor": 0.13337167407000744,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $P$(llegan entre 3 y 6 clientes, inclusive)",
+       "valor": 0.6375314434898576,
+       "tolerancia": 0.0006
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tema": 6,
+   "titulo": "Modelos continuos",
+   "indicacion": "Resuelve con lo visto hasta el Tema 6. Usa 4 decimales si no se indica otra cosa.",
+   "referencia": [
+    [
+     "Continuas",
+     [
+      "$P(a\\le X\\le b) = \\int_a^b f(x)dx$",
+      "$E(X) = \\int x f(x) dx$",
+      "$V(X) = E(X^2) - \\mu^2$"
+     ]
+    ],
+    [
+     "Modelos",
+     [
+      "$U(a,b)$: $\\frac{a+b}{2}$, $\\frac{(b-a)^2}{12}$",
+      "$Z = \\frac{X-\\mu}{\\sigma}$",
+      "$P(X > x) = e^{-x/\\beta}$",
+      "$G(\\alpha,\\beta)$: $\\alpha\\beta$, $\\alpha\\beta^2$"
+     ]
+    ],
+    [
+     "Binomial → normal",
+     [
+      "$\\mu = np$",
+      "$\\sigma = \\sqrt{np(1-p)}$",
+      "$P(a \\le X \\le b) \\approx P(a - 0.5 \\le Y \\le b + 0.5)$"
+     ]
+    ]
+   ],
+   "ejercicios": [
+    {
+     "id": "et6-01",
+     "nivel": "Intermedio",
+     "tema": "6.3",
+     "titulo": "Tarea: peso de recién nacidos",
+     "enunciado": "El peso de los recién nacidos de un hospital sigue $N(3{,}2;\\ 0{,}4)$ kg. Se considera bajo peso menos de 2,5 kg.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Proporción con bajo peso",
+       "valor": 0.04005915686381703,
+       "tolerancia": 0.003
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Proporción entre 3 y 4 kg",
+       "valor": 0.6687123293258341,
+       "tolerancia": 0.003
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Peso que supera el 90 % de los recién nacidos",
+       "valor": 3.7126206262178405,
+       "tolerancia": 0.01,
+       "unidad": "kg"
+      }
+     ]
+    },
+    {
+     "id": "et6-02",
+     "nivel": "Intermedio",
+     "tema": "6.5",
+     "titulo": "Tarea: ¿se puede aproximar?",
+     "enunciado": "Una aerolínea vende 220 boletos para un avión de 210 asientos, porque el 6 % de los pasajeros no se presenta. Plantea la variable, verifica si se puede usar la aproximación normal y estima la probabilidad de que se presenten más pasajeros que asientos. Interpreta.",
+     "prohibir": [],
+     "tipo": "pregunta",
+     "casos": []
+    }
+   ]
+  },
+  {
+   "tema": 7,
+   "titulo": "Distribuciones conjuntas",
+   "indicacion": "Resuelve con lo visto hasta el Tema 7. Usa 4 decimales si no se indica otra cosa.",
+   "referencia": [
+    [
+     "Conjuntas",
+     [
+      "$f(x) = \\sum_y f(x,y)$",
+      "$f(y|x) = f(x,y)/f(x)$",
+      "$Cov = E(XY) - E(X)E(Y)$",
+      "$\\rho = Cov/(\\sigma_X\\sigma_Y)$"
+     ]
+    ],
+    [
+     "Combinaciones",
+     [
+      "$E(aX+bY) = aE(X)+bE(Y)$",
+      "$V(aX+bY) = a^2V(X)+b^2V(Y)+2ab\\,Cov$"
+     ]
+    ]
+   ],
+   "ejercicios": [
+    {
+     "id": "et7-01",
+     "nivel": "Intermedio",
+     "tema": "7.3",
+     "titulo": "Tarea: calificación de dos jueces",
+     "enunciado": "Dos jueces califican los proyectos de una feria con 1, 2 o 3 estrellas. $X$ = estrellas del juez A, $Y$ = del juez B:",
+     "prohibir": [],
+     "tabla": [
+      [
+       "X \\ Y",
+       "1",
+       "2",
+       "3"
+      ],
+      [
+       "1",
+       "0,1",
+       "0,05",
+       "0"
+      ],
+      [
+       "2",
+       "0,1",
+       "0,25",
+       "0,1"
+      ],
+      [
+       "3",
+       "0,05",
+       "0,15",
+       "0,2"
+      ]
+     ],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $E(X)$",
+       "valor": 2.25,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $\\text{Cov}(X, Y)$",
+       "valor": 0.2375000000000007,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $\\rho$",
+       "valor": 0.45971030823547154,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "d) $P(X = Y)$",
+       "valor": 0.55,
+       "tolerancia": 0.0006
+      }
+     ]
+    },
+    {
+     "id": "et7-02",
+     "nivel": "Intermedio",
+     "tema": "7.3",
+     "titulo": "Tarea: interpreta la asociación",
+     "enunciado": "Con los resultados de la tarea de los dos jueces, escribe un párrafo para los organizadores: ¿los jueces califican de forma parecida? Usa la correlación y la probabilidad de coincidir. ¿Son independientes sus calificaciones?",
+     "prohibir": [],
+     "tipo": "pregunta",
+     "casos": []
+    }
+   ]
+  },
+  {
+   "tema": 8,
+   "titulo": "Distribuciones muestrales y TLC",
+   "indicacion": "Resuelve con lo visto hasta el Tema 8. Usa 4 decimales si no se indica otra cosa.",
+   "referencia": [
+    [
+     "Media y proporción",
+     [
+      "$\\bar{X} \\sim N(\\mu, \\sigma/\\sqrt{n})$",
+      "$Z = \\frac{\\bar{X}-\\mu}{\\sigma/\\sqrt{n}}$",
+      "$\\sigma_{\\hat{p}} = \\sqrt{p(1-p)/n}$",
+      "$\\sqrt{\\frac{N-n}{N-1}}$"
+     ]
+    ],
+    [
+     "Otros",
+     [
+      "$\\sigma_{\\bar{X}_1-\\bar{X}_2} = \\sqrt{\\sigma_1^2/n_1 + \\sigma_2^2/n_2}$",
+      "$T = \\frac{\\bar{X}-\\mu}{S/\\sqrt{n}}$",
+      "$\\chi^2 = \\frac{(n-1)S^2}{\\sigma^2}$"
+     ]
+    ]
+   ],
+   "ejercicios": [
+    {
+     "id": "et8-01",
+     "nivel": "Intermedio",
+     "tema": "8.3",
+     "titulo": "Tarea: tiempo de carga de una página",
+     "enunciado": "El tiempo de carga de una página web tiene media 2,4 s y desviación 0,9 s (asimétrica). Se miden 64 cargas.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $P(\\bar{X} > 2{,}6)$",
+       "valor": 0.03772017981340011,
+       "tolerancia": 0.003
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Valor que $\\bar{X}$ supera solo el 5 % de las veces",
+       "valor": 2.5850460330320404,
+       "tolerancia": 0.005,
+       "unidad": "s"
+      }
+     ]
+    },
+    {
+     "id": "et8-02",
+     "nivel": "Intermedio",
+     "tema": "8.3",
+     "titulo": "Tarea: explica el TLC",
+     "enunciado": "Explica con tus palabras a un compañero por qué el promedio de 40 tiempos de espera tiene forma de campana aunque los tiempos individuales tienen una cola larga a la derecha. Incluye qué pasa con la dispersión cuando aumenta $n$ y un ejemplo numérico.",
      "prohibir": [],
      "tipo": "pregunta",
      "casos": []

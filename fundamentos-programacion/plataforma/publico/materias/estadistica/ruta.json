@@ -147,6 +147,457 @@
      ]
     }
    ]
+  },
+  {
+   "tema": 3,
+   "titulo": "Gráficos y análisis exploratorio",
+   "apartados": [
+    {
+     "id": "3.1",
+     "titulo": "Histograma, polígono y ojiva",
+     "aprendes": [
+      "Forma de un histograma",
+      "Lectura de una ojiva"
+     ],
+     "ejercicios": [
+      "es3-01",
+      "es3-02"
+     ]
+    },
+    {
+     "id": "3.2",
+     "titulo": "Diagrama de caja",
+     "aprendes": [
+      "Cinco números",
+      "Atípicos con 1,5·RIC",
+      "Comparar grupos"
+     ],
+     "ejercicios": [
+      "es3-03",
+      "es3-04",
+      "es3-05"
+     ]
+    },
+    {
+     "id": "3.3",
+     "titulo": "Gráficos cualitativos",
+     "aprendes": [
+      "Barras y pastel",
+      "Pareto",
+      "Tallo y hojas"
+     ],
+     "ejercicios": [
+      "es3-06",
+      "es3-07",
+      "es3-08"
+     ]
+    },
+    {
+     "id": "3.4",
+     "titulo": "Dispersión",
+     "aprendes": [
+      "Dirección, forma y fuerza",
+      "Relacionar con r"
+     ],
+     "ejercicios": [
+      "es3-09",
+      "es3-10"
+     ]
+    },
+    {
+     "id": "3.5",
+     "titulo": "Análisis exploratorio",
+     "aprendes": [
+      "Resumen con Python",
+      "Gráfico Q-Q"
+     ],
+     "ejercicios": [
+      "es3-11",
+      "es3-12"
+     ]
+    }
+   ]
+  },
+  {
+   "tema": 4,
+   "titulo": "Probabilidad",
+   "apartados": [
+    {
+     "id": "4.1",
+     "titulo": "Espacio muestral y eventos",
+     "aprendes": [
+      "Experimento aleatorio",
+      "Espacio muestral",
+      "Unión, intersección y complemento"
+     ],
+     "ejercicios": [
+      "es4-01",
+      "es4-02"
+     ]
+    },
+    {
+     "id": "4.2",
+     "titulo": "Técnicas de conteo",
+     "aprendes": [
+      "Regla de multiplicación",
+      "Permutaciones",
+      "Combinaciones"
+     ],
+     "ejercicios": [
+      "es4-03",
+      "es4-04"
+     ]
+    },
+    {
+     "id": "4.3",
+     "titulo": "Cálculo de probabilidades",
+     "aprendes": [
+      "Definición clásica",
+      "Regla de la suma",
+      "Complemento"
+     ],
+     "ejercicios": [
+      "es4-05",
+      "es4-06"
+     ]
+    },
+    {
+     "id": "4.4",
+     "titulo": "Condicional e independencia",
+     "aprendes": [
+      "P(B|A)",
+      "Tablas de contingencia",
+      "Independencia"
+     ],
+     "ejercicios": [
+      "es4-07",
+      "es4-08",
+      "es4-09",
+      "es4-10"
+     ]
+    },
+    {
+     "id": "4.5",
+     "titulo": "Probabilidad total y Bayes",
+     "aprendes": [
+      "Partición",
+      "Probabilidad total",
+      "Teorema de Bayes"
+     ],
+     "ejercicios": [
+      "es4-11",
+      "es4-12",
+      "es4-13"
+     ]
+    }
+   ]
+  },
+  {
+   "tema": 5,
+   "titulo": "Variables aleatorias y modelos discretos",
+   "apartados": [
+    {
+     "id": "5.1",
+     "titulo": "Variables aleatorias y f(x)",
+     "aprendes": [
+      "Discreta y continua",
+      "f(x) y F(x)"
+     ],
+     "ejercicios": [
+      "es5-01",
+      "es5-02"
+     ]
+    },
+    {
+     "id": "5.2",
+     "titulo": "Valor esperado y varianza",
+     "aprendes": [
+      "E(X)",
+      "V(X) = E(X²) − μ²",
+      "E(aX + b)"
+     ],
+     "ejercicios": [
+      "es5-03",
+      "es5-04"
+     ]
+    },
+    {
+     "id": "5.3",
+     "titulo": "Binomial",
+     "aprendes": [
+      "Bernoulli",
+      "Condiciones de la binomial",
+      "E(X) = np"
+     ],
+     "ejercicios": [
+      "es5-05",
+      "es5-06",
+      "es5-07"
+     ]
+    },
+    {
+     "id": "5.4",
+     "titulo": "Binomial negativa y geométrica",
+     "aprendes": [
+      "Ensayo del k-ésimo éxito",
+      "Geométrica"
+     ],
+     "ejercicios": [
+      "es5-08",
+      "es5-09"
+     ]
+    },
+    {
+     "id": "5.5",
+     "titulo": "Poisson",
+     "aprendes": [
+      "Tasa λ por intervalo",
+      "Aproximar la binomial"
+     ],
+     "ejercicios": [
+      "es5-10",
+      "es5-11",
+      "es5-12"
+     ]
+    },
+    {
+     "id": "5.6",
+     "titulo": "Hipergeométrica",
+     "aprendes": [
+      "Sin reemplazo",
+      "Elegir el modelo"
+     ],
+     "ejercicios": [
+      "es5-13",
+      "es5-14"
+     ]
+    }
+   ]
+  },
+  {
+   "tema": 6,
+   "titulo": "Modelos continuos",
+   "apartados": [
+    {
+     "id": "6.1",
+     "titulo": "Función de densidad",
+     "aprendes": [
+      "Probabilidad como área",
+      "E(X) y V(X) con integrales"
+     ],
+     "ejercicios": [
+      "es6-01",
+      "es6-02"
+     ]
+    },
+    {
+     "id": "6.2",
+     "titulo": "Uniforme continua",
+     "aprendes": [
+      "f(x) = 1/(b − a)",
+      "Media y varianza"
+     ],
+     "ejercicios": [
+      "es6-03"
+     ]
+    },
+    {
+     "id": "6.3",
+     "titulo": "Distribución normal",
+     "aprendes": [
+      "Estandarizar",
+      "Tabla normal",
+      "Percentiles"
+     ],
+     "ejercicios": [
+      "es6-04",
+      "es6-05",
+      "es6-06",
+      "es6-07"
+     ]
+    },
+    {
+     "id": "6.4",
+     "titulo": "Exponencial y gamma",
+     "aprendes": [
+      "Media β o tasa λ",
+      "Falta de memoria",
+      "Relación con Poisson"
+     ],
+     "ejercicios": [
+      "es6-08",
+      "es6-09",
+      "es6-10"
+     ]
+    },
+    {
+     "id": "6.5",
+     "titulo": "Aproximación normal a la binomial",
+     "aprendes": [
+      "np ≥ 10 y n(1 − p) ≥ 10",
+      "Corrección por continuidad"
+     ],
+     "ejercicios": [
+      "es6-11",
+      "es6-12",
+      "es6-13"
+     ]
+    },
+    {
+     "id": "6.6",
+     "titulo": "t, ji-cuadrado y F",
+     "aprendes": [
+      "Lectura de tablas",
+      "Grados de libertad"
+     ],
+     "ejercicios": [
+      "es6-14",
+      "es6-15"
+     ]
+    }
+   ]
+  },
+  {
+   "tema": 7,
+   "titulo": "Distribuciones conjuntas",
+   "apartados": [
+    {
+     "id": "7.1",
+     "titulo": "Conjunta y marginales",
+     "aprendes": [
+      "f(x, y)",
+      "Marginales f(x) y h(y)"
+     ],
+     "ejercicios": [
+      "es7-01",
+      "es7-02"
+     ]
+    },
+    {
+     "id": "7.2",
+     "titulo": "Condicionales",
+     "aprendes": [
+      "f(y | x)",
+      "E(Y | X = x)"
+     ],
+     "ejercicios": [
+      "es7-03"
+     ]
+    },
+    {
+     "id": "7.3",
+     "titulo": "Covarianza e independencia",
+     "aprendes": [
+      "E(XY)",
+      "Cov y ρ",
+      "f(x, y) = f(x)h(y)"
+     ],
+     "ejercicios": [
+      "es7-04",
+      "es7-05",
+      "es7-06"
+     ]
+    },
+    {
+     "id": "7.4",
+     "titulo": "Combinaciones lineales",
+     "aprendes": [
+      "E(aX + bY)",
+      "V(aX + bY)"
+     ],
+     "ejercicios": [
+      "es7-07",
+      "es7-08"
+     ]
+    },
+    {
+     "id": "7.5",
+     "titulo": "Caso continuo",
+     "aprendes": [
+      "Densidad conjunta",
+      "Integral doble"
+     ],
+     "ejercicios": [
+      "es7-09"
+     ]
+    }
+   ]
+  },
+  {
+   "tema": 8,
+   "titulo": "Distribuciones muestrales y TLC",
+   "apartados": [
+    {
+     "id": "8.1",
+     "titulo": "Distribuciones muestrales",
+     "aprendes": [
+      "El estimador es aleatorio",
+      "Error estándar"
+     ],
+     "ejercicios": [
+      "es8-02"
+     ]
+    },
+    {
+     "id": "8.2",
+     "titulo": "Media muestral",
+     "aprendes": [
+      "E(X̄) = μ",
+      "σ/√n",
+      "Población finita"
+     ],
+     "ejercicios": [
+      "es8-01",
+      "es8-03"
+     ]
+    },
+    {
+     "id": "8.3",
+     "titulo": "Teorema del límite central",
+     "aprendes": [
+      "n > 30",
+      "Medias y totales"
+     ],
+     "ejercicios": [
+      "es8-04",
+      "es8-05",
+      "es8-06"
+     ]
+    },
+    {
+     "id": "8.4",
+     "titulo": "Proporción muestral",
+     "aprendes": [
+      "√(p(1 − p)/n)",
+      "Condiciones"
+     ],
+     "ejercicios": [
+      "es8-07"
+     ]
+    },
+    {
+     "id": "8.5",
+     "titulo": "Diferencia de medias",
+     "aprendes": [
+      "Dos muestras independientes"
+     ],
+     "ejercicios": [
+      "es8-08"
+     ]
+    },
+    {
+     "id": "8.6",
+     "titulo": "t, ji-cuadrado y F",
+     "aprendes": [
+      "(X̄ − μ)/(S/√n)",
+      "(n − 1)S²/σ²"
+     ],
+     "ejercicios": [
+      "es8-09",
+      "es8-10"
+     ]
+    }
+   ]
   }
  ]
 }
