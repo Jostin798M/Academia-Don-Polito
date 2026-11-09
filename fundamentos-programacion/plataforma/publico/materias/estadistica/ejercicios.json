@@ -1,5 +1,5 @@
 {
- "version": "108c7bc827a5",
+ "version": "5870df15fc74",
  "temas": [
   {
    "tema": 1,
@@ -3412,6 +3412,1958 @@
      ]
     }
    ]
+  },
+  {
+   "tema": 9,
+   "titulo": "Intervalos de confianza",
+   "indicacion": "Resuelve con lo visto hasta el Tema 9. Usa 4 decimales si no se indica otra cosa.",
+   "referencia": [
+    [
+     "Una población",
+     [
+      "$\\bar{x} \\pm z_{\\alpha/2}\\sigma/\\sqrt{n}$",
+      "$\\bar{x} \\pm t_{\\alpha/2,n-1}s/\\sqrt{n}$",
+      "$\\hat{p} \\pm z_{\\alpha/2}\\sqrt{\\hat{p}(1-\\hat{p})/n}$",
+      "$\\left(\\frac{(n-1)s^2}{\\chi^2_{\\alpha/2}}, \\frac{(n-1)s^2}{\\chi^2_{1-\\alpha/2}}\\right)$"
+     ]
+    ],
+    [
+     "Tamaño",
+     [
+      "$n = (z_{\\alpha/2}\\sigma/E)^2$",
+      "$n = z_{\\alpha/2}^2\\hat{p}(1-\\hat{p})/E^2$"
+     ]
+    ],
+    [
+     "Dos poblaciones",
+     [
+      "$s_p^2 = \\frac{(n_1-1)s_1^2+(n_2-1)s_2^2}{n_1+n_2-2}$",
+      "$(\\hat{p}_1-\\hat{p}_2) \\pm z\\sqrt{\\frac{\\hat{p}_1\\hat{q}_1}{n_1}+\\frac{\\hat{p}_2\\hat{q}_2}{n_2}}$"
+     ]
+    ]
+   ],
+   "ejercicios": [
+    {
+     "id": "es9-01",
+     "nivel": "Fácil",
+     "tema": "9.1",
+     "titulo": "Interpreta el intervalo",
+     "enunciado": "Un IC del 95 % para el tiempo medio de traslado de los estudiantes es (28,4; 33,1) minutos. ¿Qué afirmación es correcta?",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "Con 95 % de confianza, el tiempo medio de traslado de todos los estudiantes está entre 28,4 y 33,1 minutos",
+      "El 95 % de los estudiantes tarda entre 28,4 y 33,1 minutos",
+      "Hay 95 % de probabilidad de que la media muestral esté en el intervalo",
+      "El 95 % de las muestras tendrán una media entre 28,4 y 33,1"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es9-02",
+     "nivel": "Fácil",
+     "tema": "9.1",
+     "titulo": "Ancho del intervalo",
+     "enunciado": "Con los mismos datos, si se pasa de 95 % a 99 % de confianza, el intervalo:",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "Se hace más ancho",
+      "Se hace más angosto",
+      "No cambia",
+      "Se desplaza a la derecha"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es9-03",
+     "nivel": "Fácil",
+     "tema": "9.2",
+     "titulo": "Media con σ conocida",
+     "enunciado": "En una muestra de 64 focos, la vida media fue 812 horas. Por la ficha técnica, $\\sigma = 45$ horas. Construye un IC del 95 % para la vida media.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Margen de error",
+       "valor": 11.025,
+       "tolerancia": 0.05
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Límite inferior",
+       "valor": 800.975,
+       "tolerancia": 0.1
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Límite superior",
+       "valor": 823.025,
+       "tolerancia": 0.1
+      }
+     ]
+    },
+    {
+     "id": "es9-04",
+     "nivel": "Intermedio",
+     "tema": "9.2",
+     "titulo": "Media con σ desconocida",
+     "enunciado": "Rendimiento (km por litro) de 10 autos del mismo modelo: `14.2  15.8  13.9  16.4  15.1  14.7  15.5  16  14.4  15.2`\nSuponiendo normalidad, construye un IC del 95 % para el rendimiento medio.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $\\bar{x}$",
+       "valor": 15.12,
+       "tolerancia": 0.001
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $s$",
+       "valor": 0.8202980488145079,
+       "tolerancia": 0.001
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Límite inferior",
+       "valor": 14.53319412582628,
+       "tolerancia": 0.02
+      },
+      {
+       "entradas": [],
+       "etiqueta": "d) Límite superior",
+       "valor": 15.70680587417372,
+       "tolerancia": 0.02
+      }
+     ]
+    },
+    {
+     "id": "es9-05",
+     "nivel": "Intermedio",
+     "tema": "9.2",
+     "titulo": "Al 90 % con resumen",
+     "enunciado": "Una muestra de 20 bolsas tiene $\\bar{x} = 498{,}6$ g y $s = 4{,}2$ g (población normal). IC del 90 % para la media.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $t_{0{,}05;\\,19}$",
+       "valor": 1.7291328115213682,
+       "tolerancia": 0.002
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Límite inferior",
+       "valor": 496.97608742635146,
+       "tolerancia": 0.02
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Límite superior",
+       "valor": 500.2239125736486,
+       "tolerancia": 0.02
+      }
+     ]
+    },
+    {
+     "id": "es9-06",
+     "nivel": "Fácil",
+     "tema": "9.3",
+     "titulo": "Tamaño para una media",
+     "enunciado": "Se quiere estimar el tiempo medio de espera en una clínica con un error máximo de 2 minutos y 95 % de confianza. Un estudio piloto dio $\\sigma \\approx 9$ minutos.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "$n$ mínimo",
+       "valor": 78.0,
+       "tolerancia": 0.0
+      }
+     ]
+    },
+    {
+     "id": "es9-07",
+     "nivel": "Intermedio",
+     "tema": "9.3",
+     "titulo": "Tamaño para una proporción",
+     "enunciado": "Una encuesta quiere estimar la proporción de hogares con mascota con un error de 4 puntos porcentuales al 95 %.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $n$ sin información previa ($\\hat{p} = 0{,}5$)",
+       "valor": 601.0,
+       "tolerancia": 0.0
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $n$ si un estudio anterior dio $\\hat{p} = 0{,}2$",
+       "valor": 385.0,
+       "tolerancia": 0.0
+      }
+     ]
+    },
+    {
+     "id": "es9-08",
+     "nivel": "Fácil",
+     "tema": "9.4",
+     "titulo": "Proporción de reclamos",
+     "enunciado": "De 300 pedidos revisados, 72 tuvieron algún reclamo. IC del 95 % para la proporción de pedidos con reclamo.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $\\hat{p}$",
+       "valor": 0.24,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Límite inferior",
+       "valor": 0.1916709942167232,
+       "tolerancia": 0.002
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Límite superior",
+       "valor": 0.28832900578327675,
+       "tolerancia": 0.002
+      }
+     ]
+    },
+    {
+     "id": "es9-09",
+     "nivel": "Intermedio",
+     "tema": "9.4",
+     "titulo": "Encuesta al 99 %",
+     "enunciado": "En una encuesta a 500 personas, el 58 % aprueba una ordenanza. IC del 99 %.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Límite inferior",
+       "valor": 0.5231409631878977,
+       "tolerancia": 0.002
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Límite superior",
+       "valor": 0.6368590368121022,
+       "tolerancia": 0.002
+      }
+     ]
+    },
+    {
+     "id": "es9-10",
+     "nivel": "Intermedio",
+     "tema": "9.5",
+     "titulo": "Precisión de una máquina",
+     "enunciado": "En 15 piezas, el diámetro tuvo $s = 0{,}8$ mm (población normal). IC del 95 % para $\\sigma^2$ y para $\\sigma$.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Límite inferior de $\\sigma^2$",
+       "valor": 0.3430459750733495,
+       "tolerancia": 0.005
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Límite superior de $\\sigma^2$",
+       "valor": 1.5918344286038812,
+       "tolerancia": 0.005
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Límite superior de $\\sigma$",
+       "valor": 1.2616792098643306,
+       "tolerancia": 0.005
+      }
+     ]
+    },
+    {
+     "id": "es9-11",
+     "nivel": "Intermedio",
+     "tema": "9.6",
+     "titulo": "Dos fertilizantes",
+     "enunciado": "Con el fertilizante A, 12 parcelas rindieron en promedio 34,5 qq ($s = 4{,}1$); con el B, 14 parcelas rindieron 30,2 qq ($s = 3{,}8$). Suponiendo poblaciones normales con varianzas iguales, IC del 95 % para $\\mu_A - \\mu_B$.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $s_p$",
+       "valor": 3.9403362800654462,
+       "tolerancia": 0.002
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Límite inferior",
+       "valor": 1.1007095553850386,
+       "tolerancia": 0.02
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Límite superior",
+       "valor": 7.499290444614963,
+       "tolerancia": 0.02
+      }
+     ]
+    },
+    {
+     "id": "es9-12",
+     "nivel": "Intermedio",
+     "tema": "9.6",
+     "titulo": "Dos campañas",
+     "enunciado": "Con la campaña por correo, 45 de 150 clientes renovaron su plan; con la campaña por mensajes, 28 de 140. IC del 95 % para $p_1 - p_2$.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Límite inferior",
+       "valor": 0.0011635694695523446,
+       "tolerancia": 0.002
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Límite superior",
+       "valor": 0.1988364305304476,
+       "tolerancia": 0.002
+      }
+     ]
+    },
+    {
+     "id": "es9-13",
+     "nivel": "Intermedio",
+     "tema": "9.6",
+     "titulo": "¿Contiene el cero?",
+     "enunciado": "Un IC del 95 % para $\\mu_1 - \\mu_2$ resultó $(-2{,}3;\\ 5{,}1)$. Se concluye que:",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "No hay evidencia de que las medias sean distintas, porque el intervalo contiene el 0",
+      "La media 1 es mayor",
+      "La media 2 es mayor",
+      "Las varianzas son iguales"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tema": 10,
+   "titulo": "Pruebas de hipótesis",
+   "indicacion": "Resuelve con lo visto hasta el Tema 10. Usa 4 decimales si no se indica otra cosa.",
+   "referencia": [
+    [
+     "Una población",
+     [
+      "$z = \\frac{\\bar{x}-\\mu_0}{\\sigma/\\sqrt{n}}$",
+      "$t = \\frac{\\bar{x}-\\mu_0}{s/\\sqrt{n}}$",
+      "$z = \\frac{\\hat{p}-p_0}{\\sqrt{p_0(1-p_0)/n}}$",
+      "$\\chi^2 = \\frac{(n-1)s^2}{\\sigma_0^2}$"
+     ]
+    ],
+    [
+     "Dos poblaciones",
+     [
+      "$t = \\frac{\\bar{x}_1-\\bar{x}_2}{s_p\\sqrt{1/n_1+1/n_2}}$",
+      "$\\bar{p} = \\frac{x_1+x_2}{n_1+n_2}$",
+      "$F = s_1^2/s_2^2$"
+     ]
+    ],
+    [
+     "Ji-cuadrado",
+     [
+      "$E_{ij} = \\frac{f_i c_j}{n}$",
+      "$\\chi^2 = \\sum \\frac{(O-E)^2}{E}$"
+     ]
+    ]
+   ],
+   "ejercicios": [
+    {
+     "id": "es10-01",
+     "nivel": "Fácil",
+     "tema": "10.1",
+     "titulo": "Plantea las hipótesis",
+     "enunciado": "Un fabricante afirma que sus baterías duran en promedio al menos 20 horas. Una organización de consumidores sospecha que duran menos. Las hipótesis son:",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "$H_0: \\mu = 20$ y $H_1: \\mu < 20$",
+      "$H_0: \\mu < 20$ y $H_1: \\mu = 20$",
+      "$H_0: \\mu = 20$ y $H_1: \\mu \\ne 20$",
+      "$H_0: \\mu = 20$ y $H_1: \\mu > 20$"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es10-02",
+     "nivel": "Fácil",
+     "tema": "10.1",
+     "titulo": "¿Bilateral o unilateral?",
+     "enunciado": "Se quiere saber si el tiempo medio de entrega **cambió** después de contratar una nueva empresa de transporte. La alternativa es:",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "$H_1: \\mu \\ne \\mu_0$",
+      "$H_1: \\mu < \\mu_0$",
+      "$H_1: \\mu > \\mu_0$",
+      "$H_1: \\mu = \\mu_0$"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es10-03",
+     "nivel": "Fácil",
+     "tema": "10.2",
+     "titulo": "Error tipo I",
+     "enunciado": "Con $H_0$: «el medicamento no tiene efecto», cometer un error tipo I significa:",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "Concluir que tiene efecto cuando en realidad no lo tiene",
+      "Concluir que no tiene efecto cuando sí lo tiene",
+      "Usar una muestra pequeña",
+      "Rechazar $H_1$"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es10-04",
+     "nivel": "Intermedio",
+     "tema": "10.2",
+     "titulo": "Decide con el valor p",
+     "enunciado": "En una prueba se obtuvo valor p = 0,038. ¿Qué decisión es correcta?",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "Se rechaza $H_0$ con α = 0,05, pero no con α = 0,01",
+      "Se rechaza $H_0$ con α = 0,01, pero no con α = 0,05",
+      "Se acepta $H_0$ siempre",
+      "Hay 3,8 % de probabilidad de que $H_0$ sea verdadera"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es10-05",
+     "nivel": "Fácil",
+     "tema": "10.3",
+     "titulo": "Media con σ conocida",
+     "enunciado": "Un call center dice que la duración media de sus llamadas es 30 s. En 50 llamadas, $\\bar{x} = 31{,}2$ s; se sabe que $\\sigma = 4$ s. ¿La duración media es mayor? Usa α = 0,05.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Estadístico $z$",
+       "valor": 2.1213203435596415,
+       "tolerancia": 0.02
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Valor p",
+       "valor": 0.016947426762344675,
+       "tolerancia": 0.004
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) ¿Se rechaza $H_0$? Escribe 1 si sí y 0 si no",
+       "valor": 1.0,
+       "tolerancia": 0.0
+      }
+     ]
+    },
+    {
+     "id": "es10-06",
+     "nivel": "Intermedio",
+     "tema": "10.3",
+     "titulo": "Media con t",
+     "enunciado": "El peso nominal de un producto es 50 g. Pesos de 10 unidades: `52.1  49.8  51.4  53  50.6  52.7  51.9  50.2  53.4  51.1`\n¿El peso medio es distinto de 50 g? Usa α = 0,05 y supón normalidad.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Estadístico $t$",
+       "valor": 4.224330511259638,
+       "tolerancia": 0.02
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Valor crítico (positivo)",
+       "valor": 2.262157162798205,
+       "tolerancia": 0.002
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Valor p",
+       "valor": 0.002225166579924062,
+       "tolerancia": 0.004
+      }
+     ]
+    },
+    {
+     "id": "es10-07",
+     "nivel": "Intermedio",
+     "tema": "10.3",
+     "titulo": "Proporción",
+     "enunciado": "Antes de una campaña, el 25 % de los clientes abandonaba el carrito de compras. Tras la campaña, abandonaron 36 de 200. ¿Bajó la tasa de abandono? α = 0,05.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Estadístico $z$",
+       "valor": -2.286190426597633,
+       "tolerancia": 0.02
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Valor p",
+       "valor": 0.011121560295674978,
+       "tolerancia": 0.004
+      }
+     ]
+    },
+    {
+     "id": "es10-08",
+     "nivel": "Intermedio",
+     "tema": "10.3",
+     "titulo": "Varianza",
+     "enunciado": "Una máquina debe tener $\\sigma \\le 2$ mm. En 25 piezas se obtuvo $s = 2{,}6$ mm. ¿Hay evidencia de que la variabilidad supera lo permitido? α = 0,05.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Estadístico $\\chi^2$",
+       "valor": 40.56,
+       "tolerancia": 0.02
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Valor crítico",
+       "valor": 36.41502850180731,
+       "tolerancia": 0.005
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Valor p",
+       "valor": 0.01860570481176158,
+       "tolerancia": 0.004
+      }
+     ]
+    },
+    {
+     "id": "es10-09",
+     "nivel": "Intermedio",
+     "tema": "10.4",
+     "titulo": "Dos turnos de producción",
+     "enunciado": "Turno A: 15 días con producción media 42,3 unidades por hora ($s = 5{,}1$). Turno B: 13 días con 38,6 ($s = 4{,}7$). Con varianzas iguales y α = 0,05, ¿producen distinto?",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $s_p$",
+       "valor": 4.919427734073267,
+       "tolerancia": 0.002
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Estadístico $t$",
+       "valor": 1.984839658531286,
+       "tolerancia": 0.02
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Valor p",
+       "valor": 0.05780775316693886,
+       "tolerancia": 0.004
+      }
+     ]
+    },
+    {
+     "id": "es10-10",
+     "nivel": "Intermedio",
+     "tema": "10.4",
+     "titulo": "Dos proporciones",
+     "enunciado": "En la ciudad A, 52 de 160 encuestados usa transporte público a diario; en la B, 38 de 150. ¿Es distinta la proporción? α = 0,05.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Proporción combinada $\\bar{p}$",
+       "valor": 0.2903225806451613,
+       "tolerancia": 0.0005
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Estadístico $z$",
+       "valor": 1.3892201625130047,
+       "tolerancia": 0.02
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Valor p",
+       "valor": 0.1647658124235838,
+       "tolerancia": 0.004
+      }
+     ]
+    },
+    {
+     "id": "es10-11",
+     "nivel": "Intermedio",
+     "tema": "10.4",
+     "titulo": "¿Varianzas iguales?",
+     "enunciado": "Con los turnos A ($n = 15$, $s = 5{,}1$) y B ($n = 13$, $s = 4{,}7$), prueba si las varianzas son iguales con α = 0,05.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Estadístico $F = s_A^2/s_B^2$",
+       "valor": 1.1774558623811677,
+       "tolerancia": 0.005
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Valor p bilateral",
+       "valor": 0.7849643164789216,
+       "tolerancia": 0.004
+      }
+     ]
+    },
+    {
+     "id": "es10-12",
+     "nivel": "Intermedio",
+     "tema": "10.5",
+     "titulo": "Edad y preferencia",
+     "enunciado": "Preferencia de 100 clientes entre dos marcas de celular, según el grupo de edad. ¿La preferencia depende de la edad? α = 0,05.",
+     "prohibir": [],
+     "tabla": [
+      [
+       "Edad",
+       "Marca A",
+       "Marca B"
+      ],
+      [
+       "Menos de 30",
+       "30",
+       "20"
+      ],
+      [
+       "30 o más",
+       "18",
+       "32"
+      ]
+     ],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Esperado de «menos de 30 años, marca A»",
+       "valor": 24.0,
+       "tolerancia": 0.01
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Estadístico $\\chi^2$",
+       "valor": 5.76923076923077,
+       "tolerancia": 0.02
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Grados de libertad",
+       "valor": 1.0,
+       "tolerancia": 0.0
+      },
+      {
+       "entradas": [],
+       "etiqueta": "d) Valor p",
+       "valor": 0.01630917187775496,
+       "tolerancia": 0.004
+      }
+     ]
+    },
+    {
+     "id": "es10-13",
+     "nivel": "Avanzado",
+     "tema": "10.5",
+     "titulo": "Horario y rendimiento",
+     "enunciado": "Calificación de 300 estudiantes según el horario de su clase:",
+     "prohibir": [],
+     "tabla": [
+      [
+       "Horario",
+       "Bajo",
+       "Medio",
+       "Alto"
+      ],
+      [
+       "Mañana",
+       "25",
+       "35",
+       "40"
+      ],
+      [
+       "Tarde",
+       "30",
+       "30",
+       "40"
+      ],
+      [
+       "Noche",
+       "45",
+       "35",
+       "20"
+      ]
+     ],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Estadístico $\\chi^2$",
+       "valor": 15.0,
+       "tolerancia": 0.02
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Grados de libertad",
+       "valor": 4.0,
+       "tolerancia": 0.0
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Valor crítico al 5 %",
+       "valor": 9.487729036781154,
+       "tolerancia": 0.005
+      },
+      {
+       "entradas": [],
+       "etiqueta": "d) Valor p",
+       "valor": 0.004701217146256585,
+       "tolerancia": 0.004
+      }
+     ]
+    },
+    {
+     "id": "es10-14",
+     "nivel": "Intermedio",
+     "tema": "10.6",
+     "titulo": "Uso de cajas",
+     "enunciado": "Un supermercado cree que sus 4 cajas se usan por igual. En una mañana atendieron 38, 52, 45 y 65 clientes. ¿Se usan por igual? α = 0,05.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Estadístico $\\chi^2$",
+       "valor": 7.96,
+       "tolerancia": 0.02
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Grados de libertad",
+       "valor": 3.0,
+       "tolerancia": 0.0
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Valor p",
+       "valor": 0.04684565917922714,
+       "tolerancia": 0.004
+      }
+     ]
+    },
+    {
+     "id": "es10-15",
+     "nivel": "Intermedio",
+     "tema": "10.6",
+     "titulo": "¿Se mantiene la distribución?",
+     "enunciado": "Históricamente, el 50 % de los pagos son con tarjeta, el 30 % en efectivo y el 20 % por transferencia. En 400 pagos de este mes: 214, 108 y 78. ¿Cambió la distribución? α = 0,05.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Estadístico $\\chi^2$",
+       "valor": 2.2299999999999995,
+       "tolerancia": 0.02
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Valor p",
+       "valor": 0.32791527889958844,
+       "tolerancia": 0.004
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tema": 11,
+   "titulo": "Regresión lineal simple",
+   "indicacion": "Resuelve con lo visto hasta el Tema 11. Usa 4 decimales si no se indica otra cosa.",
+   "referencia": [
+    [
+     "Recta",
+     [
+      "$b_1 = S_{xy}/S_{xx}$",
+      "$b_0 = \\bar{y} - b_1\\bar{x}$",
+      "$R^2 = SCR/SCT$",
+      "$s^2 = SCE/(n-2)$"
+     ]
+    ],
+    [
+     "Inferencia",
+     [
+      "$t = b_1/(s/\\sqrt{S_{xx}})$",
+      "$\\hat{y}_0 \\pm t\\,s\\sqrt{\\frac{1}{n}+\\frac{(x_0-\\bar{x})^2}{S_{xx}}}$",
+      "$\\hat{y}_0 \\pm t\\,s\\sqrt{1+\\frac{1}{n}+\\frac{(x_0-\\bar{x})^2}{S_{xx}}}$"
+     ]
+    ]
+   ],
+   "ejercicios": [
+    {
+     "id": "es11-01",
+     "nivel": "Fácil",
+     "tema": "11.1",
+     "titulo": "Variable respuesta",
+     "enunciado": "Se quiere predecir el consumo de energía de una casa a partir de su área en m². En la regresión, la variable respuesta $Y$ es:",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "El consumo de energía",
+      "El área",
+      "El número de casas",
+      "El error ε"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es11-02",
+     "nivel": "Intermedio",
+     "tema": "11.2",
+     "titulo": "Ajusta la recta",
+     "enunciado": "Horas de estudio y nota de 10 estudiantes:",
+     "prohibir": [],
+     "tabla": [
+      [
+       "Horas de estudio",
+       "Nota"
+      ],
+      [
+       "1",
+       "52"
+      ],
+      [
+       "2",
+       "58"
+      ],
+      [
+       "2",
+       "61"
+      ],
+      [
+       "3",
+       "63"
+      ],
+      [
+       "4",
+       "70"
+      ],
+      [
+       "5",
+       "72"
+      ],
+      [
+       "5",
+       "76"
+      ],
+      [
+       "6",
+       "79"
+      ],
+      [
+       "7",
+       "85"
+      ],
+      [
+       "8",
+       "88"
+      ]
+     ],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $S_{xx}$",
+       "valor": 48.099999999999994,
+       "tolerancia": 0.01
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $S_{xy}$",
+       "valor": 244.8,
+       "tolerancia": 0.01
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Pendiente $b_1$",
+       "valor": 5.089397089397091,
+       "tolerancia": 0.002
+      },
+      {
+       "entradas": [],
+       "etiqueta": "d) Intercepto $b_0$",
+       "valor": 48.515592515592516,
+       "tolerancia": 0.01
+      }
+     ]
+    },
+    {
+     "id": "es11-03",
+     "nivel": "Fácil",
+     "tema": "11.2",
+     "titulo": "Interpreta la pendiente",
+     "enunciado": "Con la recta $\\hat{y} = 48,52 + 5,09x$ (nota según horas de estudio), la pendiente significa:",
+     "prohibir": [],
+     "tabla": [
+      [
+       "Horas de estudio",
+       "Nota"
+      ],
+      [
+       "1",
+       "52"
+      ],
+      [
+       "2",
+       "58"
+      ],
+      [
+       "2",
+       "61"
+      ],
+      [
+       "3",
+       "63"
+      ],
+      [
+       "4",
+       "70"
+      ],
+      [
+       "5",
+       "72"
+      ],
+      [
+       "5",
+       "76"
+      ],
+      [
+       "6",
+       "79"
+      ],
+      [
+       "7",
+       "85"
+      ],
+      [
+       "8",
+       "88"
+      ]
+     ],
+     "tipo": "opcion",
+     "opciones": [
+      "Por cada hora adicional de estudio, la nota aumenta en promedio 5,09 puntos",
+      "Un estudiante que no estudia saca 5,09",
+      "Las horas explican la nota en un 100 %",
+      "La nota media es 5,09"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es11-04",
+     "nivel": "Fácil",
+     "tema": "11.2",
+     "titulo": "Predice con la recta",
+     "enunciado": "Una recta de regresión entre la temperatura ($x$, °C) y las ventas de helados ($y$, unidades) es $\\hat{y} = -120 + 9{,}5x$.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Ventas estimadas con 30 °C",
+       "valor": 165.0,
+       "tolerancia": 0.001,
+       "unidad": "unidades"
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Residuo de un día con 30 °C y 160 ventas",
+       "valor": -5.0,
+       "tolerancia": 0.001
+      }
+     ]
+    },
+    {
+     "id": "es11-05",
+     "nivel": "Intermedio",
+     "tema": "11.3",
+     "titulo": "R² y error típico",
+     "enunciado": "Con los datos de horas de estudio y nota:",
+     "prohibir": [],
+     "tabla": [
+      [
+       "Horas de estudio",
+       "Nota"
+      ],
+      [
+       "1",
+       "52"
+      ],
+      [
+       "2",
+       "58"
+      ],
+      [
+       "2",
+       "61"
+      ],
+      [
+       "3",
+       "63"
+      ],
+      [
+       "4",
+       "70"
+      ],
+      [
+       "5",
+       "72"
+      ],
+      [
+       "5",
+       "76"
+      ],
+      [
+       "6",
+       "79"
+      ],
+      [
+       "7",
+       "85"
+      ],
+      [
+       "8",
+       "88"
+      ]
+     ],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $SCE$",
+       "valor": 20.515592515592516,
+       "tolerancia": 0.05
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $R^2$",
+       "valor": 0.9838000690811809,
+       "tolerancia": 0.001
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $s$",
+       "valor": 1.601389729094409,
+       "tolerancia": 0.005
+      }
+     ]
+    },
+    {
+     "id": "es11-06",
+     "nivel": "Intermedio",
+     "tema": "11.3",
+     "titulo": "Completa la tabla ANOVA",
+     "enunciado": "En una regresión simple con $n = 22$ se obtuvo $SCR = 480$ y $SCT = 680$.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $SCE$",
+       "valor": 200.0,
+       "tolerancia": 0.001
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $CME$",
+       "valor": 10.0,
+       "tolerancia": 0.001
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $F$",
+       "valor": 48.0,
+       "tolerancia": 0.001
+      },
+      {
+       "entradas": [],
+       "etiqueta": "d) $R^2$",
+       "valor": 0.7058823529411765,
+       "tolerancia": 0.0005
+      }
+     ]
+    },
+    {
+     "id": "es11-07",
+     "nivel": "Intermedio",
+     "tema": "11.4",
+     "titulo": "¿Es significativa la pendiente?",
+     "enunciado": "Con los datos de horas de estudio y nota, prueba $H_0: \\beta_1 = 0$ con α = 0,05.",
+     "prohibir": [],
+     "tabla": [
+      [
+       "Horas de estudio",
+       "Nota"
+      ],
+      [
+       "1",
+       "52"
+      ],
+      [
+       "2",
+       "58"
+      ],
+      [
+       "2",
+       "61"
+      ],
+      [
+       "3",
+       "63"
+      ],
+      [
+       "4",
+       "70"
+      ],
+      [
+       "5",
+       "72"
+      ],
+      [
+       "5",
+       "76"
+      ],
+      [
+       "6",
+       "79"
+      ],
+      [
+       "7",
+       "85"
+      ],
+      [
+       "8",
+       "88"
+      ]
+     ],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $ee(b_1)$",
+       "valor": 0.23090030178595572,
+       "tolerancia": 0.002
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Estadístico $t$",
+       "valor": 22.0415350262944,
+       "tolerancia": 0.05
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Límite inferior del IC 95 % de $\\beta_1$",
+       "valor": 4.556940038658787,
+       "tolerancia": 0.01
+      },
+      {
+       "entradas": [],
+       "etiqueta": "d) Límite superior",
+       "valor": 5.621854140135394,
+       "tolerancia": 0.01
+      }
+     ]
+    },
+    {
+     "id": "es11-08",
+     "nivel": "Intermedio",
+     "tema": "11.4",
+     "titulo": "Lee la salida de software",
+     "enunciado": "Una salida de regresión muestra para la pendiente: coeficiente 0,85, error estándar 0,52, t = 1,63, valor p = 0,12. Con α = 0,05:",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "No hay evidencia de relación lineal significativa entre las variables",
+      "La relación es significativa porque la pendiente es positiva",
+      "El modelo explica el 85 % de la variación",
+      "Se rechaza $H_0: \\beta_1 = 0$"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es11-09",
+     "nivel": "Avanzado",
+     "tema": "11.5",
+     "titulo": "Estima y predice",
+     "enunciado": "Con los datos de horas de estudio y nota, para estudiantes que estudian 4,5 horas:",
+     "prohibir": [],
+     "tabla": [
+      [
+       "Horas de estudio",
+       "Nota"
+      ],
+      [
+       "1",
+       "52"
+      ],
+      [
+       "2",
+       "58"
+      ],
+      [
+       "2",
+       "61"
+      ],
+      [
+       "3",
+       "63"
+      ],
+      [
+       "4",
+       "70"
+      ],
+      [
+       "5",
+       "72"
+      ],
+      [
+       "5",
+       "76"
+      ],
+      [
+       "6",
+       "79"
+      ],
+      [
+       "7",
+       "85"
+      ],
+      [
+       "8",
+       "88"
+      ]
+     ],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $\\hat{y}_0$",
+       "valor": 71.41787941787942,
+       "tolerancia": 0.01
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Límite superior del IC 95 % de la nota media",
+       "valor": 72.59049443474238,
+       "tolerancia": 0.03
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Límite superior del intervalo de predicción del 95 %",
+       "valor": 75.292396362112,
+       "tolerancia": 0.03
+      }
+     ]
+    },
+    {
+     "id": "es11-10",
+     "nivel": "Fácil",
+     "tema": "11.5",
+     "titulo": "¿Qué intervalo usar?",
+     "enunciado": "Un estudiante quiere saber entre qué valores estará **su** nota si estudia 6 horas. Debe usar:",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "El intervalo de predicción",
+      "El intervalo de confianza para la media",
+      "El IC de la pendiente",
+      "El $R^2$"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es11-11",
+     "nivel": "Intermedio",
+     "tema": "11.6",
+     "titulo": "Lee los residuos",
+     "enunciado": "En el gráfico de residuos frente a valores ajustados, los residuos forman un embudo: cerca de 0 para valores bajos de $\\hat{y}$ y cada vez más dispersos para valores altos. Esto indica:",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "Que la varianza del error no es constante",
+      "Que la relación no es lineal",
+      "Que los errores no son normales",
+      "Que el modelo es perfecto"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es11-12",
+     "nivel": "Intermedio",
+     "tema": "11.6",
+     "titulo": "Correlación no es causa en regresión",
+     "enunciado": "Un estudio encuentra $R^2 = 0{,}81$ entre el número de bomberos enviados a un incendio y los daños en dólares. Un concejal propone enviar menos bomberos para reducir los daños. Explica el error.",
+     "prohibir": [],
+     "tipo": "pregunta",
+     "casos": []
+    }
+   ]
+  },
+  {
+   "tema": 12,
+   "titulo": "Regresión lineal múltiple",
+   "indicacion": "Resuelve con lo visto hasta el Tema 12. Usa 4 decimales si no se indica otra cosa.",
+   "referencia": [
+    [
+     "Ajuste",
+     [
+      "$R^2 = SCR/SCT$",
+      "$R^2_{aj} = 1 - (1-R^2)\\frac{n-1}{n-k-1}$",
+      "$CME = SCE/(n-k-1)$"
+     ]
+    ],
+    [
+     "Pruebas",
+     [
+      "$F = \\frac{SCR/k}{SCE/(n-k-1)}$",
+      "$t = b_j/ee(b_j)$, gl $= n-k-1$",
+      "$VIF_j = 1/(1-R_j^2)$"
+     ]
+    ]
+   ],
+   "ejercicios": [
+    {
+     "id": "es12-01",
+     "nivel": "Fácil",
+     "tema": "12.2",
+     "titulo": "Predice con el modelo",
+     "enunciado": "Con la salida del modelo de consumo eléctrico (kWh al mes), estima el consumo de un hogar de 4 personas, 90 m², con aire acondicionado y refrigerador de 6 años.",
+     "prohibir": [],
+     "tabla": [
+      [
+       "Variable",
+       "Coeficiente",
+       "Error estándar",
+       "t",
+       "Valor p"
+      ],
+      [
+       "Intercepto",
+       "42.50",
+       "18.20",
+       "2.34",
+       "0.030"
+      ],
+      [
+       "Personas",
+       "38.10",
+       "6.40",
+       "5.95",
+       "< 0.001"
+      ],
+      [
+       "Área (m²)",
+       "0.92",
+       "0.31",
+       "2.97",
+       "0.008"
+      ],
+      [
+       "Aire acondicionado (1 = sí)",
+       "85.30",
+       "21.70",
+       "3.93",
+       "< 0.001"
+      ],
+      [
+       "Edad del refrigerador (años)",
+       "1.15",
+       "1.40",
+       "0.82",
+       "0.421"
+      ]
+     ],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "Consumo estimado",
+       "valor": 369.9,
+       "tolerancia": 0.05,
+       "unidad": "kWh"
+      }
+     ]
+    },
+    {
+     "id": "es12-02",
+     "nivel": "Fácil",
+     "tema": "12.2",
+     "titulo": "Interpreta un coeficiente",
+     "enunciado": "En el modelo de consumo eléctrico, el coeficiente 38,10 de «Personas» significa:",
+     "prohibir": [],
+     "tabla": [
+      [
+       "Variable",
+       "Coeficiente",
+       "Error estándar",
+       "t",
+       "Valor p"
+      ],
+      [
+       "Intercepto",
+       "42.50",
+       "18.20",
+       "2.34",
+       "0.030"
+      ],
+      [
+       "Personas",
+       "38.10",
+       "6.40",
+       "5.95",
+       "< 0.001"
+      ],
+      [
+       "Área (m²)",
+       "0.92",
+       "0.31",
+       "2.97",
+       "0.008"
+      ],
+      [
+       "Aire acondicionado (1 = sí)",
+       "85.30",
+       "21.70",
+       "3.93",
+       "< 0.001"
+      ],
+      [
+       "Edad del refrigerador (años)",
+       "1.15",
+       "1.40",
+       "0.82",
+       "0.421"
+      ]
+     ],
+     "tipo": "opcion",
+     "opciones": [
+      "Con la misma área, aire acondicionado y edad del refrigerador, cada persona adicional aumenta el consumo medio en 38,1 kWh",
+      "Cada persona consume 38,1 kWh en total",
+      "El consumo de un hogar de una persona es 38,1 kWh",
+      "El 38,1 % del consumo se debe a las personas"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es12-03",
+     "nivel": "Intermedio",
+     "tema": "12.5",
+     "titulo": "Variable indicadora",
+     "enunciado": "En el modelo de consumo, el coeficiente 85,30 de «Aire acondicionado (1 = sí)» se interpreta como:",
+     "prohibir": [],
+     "tabla": [
+      [
+       "Variable",
+       "Coeficiente",
+       "Error estándar",
+       "t",
+       "Valor p"
+      ],
+      [
+       "Intercepto",
+       "42.50",
+       "18.20",
+       "2.34",
+       "0.030"
+      ],
+      [
+       "Personas",
+       "38.10",
+       "6.40",
+       "5.95",
+       "< 0.001"
+      ],
+      [
+       "Área (m²)",
+       "0.92",
+       "0.31",
+       "2.97",
+       "0.008"
+      ],
+      [
+       "Aire acondicionado (1 = sí)",
+       "85.30",
+       "21.70",
+       "3.93",
+       "< 0.001"
+      ],
+      [
+       "Edad del refrigerador (años)",
+       "1.15",
+       "1.40",
+       "0.82",
+       "0.421"
+      ]
+     ],
+     "tipo": "opcion",
+     "opciones": [
+      "Un hogar con aire acondicionado consume en promedio 85,3 kWh más que uno sin él, con las demás variables iguales",
+      "El aire acondicionado consume 85,3 kWh por hora",
+      "El 85,3 % de los hogares tiene aire acondicionado",
+      "Un hogar sin aire acondicionado consume 85,3 kWh"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es12-04",
+     "nivel": "Intermedio",
+     "tema": "12.4",
+     "titulo": "¿Qué variable sobra?",
+     "enunciado": "Con α = 0,05, según la salida del modelo de consumo, ¿qué variable no aporta significativamente?",
+     "prohibir": [],
+     "tabla": [
+      [
+       "Variable",
+       "Coeficiente",
+       "Error estándar",
+       "t",
+       "Valor p"
+      ],
+      [
+       "Intercepto",
+       "42.50",
+       "18.20",
+       "2.34",
+       "0.030"
+      ],
+      [
+       "Personas",
+       "38.10",
+       "6.40",
+       "5.95",
+       "< 0.001"
+      ],
+      [
+       "Área (m²)",
+       "0.92",
+       "0.31",
+       "2.97",
+       "0.008"
+      ],
+      [
+       "Aire acondicionado (1 = sí)",
+       "85.30",
+       "21.70",
+       "3.93",
+       "< 0.001"
+      ],
+      [
+       "Edad del refrigerador (años)",
+       "1.15",
+       "1.40",
+       "0.82",
+       "0.421"
+      ]
+     ],
+     "tipo": "opcion",
+     "opciones": [
+      "La edad del refrigerador (valor p 0,421)",
+      "El número de personas",
+      "El área",
+      "El aire acondicionado"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es12-05",
+     "nivel": "Intermedio",
+     "tema": "12.4",
+     "titulo": "Completa la ANOVA",
+     "enunciado": "Para el mismo modelo de consumo ($n = 24$, $k = 4$) se sabe que $SCT = 186\\,400$ y $SCE = 41\\,200$.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $SCR$",
+       "valor": 145200.0,
+       "tolerancia": 0.5
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $F$",
+       "valor": 16.740291262135923,
+       "tolerancia": 0.02
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $R^2$",
+       "valor": 0.778969957081545,
+       "tolerancia": 0.0005
+      },
+      {
+       "entradas": [],
+       "etiqueta": "d) $R^2$ ajustado",
+       "valor": 0.7324373164671335,
+       "tolerancia": 0.0005
+      }
+     ]
+    },
+    {
+     "id": "es12-06",
+     "nivel": "Fácil",
+     "tema": "12.4",
+     "titulo": "Valor crítico de la F",
+     "enunciado": "Para la prueba F global del modelo de consumo ($n = 24$, $k = 4$) con α = 0,05:",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) gl del numerador",
+       "valor": 4.0,
+       "tolerancia": 0.0
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) gl del denominador",
+       "valor": 19.0,
+       "tolerancia": 0.0
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Valor crítico",
+       "valor": 2.8951073075078404,
+       "tolerancia": 0.003
+      }
+     ]
+    },
+    {
+     "id": "es12-07",
+     "nivel": "Intermedio",
+     "tema": "12.3",
+     "titulo": "Compara modelos",
+     "enunciado": "Con $n = 30$: el modelo A tiene 2 variables y $R^2 = 0{,}780$; el modelo B tiene 6 variables y $R^2 = 0{,}795$.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $R^2$ ajustado de A",
+       "valor": 0.7637037037037038,
+       "tolerancia": 0.0005
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $R^2$ ajustado de B",
+       "valor": 0.7415217391304347,
+       "tolerancia": 0.0005
+      }
+     ]
+    },
+    {
+     "id": "es12-08",
+     "nivel": "Intermedio",
+     "tema": "12.5",
+     "titulo": "Calcula el VIF",
+     "enunciado": "Al regresar la variable «ingreso» sobre las demás variables explicativas se obtuvo $R_j^2 = 0{,}88$.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "VIF del ingreso",
+       "valor": 8.333333333333334,
+       "tolerancia": 0.01
+      }
+     ]
+    },
+    {
+     "id": "es12-09",
+     "nivel": "Intermedio",
+     "tema": "12.5",
+     "titulo": "Síntoma de multicolinealidad",
+     "enunciado": "Un modelo tiene prueba F muy significativa y $R^2 = 0{,}92$, pero ninguna variable tiene t significativa. La explicación más probable es:",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "Multicolinealidad: las variables explicativas están muy correlacionadas entre sí",
+      "El modelo no sirve",
+      "Los errores no son normales",
+      "Hay muy pocas variables"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es12-10",
+     "nivel": "Fácil",
+     "tema": "12.5",
+     "titulo": "Cuántas indicadoras",
+     "enunciado": "Se quiere incluir la variable «región» con 4 categorías (Costa, Sierra, Amazonía, Galápagos).",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "Número de variables indicadoras",
+       "valor": 3.0,
+       "tolerancia": 0.0
+      }
+     ]
+    },
+    {
+     "id": "es12-11",
+     "nivel": "Avanzado",
+     "tema": "12.6",
+     "titulo": "Escribe las conclusiones",
+     "enunciado": "Con la salida del modelo de consumo eléctrico, $R^2_{aj} = 0{,}74$ y $F$ significativa, redacta las conclusiones para una empresa eléctrica: utilidad del modelo, variables importantes, interpretación de dos coeficientes y qué variable quitarías. Menciona qué revisarías antes de usar el modelo.",
+     "prohibir": [],
+     "tabla": [
+      [
+       "Variable",
+       "Coeficiente",
+       "Error estándar",
+       "t",
+       "Valor p"
+      ],
+      [
+       "Intercepto",
+       "42.50",
+       "18.20",
+       "2.34",
+       "0.030"
+      ],
+      [
+       "Personas",
+       "38.10",
+       "6.40",
+       "5.95",
+       "< 0.001"
+      ],
+      [
+       "Área (m²)",
+       "0.92",
+       "0.31",
+       "2.97",
+       "0.008"
+      ],
+      [
+       "Aire acondicionado (1 = sí)",
+       "85.30",
+       "21.70",
+       "3.93",
+       "< 0.001"
+      ],
+      [
+       "Edad del refrigerador (años)",
+       "1.15",
+       "1.40",
+       "0.82",
+       "0.421"
+      ]
+     ],
+     "tipo": "pregunta",
+     "casos": []
+    },
+    {
+     "id": "es12-12",
+     "nivel": "Avanzado",
+     "tema": "12.1",
+     "titulo": "Ajusta con dos variables",
+     "enunciado": "Con los datos, ajusta $\\hat{y} = b_0 + b_1x_1 + b_2x_2$ por mínimos cuadrados (usa Python o la fórmula matricial).",
+     "prohibir": [],
+     "tabla": [
+      [
+       "x₁",
+       "x₂",
+       "y"
+      ],
+      [
+       "2",
+       "1",
+       "12"
+      ],
+      [
+       "3",
+       "3",
+       "17"
+      ],
+      [
+       "4",
+       "2",
+       "18"
+      ],
+      [
+       "4",
+       "4",
+       "23"
+      ],
+      [
+       "5",
+       "3",
+       "23"
+      ],
+      [
+       "6",
+       "5",
+       "29"
+      ],
+      [
+       "7",
+       "4",
+       "30"
+      ],
+      [
+       "8",
+       "6",
+       "35"
+      ]
+     ],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $b_0$",
+       "valor": 5.043010752688171,
+       "tolerancia": 0.01
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $b_1$",
+       "valor": 2.4731182795699,
+       "tolerancia": 0.005
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $b_2$",
+       "valor": 1.7930107526881622,
+       "tolerancia": 0.005
+      },
+      {
+       "entradas": [],
+       "etiqueta": "d) $R^2$",
+       "valor": 0.9939989571958406,
+       "tolerancia": 0.001
+      }
+     ]
+    }
+   ]
   }
  ],
  "bancoTareas": [
@@ -4064,7 +6016,391 @@
      "casos": []
     }
    ]
+  },
+  {
+   "tema": 9,
+   "titulo": "Intervalos de confianza",
+   "indicacion": "Resuelve con lo visto hasta el Tema 9. Usa 4 decimales si no se indica otra cosa.",
+   "referencia": [
+    [
+     "Una población",
+     [
+      "$\\bar{x} \\pm z_{\\alpha/2}\\sigma/\\sqrt{n}$",
+      "$\\bar{x} \\pm t_{\\alpha/2,n-1}s/\\sqrt{n}$",
+      "$\\hat{p} \\pm z_{\\alpha/2}\\sqrt{\\hat{p}(1-\\hat{p})/n}$",
+      "$\\left(\\frac{(n-1)s^2}{\\chi^2_{\\alpha/2}}, \\frac{(n-1)s^2}{\\chi^2_{1-\\alpha/2}}\\right)$"
+     ]
+    ],
+    [
+     "Tamaño",
+     [
+      "$n = (z_{\\alpha/2}\\sigma/E)^2$",
+      "$n = z_{\\alpha/2}^2\\hat{p}(1-\\hat{p})/E^2$"
+     ]
+    ],
+    [
+     "Dos poblaciones",
+     [
+      "$s_p^2 = \\frac{(n_1-1)s_1^2+(n_2-1)s_2^2}{n_1+n_2-2}$",
+      "$(\\hat{p}_1-\\hat{p}_2) \\pm z\\sqrt{\\frac{\\hat{p}_1\\hat{q}_1}{n_1}+\\frac{\\hat{p}_2\\hat{q}_2}{n_2}}$"
+     ]
+    ]
+   ],
+   "ejercicios": [
+    {
+     "id": "et9-01",
+     "nivel": "Intermedio",
+     "tema": "9.2",
+     "titulo": "Tarea: horas de batería",
+     "enunciado": "Duración (horas) de la batería de 12 celulares con uso intensivo: `8.2  7.5  9.1  8.8  7.9  8.4  9.5  8  7.7  8.6  9  8.3`\nSuponiendo normalidad, construye IC del 95 % para la media y para la desviación estándar.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Límite inferior de μ",
+       "valor": 8.032726945745942,
+       "tolerancia": 0.02
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Límite superior de μ",
+       "valor": 8.80060638758739,
+       "tolerancia": 0.02
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Límite inferior de σ",
+       "valor": 0.42806737864111594,
+       "tolerancia": 0.005
+      },
+      {
+       "entradas": [],
+       "etiqueta": "d) Límite superior de σ",
+       "valor": 1.0259897903236825,
+       "tolerancia": 0.005
+      }
+     ]
+    },
+    {
+     "id": "et9-02",
+     "nivel": "Intermedio",
+     "tema": "9.6",
+     "titulo": "Tarea: informe con intervalos",
+     "enunciado": "Con los datos de la campaña por correo y por mensajes, redacta un informe breve para el área comercial: intervalo para cada proporción, intervalo para la diferencia, conclusión y una recomendación. Explica qué significa el 95 % en lenguaje sencillo.",
+     "prohibir": [],
+     "tipo": "pregunta",
+     "casos": []
+    }
+   ]
+  },
+  {
+   "tema": 10,
+   "titulo": "Pruebas de hipótesis",
+   "indicacion": "Resuelve con lo visto hasta el Tema 10. Usa 4 decimales si no se indica otra cosa.",
+   "referencia": [
+    [
+     "Una población",
+     [
+      "$z = \\frac{\\bar{x}-\\mu_0}{\\sigma/\\sqrt{n}}$",
+      "$t = \\frac{\\bar{x}-\\mu_0}{s/\\sqrt{n}}$",
+      "$z = \\frac{\\hat{p}-p_0}{\\sqrt{p_0(1-p_0)/n}}$",
+      "$\\chi^2 = \\frac{(n-1)s^2}{\\sigma_0^2}$"
+     ]
+    ],
+    [
+     "Dos poblaciones",
+     [
+      "$t = \\frac{\\bar{x}_1-\\bar{x}_2}{s_p\\sqrt{1/n_1+1/n_2}}$",
+      "$\\bar{p} = \\frac{x_1+x_2}{n_1+n_2}$",
+      "$F = s_1^2/s_2^2$"
+     ]
+    ],
+    [
+     "Ji-cuadrado",
+     [
+      "$E_{ij} = \\frac{f_i c_j}{n}$",
+      "$\\chi^2 = \\sum \\frac{(O-E)^2}{E}$"
+     ]
+    ]
+   ],
+   "ejercicios": [
+    {
+     "id": "et10-01",
+     "nivel": "Intermedio",
+     "tema": "10.3",
+     "titulo": "Tarea: horas de sueño",
+     "enunciado": "Se recomienda dormir 8,5 horas. Horas que durmieron 12 estudiantes antes de un examen: `7.8  8.4  7.2  8.9  7.5  8.1  7  8.6  7.7  8.3  7.4  8`\n¿Duermen en promedio menos de lo recomendado? α = 0,05, supón normalidad.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Estadístico $t$",
+       "valor": -3.5296032784899865,
+       "tolerancia": 0.02
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Valor p (unilateral)",
+       "valor": 0.002359063408176246,
+       "tolerancia": 0.004
+      }
+     ]
+    },
+    {
+     "id": "et10-02",
+     "nivel": "Avanzado",
+     "tema": "10.5",
+     "titulo": "Tarea: estudio con una tabla de contingencia",
+     "enunciado": "Recoge datos de al menos 60 compañeros sobre dos variables cualitativas (por ejemplo, carrera y medio de transporte). Arma la tabla, calcula los esperados, la $\\chi^2$, los grados de libertad y el valor p, y concluye en contexto. Revisa que los esperados sean al menos 5.",
+     "prohibir": [],
+     "tipo": "pregunta",
+     "casos": []
+    }
+   ]
+  },
+  {
+   "tema": 11,
+   "titulo": "Regresión lineal simple",
+   "indicacion": "Resuelve con lo visto hasta el Tema 11. Usa 4 decimales si no se indica otra cosa.",
+   "referencia": [
+    [
+     "Recta",
+     [
+      "$b_1 = S_{xy}/S_{xx}$",
+      "$b_0 = \\bar{y} - b_1\\bar{x}$",
+      "$R^2 = SCR/SCT$",
+      "$s^2 = SCE/(n-2)$"
+     ]
+    ],
+    [
+     "Inferencia",
+     [
+      "$t = b_1/(s/\\sqrt{S_{xx}})$",
+      "$\\hat{y}_0 \\pm t\\,s\\sqrt{\\frac{1}{n}+\\frac{(x_0-\\bar{x})^2}{S_{xx}}}$",
+      "$\\hat{y}_0 \\pm t\\,s\\sqrt{1+\\frac{1}{n}+\\frac{(x_0-\\bar{x})^2}{S_{xx}}}$"
+     ]
+    ]
+   ],
+   "ejercicios": [
+    {
+     "id": "et11-01",
+     "nivel": "Intermedio",
+     "tema": "11.3",
+     "titulo": "Tarea: área y precio de departamentos",
+     "enunciado": "Área (m²) y arriendo mensual (dólares) de 8 departamentos:",
+     "prohibir": [],
+     "tabla": [
+      [
+       "Área (m²)",
+       "Arriendo"
+      ],
+      [
+       "20",
+       "180"
+      ],
+      [
+       "25",
+       "205"
+      ],
+      [
+       "30",
+       "235"
+      ],
+      [
+       "35",
+       "248"
+      ],
+      [
+       "40",
+       "280"
+      ],
+      [
+       "45",
+       "302"
+      ],
+      [
+       "50",
+       "320"
+      ],
+      [
+       "55",
+       "352"
+      ]
+     ],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $b_1$",
+       "valor": 4.79047619047619,
+       "tolerancia": 0.002
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $b_0$",
+       "valor": 85.60714285714286,
+       "tolerancia": 0.05
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $R^2$",
+       "valor": 0.9956447012827815,
+       "tolerancia": 0.001
+      },
+      {
+       "entradas": [],
+       "etiqueta": "d) Arriendo estimado para 42 m²",
+       "valor": 286.8071428571428,
+       "tolerancia": 0.05,
+       "unidad": "dólares"
+      }
+     ]
+    },
+    {
+     "id": "et11-02",
+     "nivel": "Avanzado",
+     "tema": "11.6",
+     "titulo": "Tarea: análisis completo",
+     "enunciado": "Con los datos de área y arriendo, presenta: gráfico de dispersión, recta, interpretación de $b_0$ y $b_1$, $R^2$, prueba de la pendiente, un intervalo de predicción para un departamento de 42 m² y el análisis de residuos. Puedes usar Python. Termina con una recomendación para alguien que quiere arrendar.",
+     "prohibir": [],
+     "tipo": "pregunta",
+     "casos": []
+    }
+   ]
+  },
+  {
+   "tema": 12,
+   "titulo": "Regresión lineal múltiple",
+   "indicacion": "Resuelve con lo visto hasta el Tema 12. Usa 4 decimales si no se indica otra cosa.",
+   "referencia": [
+    [
+     "Ajuste",
+     [
+      "$R^2 = SCR/SCT$",
+      "$R^2_{aj} = 1 - (1-R^2)\\frac{n-1}{n-k-1}$",
+      "$CME = SCE/(n-k-1)$"
+     ]
+    ],
+    [
+     "Pruebas",
+     [
+      "$F = \\frac{SCR/k}{SCE/(n-k-1)}$",
+      "$t = b_j/ee(b_j)$, gl $= n-k-1$",
+      "$VIF_j = 1/(1-R_j^2)$"
+     ]
+    ]
+   ],
+   "ejercicios": [
+    {
+     "id": "et12-01",
+     "nivel": "Intermedio",
+     "tema": "12.2",
+     "titulo": "Tarea: salario de egresados",
+     "enunciado": "Un modelo para el salario inicial (dólares) de egresados es $\\widehat{\\text{salario}} = 520 + 45\\,\\text{promedio} + 110\\,\\text{inglés} + 18\\,\\text{meses de pasantía}$, donde inglés = 1 si tiene certificación.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Salario estimado: promedio 8, con certificación, 6 meses de pasantía",
+       "valor": 1098.0,
+       "tolerancia": 0.01,
+       "unidad": "dólares"
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Diferencia de salario medio entre tener y no tener la certificación, con lo demás igual",
+       "valor": 110.0,
+       "tolerancia": 0.001,
+       "unidad": "dólares"
+      }
+     ]
+    },
+    {
+     "id": "et12-02",
+     "nivel": "Avanzado",
+     "tema": "12.6",
+     "titulo": "Tarea: modelo de viviendas",
+     "enunciado": "Con los datos de las 15 viviendas del apunte, ajusta en Python el modelo solo con área y antigüedad. Compara su $R^2$ ajustado con el del modelo de tres variables, interpreta los coeficientes, revisa los residuos y concluye qué modelo recomendarías.",
+     "prohibir": [],
+     "tipo": "pregunta",
+     "casos": []
+    }
+   ]
   }
  ],
- "pdfs": []
+ "pdfs": [
+  {
+   "titulo": "Formulario Primer Parcial",
+   "grupo": "Formularios",
+   "archivo": "Formulario Primer Parcial - Estadística.pdf"
+  },
+  {
+   "titulo": "Formulario Segundo Parcial",
+   "grupo": "Formularios",
+   "archivo": "Formulario Segundo Parcial - Estadística.pdf"
+  },
+  {
+   "titulo": "Tema 01 - Datos, variables y tabulación",
+   "grupo": "Hojas de ejercicios",
+   "archivo": "Hoja de ejercicios Tema 01 - Datos, variables y tabulación.pdf"
+  },
+  {
+   "titulo": "Tema 02 - Medidas descriptivas",
+   "grupo": "Hojas de ejercicios",
+   "archivo": "Hoja de ejercicios Tema 02 - Medidas descriptivas.pdf"
+  },
+  {
+   "titulo": "Tema 03 - Gráficos y análisis exploratorio",
+   "grupo": "Hojas de ejercicios",
+   "archivo": "Hoja de ejercicios Tema 03 - Gráficos y análisis exploratorio.pdf"
+  },
+  {
+   "titulo": "Tema 04 - Probabilidad",
+   "grupo": "Hojas de ejercicios",
+   "archivo": "Hoja de ejercicios Tema 04 - Probabilidad.pdf"
+  },
+  {
+   "titulo": "Tema 05 - Variables aleatorias y modelos discretos",
+   "grupo": "Hojas de ejercicios",
+   "archivo": "Hoja de ejercicios Tema 05 - Variables aleatorias y modelos discretos.pdf"
+  },
+  {
+   "titulo": "Tema 06 - Modelos continuos",
+   "grupo": "Hojas de ejercicios",
+   "archivo": "Hoja de ejercicios Tema 06 - Modelos continuos.pdf"
+  },
+  {
+   "titulo": "Tema 07 - Distribuciones conjuntas",
+   "grupo": "Hojas de ejercicios",
+   "archivo": "Hoja de ejercicios Tema 07 - Distribuciones conjuntas.pdf"
+  },
+  {
+   "titulo": "Tema 08 - Distribuciones muestrales y TLC",
+   "grupo": "Hojas de ejercicios",
+   "archivo": "Hoja de ejercicios Tema 08 - Distribuciones muestrales y TLC.pdf"
+  },
+  {
+   "titulo": "Tema 09 - Intervalos de confianza",
+   "grupo": "Hojas de ejercicios",
+   "archivo": "Hoja de ejercicios Tema 09 - Intervalos de confianza.pdf"
+  },
+  {
+   "titulo": "Tema 10 - Pruebas de hipótesis",
+   "grupo": "Hojas de ejercicios",
+   "archivo": "Hoja de ejercicios Tema 10 - Pruebas de hipótesis.pdf"
+  },
+  {
+   "titulo": "Tema 11 - Regresión lineal simple",
+   "grupo": "Hojas de ejercicios",
+   "archivo": "Hoja de ejercicios Tema 11 - Regresión lineal simple.pdf"
+  },
+  {
+   "titulo": "Tema 12 - Regresión lineal múltiple",
+   "grupo": "Hojas de ejercicios",
+   "archivo": "Hoja de ejercicios Tema 12 - Regresión lineal múltiple.pdf"
+  }
+ ]
 }

@@ -30,3 +30,4 @@ fundamentos-programacion/*.zip
 
 # Entorno de Python de Estadística
 estadistica/.venv/
+estadistica/.pdf-tmp/

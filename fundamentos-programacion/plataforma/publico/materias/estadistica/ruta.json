@@ -598,6 +598,325 @@
      ]
     }
    ]
+  },
+  {
+   "tema": 9,
+   "titulo": "Intervalos de confianza",
+   "apartados": [
+    {
+     "id": "9.1",
+     "titulo": "La idea de un intervalo",
+     "aprendes": [
+      "Margen de error",
+      "Interpretación correcta"
+     ],
+     "ejercicios": [
+      "es9-01",
+      "es9-02"
+     ]
+    },
+    {
+     "id": "9.2",
+     "titulo": "Media de una población",
+     "aprendes": [
+      "σ conocida: z",
+      "σ desconocida: t"
+     ],
+     "ejercicios": [
+      "es9-03",
+      "es9-04",
+      "es9-05"
+     ]
+    },
+    {
+     "id": "9.3",
+     "titulo": "Tamaño de muestra",
+     "aprendes": [
+      "n para una media",
+      "n para una proporción"
+     ],
+     "ejercicios": [
+      "es9-06",
+      "es9-07"
+     ]
+    },
+    {
+     "id": "9.4",
+     "titulo": "Proporción",
+     "aprendes": [
+      "p̂ ± z√(p̂q̂/n)"
+     ],
+     "ejercicios": [
+      "es9-08",
+      "es9-09"
+     ]
+    },
+    {
+     "id": "9.5",
+     "titulo": "Varianza",
+     "aprendes": [
+      "Intervalo con ji-cuadrado"
+     ],
+     "ejercicios": [
+      "es9-10"
+     ]
+    },
+    {
+     "id": "9.6",
+     "titulo": "Dos poblaciones",
+     "aprendes": [
+      "μ₁ − μ₂",
+      "Varianza combinada",
+      "p₁ − p₂",
+      "σ₁²/σ₂²"
+     ],
+     "ejercicios": [
+      "es9-11",
+      "es9-12",
+      "es9-13"
+     ]
+    }
+   ]
+  },
+  {
+   "tema": 10,
+   "titulo": "Pruebas de hipótesis",
+   "apartados": [
+    {
+     "id": "10.1",
+     "titulo": "Lógica de una prueba",
+     "aprendes": [
+      "H₀ y H₁",
+      "Unilateral o bilateral",
+      "Los cinco pasos"
+     ],
+     "ejercicios": [
+      "es10-01",
+      "es10-02"
+     ]
+    },
+    {
+     "id": "10.2",
+     "titulo": "Errores y valor p",
+     "aprendes": [
+      "Error tipo I y tipo II",
+      "Significancia α",
+      "Valor p"
+     ],
+     "ejercicios": [
+      "es10-03",
+      "es10-04"
+     ]
+    },
+    {
+     "id": "10.3",
+     "titulo": "Una población",
+     "aprendes": [
+      "Media con z y t",
+      "Proporción",
+      "Varianza"
+     ],
+     "ejercicios": [
+      "es10-05",
+      "es10-06",
+      "es10-07",
+      "es10-08"
+     ]
+    },
+    {
+     "id": "10.4",
+     "titulo": "Dos poblaciones",
+     "aprendes": [
+      "Dos medias",
+      "Dos proporciones",
+      "Dos varianzas"
+     ],
+     "ejercicios": [
+      "es10-09",
+      "es10-10",
+      "es10-11"
+     ]
+    },
+    {
+     "id": "10.5",
+     "titulo": "Ji-cuadrado de independencia",
+     "aprendes": [
+      "Esperados",
+      "gl = (f − 1)(c − 1)"
+     ],
+     "ejercicios": [
+      "es10-12",
+      "es10-13"
+     ]
+    },
+    {
+     "id": "10.6",
+     "titulo": "Bondad de ajuste",
+     "aprendes": [
+      "gl = k − 1 − m"
+     ],
+     "ejercicios": [
+      "es10-14",
+      "es10-15"
+     ]
+    }
+   ]
+  },
+  {
+   "tema": 11,
+   "titulo": "Regresión lineal simple",
+   "apartados": [
+    {
+     "id": "11.1",
+     "titulo": "El modelo",
+     "aprendes": [
+      "Y = β₀ + β₁x + ε",
+      "Supuestos"
+     ],
+     "ejercicios": [
+      "es11-01"
+     ]
+    },
+    {
+     "id": "11.2",
+     "titulo": "Mínimos cuadrados",
+     "aprendes": [
+      "b₁ = Sxy/Sxx",
+      "Interpretar b₀ y b₁"
+     ],
+     "ejercicios": [
+      "es11-02",
+      "es11-03",
+      "es11-04"
+     ]
+    },
+    {
+     "id": "11.3",
+     "titulo": "Ajuste y ANOVA",
+     "aprendes": [
+      "R²",
+      "SCT = SCR + SCE",
+      "F"
+     ],
+     "ejercicios": [
+      "es11-05",
+      "es11-06"
+     ]
+    },
+    {
+     "id": "11.4",
+     "titulo": "Inferencia sobre la pendiente",
+     "aprendes": [
+      "t = b₁/ee(b₁)",
+      "IC de β₁"
+     ],
+     "ejercicios": [
+      "es11-07",
+      "es11-08"
+     ]
+    },
+    {
+     "id": "11.5",
+     "titulo": "Estimación y predicción",
+     "aprendes": [
+      "IC de la media",
+      "Intervalo de predicción"
+     ],
+     "ejercicios": [
+      "es11-09",
+      "es11-10"
+     ]
+    },
+    {
+     "id": "11.6",
+     "titulo": "Supuestos y diagnóstico",
+     "aprendes": [
+      "Residuos",
+      "Q-Q de residuos"
+     ],
+     "ejercicios": [
+      "es11-11",
+      "es11-12"
+     ]
+    }
+   ]
+  },
+  {
+   "tema": 12,
+   "titulo": "Regresión lineal múltiple",
+   "apartados": [
+    {
+     "id": "12.1",
+     "titulo": "El modelo lineal general",
+     "aprendes": [
+      "Y = β₀ + β₁x₁ + … + βₖxₖ + ε",
+      "Forma matricial"
+     ],
+     "ejercicios": [
+      "es12-12"
+     ]
+    },
+    {
+     "id": "12.2",
+     "titulo": "Interpretación",
+     "aprendes": [
+      "Manteniendo lo demás constante",
+      "Predicción"
+     ],
+     "ejercicios": [
+      "es12-01",
+      "es12-02"
+     ]
+    },
+    {
+     "id": "12.3",
+     "titulo": "R² y R² ajustado",
+     "aprendes": [
+      "Comparar modelos"
+     ],
+     "ejercicios": [
+      "es12-07"
+     ]
+    },
+    {
+     "id": "12.4",
+     "titulo": "Pruebas F y t",
+     "aprendes": [
+      "F global",
+      "t individual"
+     ],
+     "ejercicios": [
+      "es12-04",
+      "es12-05",
+      "es12-06"
+     ]
+    },
+    {
+     "id": "12.5",
+     "titulo": "Multicolinealidad e indicadoras",
+     "aprendes": [
+      "VIF",
+      "Variables dummy"
+     ],
+     "ejercicios": [
+      "es12-03",
+      "es12-08",
+      "es12-09",
+      "es12-10"
+     ]
+    },
+    {
+     "id": "12.6",
+     "titulo": "Supuestos y salidas de software",
+     "aprendes": [
+      "Residuos",
+      "Conclusiones"
+     ],
+     "ejercicios": [
+      "es12-11"
+     ]
+    }
+   ]
   }
  ]
 }

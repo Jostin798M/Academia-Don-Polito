@@ -51,6 +51,17 @@ try {
   await page.waitForSelector(".pr-unidad h2");
   const temasFp = await page.locator(".pr-unidad h2").allInnerTexts();
   check("y el de Fundamentos, los suyos", temasFp[0]?.includes("Tipos de datos"), temasFp[0]);
+  // Ruta y recursos de la materia
+  await page.goto(`${URL_B}#/curso/${est}/ruta`);
+  await page.waitForSelector(".rt-nodo", { timeout: 20000 });
+  const textoRuta = await page.locator(".pr-pagina").innerText();
+  check("la ruta del curso de Estadística tiene sus 12 temas", textoRuta.includes("Regresión lineal múltiple") && !textoRuta.includes("Tipos de datos"));
+  await page.goto(`${URL_B}#/curso/${est}/recursos`);
+  await page.waitForSelector(".rc-recurso", { timeout: 20000 });
+  const recursos = await page.locator(".rc-recurso a").evaluateAll((l) => l.map((a) => a.getAttribute("href")));
+  check("recursos lista los PDF de Estadística", recursos.length === 14 && recursos.every((h) => h.includes("?m=estadistica")), String(recursos.length));
+  const pdf = await page.evaluate(async (h) => (await fetch(h)).headers.get("content-type"), recursos[0]);
+  check("y el PDF se descarga", pdf === "application/pdf", pdf);
   // Ejercicio numérico
   await page.goto(`${URL_B}#/practica/es1-08`);
   await page.waitForSelector(".pr-numericas input");
