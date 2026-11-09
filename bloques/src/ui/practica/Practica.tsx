@@ -1,27 +1,105 @@
 // Sección Práctica: lista de ejercicios por tema, editor, comprobación automática y descargas.
 import { EsqueletoPractica } from "../plataforma/Paginas";
-import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { ejecutarPython, leerEntradas, prepararPython, TEXTO_ESTADO, usaInput } from "../../python/client";
 import type { PythonResult } from "../../python/protocol";
 import { datosAtom, recargarDatos, sesionAtom } from "../plataforma/almacen";
 import { avisosDeReglas, revisarEjercicio, type Revision } from "../plataforma/evaluar";
-import { apunteDeTema, estadoTarea, paraleloDe, temaVisible } from "../plataforma/modelo";
+import { apunteDeTema, estadoTarea, MATERIAS, materiaDe, paraleloDe, temaVisible } from "../plataforma/modelo";
 import { EntregarEjercicio } from "../plataforma/MisTareas";
 import { apartadoDestinoAtom, navegarCurso, navegarPractica, routeAtom, useAtom } from "../state";
 import { RecursosPorTema } from "./RecursosTema";
-import { actualizarProgreso, materiaAtom, progresoAtom, type Ejercicio, type Tema } from "./modelo";
+import { actualizarProgreso, materiaAtom, materiaDeEjercicio, materiaIdAtom, materiaLista, progresoAtom, usarMateria, type Ejercicio, type Tema } from "./modelo";
+import katex from "katex";
+import { EnLinea } from "./EnLinea";
+export { EnLinea };
 import { recortar, SalidaPython } from "./PythonCell";
 import { Icon } from "../icons";
 
 const NIVELES = ["Fácil", "Intermedio", "Avanzado"] as const;
 
-export function EnLinea({ texto }: { texto: string }) {
-  const partes: ReactNode[] = texto.split(/(`[^`]+`|\*\*[^*]+\*\*)/).map((p, i) => {
-    if (p.startsWith("`")) return <code key={i}>{p.slice(1, -1)}</code>;
-    if (p.startsWith("**")) return <strong key={i}>{p.slice(2, -2)}</strong>;
-    return <Fragment key={i}>{p}</Fragment>;
-  });
-  return <>{partes}</>;
+/** Datos del enunciado en una tabla; la primera fila son los encabezados. */
+function TablaDatos({ filas }: { filas: string[][] }) {
+  return (
+    <div className="pr-tabla">
+      <table>
+        <thead>
+          <tr>
+            {filas[0].map((c, i) => (
+              <th key={i}>
+                <EnLinea texto={c} />
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {filas.slice(1).map((f, i) => (
+            <tr key={i}>
+              {f.map((c, j) => (
+                <td key={j}>
+                  <EnLinea texto={c} />
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** Respuestas de un ejercicio numérico o de opción. Se guardan como texto JSON, igual que el código de los demás. */
+const leerRespuestas = (t: string): string[] => {
+  try {
+    const v = JSON.parse(t);
+    return Array.isArray(v) ? v.map((x) => String(x ?? "")) : [];
+  } catch {
+    return [];
+  }
+};
+
+function Respuestas({ e, valor, cambiar, revision }: { e: Ejercicio; valor: string; cambiar: (v: string) => void; revision: Revision | null }) {
+  const lista = leerRespuestas(valor);
+  const poner = (i: number, v: string) => {
+    const nueva = e.casos.map((_, k) => lista[k] ?? "");
+    nueva[i] = v;
+    cambiar(JSON.stringify(nueva));
+  };
+  if (e.tipo === "opcion") {
+    return (
+      <fieldset className="pr-opciones">
+        <legend>Elige una respuesta</legend>
+        {(e.opciones ?? []).map((o, i) => (
+          <label key={i} className={`pr-opcion${lista[0] === String(i) ? " elegida" : ""}`}>
+            <input type="radio" name={`op-${e.id}`} checked={lista[0] === String(i)} onChange={() => poner(0, String(i))} />
+            <span>
+              <EnLinea texto={o} />
+            </span>
+          </label>
+        ))}
+      </fieldset>
+    );
+  }
+  return (
+    <div className="pr-numericas">
+      {e.casos.map((c, i) => {
+        const estado = revision?.casos[i] ? (revision.casos[i].bien ? "bien" : "mal") : "";
+        return (
+          <label key={i} className={`pr-numerica ${estado}`}>
+            <span>
+              <EnLinea texto={c.etiqueta ?? (e.casos.length > 1 ? `Respuesta ${i + 1}` : "Tu respuesta")} />
+            </span>
+            <span className="pr-numerica-campo">
+              <input inputMode="decimal" autoComplete="off" spellCheck={false} value={lista[i] ?? ""} onChange={(ev) => poner(i, ev.target.value)} aria-label={c.etiqueta ?? `Respuesta ${i + 1}`} />
+              {c.unidad && <small className="muted">{c.unidad}</small>}
+              {estado && <span className={`pr-numerica-marca ${estado}`}>{estado === "bien" ? <Icon.check className="ico" /> : <Icon.close className="ico" />}</span>}
+            </span>
+          </label>
+        );
+      })}
+      <p className="muted pr-nota">Escribe números con punto o coma decimal; también se aceptan fracciones (3/8) y porcentajes (12,5%). Redondea a 4 decimales si no se indica otra cosa.</p>
+    </div>
+  );
 }
 
 /** Cómo abrir un tema o apartado en el apunte, o null si la persona aún no tiene ese apunte disponible. */
@@ -29,8 +107,9 @@ function useAbrirApunte() {
   const sesion = useAtom(sesionAtom);
   const datos = useAtom(datosAtom);
   const profesor = sesion.rol === "profesor";
-  const propio = sesion.correo ? paraleloDe(datos, sesion.correo) : undefined;
-  const cursos = profesor ? datos.paralelos : propio ? [propio] : [];
+  const materiaId = useAtom(materiaIdAtom);
+  const propio = sesion.correo ? paraleloDe(datos, sesion.correo, materiaId) : undefined;
+  const cursos = profesor ? datos.paralelos.filter((p) => materiaDe(p).id === materiaId) : propio ? [propio] : [];
   return (destino: string) => {
     const tema = Number(destino.split(".")[0]);
     for (const curso of cursos) {
@@ -84,17 +163,22 @@ function VerApunteTema({ tema }: { tema: number }) {
 
 export function Practica() {
   const materia = useAtom(materiaAtom);
+  const materiaId = useAtom(materiaIdAtom);
   const route = useAtom(routeAtom);
   const sesion = useAtom(sesionAtom);
   const datos = useAtom(datosAtom);
   useEffect(() => prepararPython(), []);
   useEffect(() => void recargarDatos(), []);
-  const paralelo = sesion.rol === "estudiante" && sesion.correo ? paraleloDe(datos, sesion.correo) : undefined;
+  // Un ejercicio abre el material de su materia (los de Estadística empiezan por «es» o «et»).
+  useEffect(() => {
+    if (route.ejercicio) usarMateria(materiaDeEjercicio(route.ejercicio));
+  }, [route.ejercicio]);
+  const paralelo = sesion.rol === "estudiante" && sesion.correo ? paraleloDe(datos, sesion.correo, route.ejercicio ? materiaDeEjercicio(route.ejercicio) : materiaId) : undefined;
   // Sin ejercicio elegido, el estudiante vuelve a la sección de su curso.
   useEffect(() => {
     if (sesion.rol === "estudiante" && !route.ejercicio && paralelo) navegarCurso(paralelo.id, "ejercicios");
   }, [sesion.rol, route.ejercicio, paralelo?.id]);
-  if (!materia) return <EsqueletoPractica />;
+  if (!materiaLista(materia, route.ejercicio ? materiaDeEjercicio(route.ejercicio) : materiaId)) return <EsqueletoPractica />;
   const tema = [...materia.temas, ...(materia.bancoTareas ?? [])].find((u) => u.ejercicios.some((e) => e.id === route.ejercicio));
   // Un enunciado de tarea solo se abre si está en una de sus tareas, aunque el tema esté publicada.
   const esDeTarea = !!materia.bancoTareas?.includes(tema as never);
@@ -112,7 +196,7 @@ function Lista() {
   return (
     <div className="pr-pagina">
       <h1>Todos los ejercicios</h1>
-      <p className="muted">Programa en el navegador, sin instalar nada.</p>
+      <p className="muted">{MATERIAS[materia.materia ?? "fp"]?.lenguaje === false ? `${MATERIAS[materia.materia ?? "fp"].nombre}: escribe tu respuesta y se corrige al instante.` : "Programa en el navegador, sin instalar nada."}</p>
       <ListaTemas temas={materia.temas} />
       <section className="pr-unidad" id="descargas">
         <h2>Descargas</h2>
@@ -177,6 +261,7 @@ function VistaEjercicio({ tema, ejercicio: e, volverATareas }: { tema: Tema; eje
   const todos = tema.ejercicios;
   const i = todos.findIndex((x) => x.id === e.id);
   const esCodigo = e.tipo === "codigo";
+  const conRespuestas = e.tipo === "numerica" || e.tipo === "opcion";
 
   // Guardado automático: lo escrito no se pierde al cambiar de ejercicio.
   const ultimo = useRef(codigo);
@@ -254,6 +339,8 @@ function VistaEjercicio({ tema, ejercicio: e, volverATareas }: { tema: Tema; eje
         <p>
           <EnLinea texto={e.enunciado} />
         </p>
+        {e.tabla && e.tabla.length > 1 && <TablaDatos filas={e.tabla} />}
+        {e.formula && <div className="pr-formula-bloque" dangerouslySetInnerHTML={{ __html: katex.renderToString(e.formula, { throwOnError: false, displayMode: true }) }} />}
         {e.codigoDado && (
           <>
             <h3>Código</h3>
@@ -279,14 +366,20 @@ function VistaEjercicio({ tema, ejercicio: e, volverATareas }: { tema: Tema; eje
           </>
         )}
         <details className="pr-referencia">
-          <summary>Funciones de referencia</summary>
+          <summary>{conRespuestas ? "Fórmulas de referencia" : "Funciones de referencia"}</summary>
           {tema.referencia.map(([t, lista]) => (
             <div key={t}>
               <strong>{t}</strong>
               <div>
-                {lista.map((x) => (
-                  <code key={x}>{x}</code>
-                ))}
+                {lista.map((x) =>
+                  x.startsWith("$") ? (
+                    <span key={x} className="pr-ref-formula">
+                      <EnLinea texto={x} />
+                    </span>
+                  ) : (
+                    <code key={x}>{x}</code>
+                  ),
+                )}
               </div>
             </div>
           ))}
@@ -297,7 +390,9 @@ function VistaEjercicio({ tema, ejercicio: e, volverATareas }: { tema: Tema; eje
       </div>
 
       <div className="pr-trabajo">
-        {e.tipo === "pregunta" ? (
+        {conRespuestas ? (
+          <Respuestas e={e} valor={codigo} cambiar={setCodigo} revision={revision} />
+        ) : e.tipo === "pregunta" ? (
           <label className="py-entradas">
             <span>Tu respuesta</span>
             <textarea className="pr-editor" value={codigo} onChange={(ev) => setCodigo(ev.target.value)} rows={12} />
@@ -335,7 +430,7 @@ function VistaEjercicio({ tema, ejercicio: e, volverATareas }: { tema: Tema; eje
               Marcar como hecho
             </button>
           ) : (
-            <button className="btn sm primary" onClick={() => void comprobar()} disabled={ocupado || !codigo.trim()}>
+            <button className="btn sm primary" onClick={() => void comprobar()} disabled={ocupado || !codigo.trim() || (conRespuestas && !leerRespuestas(codigo).some((x) => x.trim()))}>
               Comprobar
             </button>
           )}
@@ -350,7 +445,7 @@ function VistaEjercicio({ tema, ejercicio: e, volverATareas }: { tema: Tema; eje
         <EntregarEjercicio ejercicio={e} codigo={codigo} />
         {salida && <SalidaPython resultado={salida} />}
         {salida && avisosDeReglas(salida).map((a) => <p key={a} className="pr-aviso">{a}</p>)}
-        {revision && <Resultado revision={revision} traza={e.tipo === "traza"} />}
+        {revision && (conRespuestas ? <ResultadoRespuestas revision={revision} e={e} /> : <Resultado revision={revision} traza={e.tipo === "traza"} />)}
         <div className="pr-navegar">
           <button className="btn ghost sm" disabled={i === 0} onClick={() => navegarPractica(todos[i - 1].id)}>
             <Icon.arrowLeft className="ico" /> Anterior
@@ -360,6 +455,16 @@ function VistaEjercicio({ tema, ejercicio: e, volverATareas }: { tema: Tema; eje
           </button>
         </div>
       </div>
+    </div>
+  );
+}
+
+function ResultadoRespuestas({ revision, e }: { revision: Revision; e: Ejercicio }) {
+  const bien = revision.casos.filter((c) => c.bien).length;
+  return (
+    <div className={`pr-resultado ${revision.aprobado ? "bien" : "mal"}`} role="status">
+      <strong>{revision.aprobado ? "¡Correcto!" : e.tipo === "opcion" ? "Todavía no" : `Todavía no: ${bien} de ${revision.casos.length} correctas`}</strong>
+      {!revision.aprobado && <p className="muted">{e.tipo === "opcion" ? "Revisa el planteamiento y vuelve a intentarlo." : "Las marcadas con una equis no coinciden. Revisa el cálculo y el redondeo, y vuelve a intentarlo."}</p>}
     </div>
   );
 }

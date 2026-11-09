@@ -1,6 +1,6 @@
 // Lo que ve el estudiante: sus tareas, y el botón para entregar dentro de un ejercicio.
 import { useState } from "react";
-import { materiaAtom, type Ejercicio } from "../practica/modelo";
+import { materiaAtom, materiaDeEjercicio, type Ejercicio } from "../practica/modelo";
 import { navegarPractica, routeAtom, useAtom } from "../state";
 import { conDatos, datosAtom, sesionAtom } from "./almacen";
 import { resumenRevision, revisarEjercicio } from "./evaluar";
@@ -69,7 +69,7 @@ export function EntregarEjercicio({ ejercicio, codigo }: { ejercicio: Ejercicio;
   const [estado, setEstado] = useState("");
   if (sesion.rol !== "estudiante" || !sesion.correo) return null;
   const correo = sesion.correo;
-  const paralelo = paraleloDe(datos, correo);
+  const paralelo = paraleloDe(datos, correo, materiaDeEjercicio(ejercicio.id));
   if (!paralelo) return null;
   const visibles = datos.tareas.filter((t) => t.paraleloId === paralelo.id && (estadoTarea(t) === "abierta" || estadoTarea(t) === "cerrada"));
   const tarea = tareasDe(ejercicio, visibles)[0];

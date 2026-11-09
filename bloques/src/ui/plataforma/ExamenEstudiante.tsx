@@ -1,7 +1,7 @@
 // Pantallas del estudiante: lista de exámenes, portada, rendición con tiempo y resultados.
 import { EsqueletoExamen, NoEncontrada } from "./Paginas";
 import { Selector } from "../Selector";
-import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ejecutarPython, leerEntradas, TEXTO_ESTADO, usaInput } from "../../python/client";
 import type { PythonResult } from "../../python/protocol";
 import { SalidaPython } from "../practica/PythonCell";
@@ -31,13 +31,11 @@ import {
   type PreguntaPublica,
 } from "./examenes";
 import { Icon } from "../icons";
+import { EnLinea } from "../practica/EnLinea";
 
 const verFecha = (iso: string) => new Date(iso).toLocaleString("es-EC", { dateStyle: "medium", timeStyle: "short" });
 
-export function EnLinea({ texto }: { texto: string }) {
-  const partes: ReactNode[] = texto.split(/(`[^`]+`)/).map((p, i) => (p.startsWith("`") ? <code key={i}>{p.slice(1, -1)}</code> : <Fragment key={i}>{p}</Fragment>));
-  return <>{partes}</>;
-}
+export { EnLinea };
 
 const TEXTO_ESTADO_EXAMEN: Record<EstadoExamen, string> = {
   borrador: "No publicado",
@@ -479,7 +477,7 @@ function VistaPregunta({ pregunta: p, numero, valor, marcada, alCambiar, alMarca
         p.opciones?.map((o) => (
           <label key={o.id} className="ex-opcion">
             <input type="radio" name={nombre} checked={valor === o.id} onChange={() => alCambiar(o.id)} />
-            <span className="ex-opcion-texto">{o.texto}</span>
+            <span className="ex-opcion-texto"><EnLinea texto={o.texto} saltos={false} /></span>
           </label>
         ))}
       {p.tipo === "multiple" &&
@@ -488,7 +486,7 @@ function VistaPregunta({ pregunta: p, numero, valor, marcada, alCambiar, alMarca
           return (
             <label key={o.id} className="ex-opcion">
               <input type="checkbox" checked={lista.includes(o.id)} onChange={(e) => alCambiar(e.target.checked ? [...lista, o.id] : lista.filter((x) => x !== o.id))} />
-              <span className="ex-opcion-texto">{o.texto}</span>
+              <span className="ex-opcion-texto"><EnLinea texto={o.texto} saltos={false} /></span>
             </label>
           );
         })}

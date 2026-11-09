@@ -10,11 +10,14 @@ import { datosAtom, recargarDatos } from "./almacen";
 import { api } from "./api";
 import type { ItemModulo } from "./cursos";
 import { apuntesDelProfesor } from "./duenos";
+import { materiaDe } from "./modelo";
 
 interface Material {
   version: string;
   paginas: [string, string][];
   estilo: Record<string, { icono: string; portada: string }>;
+  /** Apuntes de las otras materias, cada uno con su página raíz y su versión. */
+  otras?: (Omit<Material, "otras"> & { materia: string; titulo: string })[];
 }
 
 declare global {
@@ -25,6 +28,9 @@ declare global {
 }
 
 const TITULO = "Fundamentos de Programación · Espacio docente";
+/** Página raíz del material de cada materia. */
+const TITULOS: Record<string, string> = { fp: TITULO, estadistica: "Estadística · Espacio docente" };
+const claveVersion = (materia: string) => (materia === "fp" ? "materiaVersion" : `materiaVersion:${materia}`);
 // Páginas de ejemplo de versiones anteriores: van a la papelera una sola vez y se pueden recuperar.
 const EJEMPLOS = ["Primeros pasos", "Tareas", "Notas rápidas", "Presupuesto"];
 
@@ -66,7 +72,29 @@ export function cargarMaterialProfesor() {
     await store.flush();
     localStorage.setItem("materiaVersion", m.version);
   });
+  enCurso = enCurso.then(() => cargarOtrasMaterias());
   return enCurso;
+}
+
+/** Los apuntes de las demás materias: cada una con su página raíz y su versión, igual que Fundamentos. */
+async function cargarOtrasMaterias() {
+  const m = await api<Material>("/api/material");
+  for (const o of m.otras ?? []) {
+    if (localStorage.getItem(claveVersion(o.materia)) === o.version) continue;
+    const actuales = A.getSpace().pages.map((id) => A.getBlock(id)).filter((b) => b?.alive && A.pageTitle(b) === o.titulo);
+    A.deleteBlocks(actuales.map((b) => b!.id));
+    const creadas = o.paginas.map(([f, t]) => importMarkdownAsPage(t, f));
+    if (!creadas.length) continue;
+    for (const p of creadas.slice(1)) A.movePageTo(p.id, creadas[0].id);
+    creadas.forEach((p, i) => {
+      const e = o.estilo[o.paginas[i][0].slice(0, 2)];
+      if (e) A.setFormat(p.id, { page_icon: e.icono, ...(e.portada ? { page_cover: e.portada, page_cover_position: 0.5 } : {}) });
+    });
+    const duenos = readPref<Record<string, string>>("duenos", {});
+    writePref("duenos", { ...duenos, [creadas[0].id]: "profesor" });
+    await store.flush();
+    localStorage.setItem(claveVersion(o.materia), o.version);
+  }
 }
 
 // ---- Apuntes de los módulos ----
@@ -118,16 +146,28 @@ const estaViva = (id?: string) => {
   return false;
 };
 
-/** Si la página cuelga del material del curso, y no es un apunte propio del profesor. */
-const esDelMaterial = (id: string) => {
+/** De qué materia es el material del que cuelga la página; null si es un apunte propio del profesor. */
+const materiaDeRaiz = (id: string): string | null => {
   let b = store.get("block", id);
   while (b?.parent_table === "block") b = store.get("block", b.parent_id);
-  return !!b && A.pageTitle(b) === TITULO;
+  if (!b) return null;
+  const t = A.pageTitle(b);
+  return Object.keys(TITULOS).find((m) => TITULOS[m] === t) ?? null;
+};
+/** Si la página cuelga del material de una materia, y no es un apunte propio del profesor. */
+const esDelMaterial = (id: string) => !!materiaDeRaiz(id);
+const versionDeMaterial = (id: string) => {
+  const m = materiaDeRaiz(id);
+  return m ? (localStorage.getItem(claveVersion(m)) ?? undefined) : undefined;
 };
 
 /** La página vigente de este navegador que corresponde a una referencia rota. */
-function buscarVigente(i: ItemModulo): string | undefined {
-  const apuntes = apuntesDelProfesor();
+function buscarVigente(i: ItemModulo, materia = "fp"): string | undefined {
+  // Solo el material de la materia del curso (las dos tienen «Tema 1») o apuntes propios del profesor.
+  const apuntes = apuntesDelProfesor().filter((a) => {
+    const m = materiaDeRaiz(a.id);
+    return !m || m === materia;
+  });
   const local = i.paginaId ? store.get("block", i.paginaId) : undefined;
   const nombres = [local ? A.pageTitle(local) : "", i.paginaTitulo ?? "", i.titulo].filter(Boolean);
   for (const n of nombres) {
@@ -151,13 +191,12 @@ export async function prepararApuntesDeCursos(ids?: string[]) {
   await enCurso;
   // Parte de lo último guardado: cargar el material puede haber tardado.
   await recargarDatos();
-  const version = localStorage.getItem("materiaVersion");
   const paralelos = datosAtom.get().paralelos.filter((p) => !ids || ids.includes(p.id));
   const { apuntes: enServidor, versiones } = await api<{ apuntes: Record<string, number>; versiones: Record<string, string> }>("/api/apuntes");
   const subir = async (paginaId: string) => {
     const registros = registrosDe(paginaId);
     const marca = marcaDe(registros);
-    const delMaterial = esDelMaterial(paginaId) ? (version ?? undefined) : undefined;
+    const delMaterial = versionDeMaterial(paginaId);
     if (enServidor[paginaId] === marca && versiones[paginaId] === delMaterial) return;
     await api("/api/apuntes", { paginaId, registros, marca, version: delMaterial });
     enServidor[paginaId] = marca;
@@ -165,14 +204,16 @@ export async function prepararApuntesDeCursos(ids?: string[]) {
   };
   let hubo = false;
   for (const p of paralelos) {
+    const materia = materiaDe(p).id;
+    const version = localStorage.getItem(claveVersion(materia));
     const cambios: Record<string, { paginaId: string; paginaTitulo: string }> = {};
     for (const i of (p.modulos ?? []).flatMap((m) => m.items)) {
       if (i.tipo !== "apunte") continue;
       let paginaId = i.paginaId;
       const enPapelera = !!paginaId && !!store.get("block", paginaId) && !estaViva(paginaId);
-      if (!estaViva(paginaId) && (enPapelera || !enServidor[paginaId ?? ""])) paginaId = buscarVigente(i) ?? paginaId;
+      if (!estaViva(paginaId) && (enPapelera || !enServidor[paginaId ?? ""])) paginaId = buscarVigente(i, materia) ?? paginaId;
       else if (!estaViva(paginaId) && version && versiones[paginaId ?? ""] !== version) {
-        const vigente = buscarVigente(i);
+        const vigente = buscarVigente(i, materia);
         if (vigente && esDelMaterial(vigente)) paginaId = vigente;
       }
       if (!paginaId || !estaViva(paginaId)) continue;

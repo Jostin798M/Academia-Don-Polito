@@ -1272,6 +1272,28 @@ a { color: inherit; }
 .pr-ruta { margin: 10px 0 2px; font-size: 12.5px; }
 .pr-resuelto { margin-left: 6px; padding: 2px 8px; border-radius: 10px; background: var(--b-green); color: var(--c-green); font-size: 12px; font-weight: 600; vertical-align: middle; }
 .pr-codigo { padding: 9px 11px; border-radius: var(--radius); background: var(--bg-code); max-height: 300px; overflow: auto; }
+/* Ejercicios de respuesta numérica u opción (Estadística). */
+.pr-tabla { max-width: 100%; margin: 10px 0 14px; overflow-x: auto; }
+.pr-tabla table { border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.pr-tabla th, .pr-tabla td { padding: 6px 12px; border: 1px solid var(--border); text-align: center; }
+.pr-tabla th { background: var(--bg-hover); font-weight: 600; }
+.pr-formula-bloque { margin: 10px 0 14px; overflow-x: auto; }
+.pr-ref-formula { display: inline-block; margin: 3px 12px 3px 0; }
+.pr-numericas { display: flex; flex-direction: column; gap: 12px; }
+.pr-numerica { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.pr-numerica-campo { display: flex; align-items: center; gap: 8px; }
+.pr-numerica-campo input { width: min(220px, 100%); padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--bg-input, transparent); color: var(--text); font: inherit; font-variant-numeric: tabular-nums; }
+.pr-numerica.bien input { border-color: var(--c-green, #2e7d32); }
+.pr-numerica.mal input { border-color: var(--c-red); }
+.pr-numerica-marca { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: #fff; }
+.pr-numerica-marca.bien { background: var(--c-green, #2e7d32); }
+.pr-numerica-marca.mal { background: var(--c-red); }
+.pr-opciones { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; border: 0; }
+.pr-opciones legend { margin-bottom: 6px; font-size: 14px; font-weight: 600; }
+.pr-opcion { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; cursor: pointer; }
+.pr-opcion:hover { background: var(--bg-hover); }
+.pr-opcion.elegida { border-color: var(--accent); background: var(--bg-hover); }
+.pr-opcion input { margin-top: 3px; }
 .pr-referencia { margin-top: 16px; padding: 7px 10px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 13px; }
 .pr-referencia summary { cursor: pointer; font-weight: 600; }
 .pr-referencia > div { margin-top: 8px; }

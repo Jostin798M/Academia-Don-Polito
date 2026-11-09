@@ -2,12 +2,13 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { extname, join, normalize, sep } from "node:path";
 import { gzipSync } from "node:zlib";
+import { MATERIAS } from "./materias.mjs";
 
 // Un PDF de tema se abre con su tema publicado; un formulario, con cualquier tema de su parcial.
-const pdfDisponible = (temas, archivo) => {
+const pdfDisponible = (temas, archivo, corte = 12) => {
   if (!temas) return false;
-  if (/Formulario.Primer/.test(archivo)) return [...temas].some((t) => t <= 12);
-  if (/Formulario.Segundo/.test(archivo)) return [...temas].some((t) => t >= 13);
+  if (/Formulario.Primer/.test(archivo)) return [...temas].some((t) => t <= corte);
+  if (/Formulario.Segundo/.test(archivo)) return [...temas].some((t) => t > corte);
   return temas.has(Number(/Tema (\d+)/.exec(archivo)?.[1] ?? 0));
 };
 
@@ -36,11 +37,21 @@ export function crearRutas({ API, PUBLICO, PRIVADO }) {
     }
     if (url.startsWith("/materia/")) {
       let ruta;
+      let materiaId = "fp";
       try {
-        ruta = decodeURIComponent(new URL(url, "http://x").pathname.slice("/materia".length));
+        const u = new URL(url, "http://x");
+        ruta = decodeURIComponent(u.pathname.slice("/materia".length));
+        // Cada materia tiene su propio material: ?m=estadistica. Sin parámetro, Fundamentos.
+        const m = u.searchParams.get("m");
+        if (m) {
+          if (!MATERIAS[m]) ruta = "";
+          else materiaId = m;
+        }
       } catch {
         ruta = "";
       }
+      const MAT = MATERIAS[materiaId];
+      const BASE = MAT.carpeta ? join(PUBLICO, MAT.carpeta) : PUBLICO;
       // Solo existen estas tres cosas: escribir la dirección de otra forma no da acceso a nada más.
       if (ruta !== "/ejercicios.json" && !/^\/pdfs\/[^/]+\.pdf$/.test(ruta) && !/^\/marca\/[^/]+$/.test(ruta)) {
         res.statusCode = 404;
@@ -49,12 +60,15 @@ export function crearRutas({ API, PUBLICO, PRIVADO }) {
       }
       // El material se vende por parcial: lista y PDF dependen de quién los pide.
       if (ruta === "/ejercicios.json") {
-        const todo = JSON.parse(readFileSync(join(PUBLICO, "ejercicios.json"), "utf8"));
-        const acceso = API.accesoMaterial(req);
+        const archivoMateria = join(BASE, "ejercicios.json");
+        const todo = existsSync(archivoMateria) ? JSON.parse(readFileSync(archivoMateria, "utf8")) : { version: "", temas: [], pdfs: [] };
+        todo.materia = materiaId;
+        const acceso = API.accesoMaterial(req, materiaId);
         res.setHeader("Content-Type", "application/json");
         res.setHeader("Cache-Control", "no-store");
         // Al estudiante solo le llega la salida de ejemplo: el resto se compara en el servidor.
-        const sinRespuestas = (u) => ({ ...u, ejercicios: u.ejercicios.map((e) => ({ ...e, casos: (e.casos ?? []).map((c, i) => (i === 0 && e.tipo === "codigo" ? c : { entradas: c.entradas })) })) });
+        // De un caso numérico solo viaja lo que se muestra: su literal y su unidad, nunca el valor ni la opción correcta.
+        const sinRespuestas = (u) => ({ ...u, ejercicios: u.ejercicios.map((e) => ({ ...e, casos: (e.casos ?? []).map((c, i) => (i === 0 && e.tipo === "codigo" ? c : { entradas: c.entradas, ...(c.etiqueta ? { etiqueta: c.etiqueta } : {}), ...(c.unidad ? { unidad: c.unidad } : {}) })) })) });
         const responder = (o) => {
           const cuerpo = Buffer.from(JSON.stringify(o));
           if (!/\bgzip\b/.test(req.headers["accept-encoding"] ?? "")) return res.end(cuerpo);
@@ -63,7 +77,7 @@ export function crearRutas({ API, PUBLICO, PRIVADO }) {
           res.end(gzipSync(cuerpo));
         };
         // La ruta del curso solo existe en esta copia.
-        const rutaArchivo = join(PUBLICO, "ruta.json");
+        const rutaArchivo = join(BASE, "ruta.json");
         if (existsSync(rutaArchivo) && (acceso.todo || acceso.temas.size || acceso.bloqueadas.size)) todo.ruta = JSON.parse(readFileSync(rutaArchivo, "utf8"));
       // Un tema solo se abre en la ruta si está abierto todo lo que pide: ejercicios, apunte y cada uno de sus PDF.
       const rutaCerrada = new Set();
@@ -71,7 +85,7 @@ export function crearRutas({ API, PUBLICO, PRIVADO }) {
         for (const { tema } of todo.ruta.temas) {
           if (acceso.bloqueadas.has(tema)) continue;
           const propios = todo.pdfs.filter((p) => Number(/Tema (\d+)/.exec(p.archivo)?.[1] ?? 0) === tema);
-          const pdfCerrado = propios.some((p) => !pdfDisponible(acceso.temasPdf, p.archivo) || acceso.pdfOculto?.(p.archivo));
+          const pdfCerrado = propios.some((p) => !pdfDisponible(acceso.temasPdf, p.archivo, MAT.corte) || acceso.pdfOculto?.(p.archivo));
           if (!acceso.temas.has(tema) || acceso.rutaOculta?.has(tema) || pdfCerrado) rutaCerrada.add(tema);
         }
       }
@@ -87,6 +101,7 @@ export function crearRutas({ API, PUBLICO, PRIVADO }) {
       }
         if (acceso.todo) return responder(todo), true;
         responder({
+          materia: materiaId,
           version: todo.version,
           temas: todo.temas
             .map(sinRespuestas)
@@ -95,17 +110,18 @@ export function crearRutas({ API, PUBLICO, PRIVADO }) {
           ruta: todo.ruta,
           rutaOculta: [...rutaCerrada],
           bancoTareas: (todo.bancoTareas ?? []).map(sinRespuestas).map((u) => ({ ...u, ejercicios: u.ejercicios.filter((e) => acceso.tareas?.has(e.id)) })).filter((u) => u.ejercicios.length),
-          pdfs: todo.pdfs.filter((p) => pdfDisponible(acceso.temasPdf, p.archivo) && !acceso.pdfOculto?.(p.archivo)),
+          pdfs: todo.pdfs.filter((p) => pdfDisponible(acceso.temasPdf, p.archivo, MAT.corte) && !acceso.pdfOculto?.(p.archivo)),
           bloqueadas: todo.temas.filter((u) => acceso.bloqueadas.has(u.tema)).map((u) => ({ tema: u.tema, titulo: u.titulo, parcial: acceso.bloqueadas.get(u.tema) })),
         });
         return true;
       }
-      const archivo = archivoDentro(PUBLICO, ruta);
+      // Las imágenes de la marca son comunes a todas las materias.
+      const archivo = archivoDentro(ruta.startsWith("/marca/") ? PUBLICO : BASE, ruta);
       if (!archivo) return false;
       if (ruta.startsWith("/pdfs/")) {
-        const acceso = API.accesoMaterial(req);
+        const acceso = API.accesoMaterial(req, materiaId);
         const nombre = ruta.slice("/pdfs/".length);
-        if (!acceso.todo && !acceso.pdfsModulo?.has(nombre) && (!pdfDisponible(acceso.temasPdf, nombre) || acceso.pdfOculto?.(nombre))) {
+        if (!acceso.todo && !acceso.pdfsModulo?.has(nombre) && (!pdfDisponible(acceso.temasPdf, nombre, MAT.corte) || acceso.pdfOculto?.(nombre))) {
           res.statusCode = 403;
           res.setHeader("Content-Type", "text/plain; charset=utf-8");
           res.end("Este material no está incluido en tus parciales.");
@@ -131,6 +147,8 @@ export function crearRutas({ API, PUBLICO, PRIVADO }) {
     }
     const profesor = /^\/materia-profesor\/(soluciones|banco)\.json(?:\?|$)/.exec(url)?.[1];
     if (profesor) {
+      const m = new URL(url, "http://x").searchParams.get("m");
+      const MAT = MATERIAS[m ?? "fp"];
       res.setHeader("Content-Type", "application/json");
       res.setHeader("Cache-Control", "no-store");
       if (!API.esProfesor(req)) {
@@ -138,7 +156,13 @@ export function crearRutas({ API, PUBLICO, PRIVADO }) {
         res.end(JSON.stringify({ error: "Solo el profesor." }));
         return true;
       }
-      res.end(readFileSync(join(PRIVADO, `${profesor}.json`)));
+      if (!MAT) {
+        res.statusCode = 404;
+        res.end(JSON.stringify({ error: "Materia desconocida." }));
+        return true;
+      }
+      const archivoPrivado = join(PRIVADO, MAT.privado, `${profesor}.json`);
+      res.end(existsSync(archivoPrivado) ? readFileSync(archivoPrivado) : profesor === "banco" ? "[]" : "{}");
       return true;
     }
     return false;

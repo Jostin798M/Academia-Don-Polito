@@ -3,7 +3,7 @@ import { ControlSeccion, SelectorParcial } from "./Parciales";
 import { Selector } from "../Selector";
 import { useEffect, useState } from "react";
 import { ejecutarPython } from "../../python/client";
-import { normalizar } from "../practica/modelo";
+import { materiaIdAtom, normalizar } from "../practica/modelo";
 import { backend, conDatos, nuevoId, recargarDatos, datosAtom } from "./almacen";
 import { avisosDeReglas } from "./evaluar";
 import { EnLinea, Toma } from "./ExamenEstudiante";
@@ -167,7 +167,7 @@ function Editor({ inicial, conIntentos, volver, previa }: { inicial: Examen; con
     volver();
   };
   const abrirBanco = async () => {
-    const r = await fetch("/materia-profesor/banco.json");
+    const r = await fetch(`/materia-profesor/banco.json${materiaIdAtom.get() === "fp" ? "" : `?m=${materiaIdAtom.get()}`}`);
     setBanco(r.ok ? ((await r.json()) as Pregunta[]) : []);
   };
   return (

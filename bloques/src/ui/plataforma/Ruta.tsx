@@ -1,7 +1,7 @@
-// Ruta del curso: los 16 temas en orden de clase. Un apartado se completa cuando se hace todo lo que pide: leer, abrir y resolver.
+// Ruta del curso: los temas de su materia en orden de clase. Un apartado se completa cuando se hace todo lo que pide: leer, abrir y resolver.
 import { useState } from "react";
 import { Icon } from "../icons";
-import { claveApunte, clavePdf, materiaAtom, progresoAtom, type ApartadoRuta } from "../practica/modelo";
+import { claveApunte, clavePdf, materiaAtom, progresoAtom, urlPdf, type ApartadoRuta } from "../practica/modelo";
 import { apartadoDestinoAtom, navegarCurso, navegarPractica, useAtom } from "../state";
 import { datosAtom, sesionAtom } from "./almacen";
 import { Hoja } from "./Hoja";
@@ -203,7 +203,7 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
               <ul className="rt-ejercicios">
                 {refuerzo.pdfs.map((p) => (
                   <li key={p.archivo}>
-                    <a href={`/materia/pdfs/${encodeURIComponent(p.archivo)}`} target="_blank" rel="noreferrer">
+                    <a href={urlPdf(p.archivo)} target="_blank" rel="noreferrer">
                       <Marca si={visto(clavePdf(p.archivo))} />
                       <span>{p.grupo === "Guías" ? "Guía del tema" : "Hoja de ejercicios"}</span>
                       <small className="muted">PDF</small>
@@ -295,7 +295,7 @@ export function Ruta({ curso, profesor }: { curso: Paralelo; profesor: boolean }
                 )}
                 {abiertoEstado !== "oculto" && diapositivasDe(abierto.tema) && (
                   <li>
-                    <a href={`/materia/pdfs/${encodeURIComponent(diapositivasDe(abierto.tema)!.archivo)}`} target="_blank" rel="noreferrer">
+                    <a href={urlPdf(diapositivasDe(abierto.tema)!.archivo)} target="_blank" rel="noreferrer">
                       <Marca si={visto(clavePdf(diapositivasDe(abierto.tema)!.archivo))} />
                       <span>Abrir las diapositivas del tema</span>
                       <small className="muted">PDF</small>

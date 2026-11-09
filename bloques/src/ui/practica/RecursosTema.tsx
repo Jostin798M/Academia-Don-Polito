@@ -1,6 +1,6 @@
 // Los PDF de cada tema, en una tarjeta por tema y un recuadro por tipo, para distinguir de un vistazo diapositivas, guía y hoja.
 import type { ReactNode } from "react";
-import { pdfsPorTema, type PdfPublicado } from "./modelo";
+import { pdfsPorTema, urlPdf, type PdfPublicado } from "./modelo";
 
 const TIPOS: Record<string, { clase: string; ayuda: string; icono: ReactNode }> = {
   Diapositivas: {
@@ -51,7 +51,7 @@ export function RecursosPorTema({ pdfs, acciones, oculto }: { pdfs: PdfPublicado
               const tipo = TIPOS[p.grupo];
               return (
                 <div key={p.archivo} className={`rc-recurso ${tipo?.clase ?? ""}${oculto?.(p.archivo) ? " oc-apagado" : ""}`}>
-                  <a className="rc-enlace" href={`/materia/pdfs/${encodeURIComponent(p.archivo)}`} target="_blank" rel="noreferrer">
+                  <a className="rc-enlace" href={urlPdf(p.archivo)} target="_blank" rel="noreferrer">
                     <span className="rc-icono" aria-hidden="true">
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                         {tipo?.icono ?? <path d="M7 3h7l5 5v13H7z" />}

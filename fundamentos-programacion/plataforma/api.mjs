@@ -4,6 +4,7 @@ import { createCipheriv, createDecipheriv, createHash, pbkdf2, randomBytes, timi
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { promisify } from "node:util";
+import { MATERIAS, materiaDe, parcialDeTema } from "./materias.mjs";
 import { validarClave } from "../../bloques/src/ui/plataforma/reglasClave.ts";
 import { estadoExamen, iniciarIntento, intentosDe, puedeVerCorrectas, puedeVerResultados, puntajePregunta, puntosExamen, resultadoIntento } from "../../bloques/src/ui/plataforma/examenes.ts";
 
@@ -21,7 +22,6 @@ const MAX_HISTORIAL = 50; // Dispositivos recordados por cuenta.
 const VENTANA_IP_MS = 15 * 60_000;
 const LIMITE_CUERPO = 8 * 1024 * 1024;
 const CLAVE_DEMO = "demo1234";
-const parcialDeTema = (p, u) => p.parcialTemas?.[u] ?? (u <= 12 ? "p1" : "p2");
 const VACIO = () => ({ paralelos: [], tareas: [], entregas: [], examenes: [], intentos: [] });
 
 const normalizar = (c) => String(c ?? "").trim().toLowerCase();
@@ -71,15 +71,20 @@ class ErrorApi extends Error {
  * dentro de una transacción y guarda solo lo que cambió: varias copias de la función nunca se pisan.
  */
 export function crearApi({ archivo, llaveArchivo, llaveHex, cuentaInicial, pruebas = false, material, almacen, leerEjercicios }) {
-  // El tema de cada ejercicio y de cada enunciado de tarea, según el material publicado.
-  let temasDeEjercicios;
-  const temaDeEjercicio = (id) => {
-    if (!temasDeEjercicios) {
-      const todo = leerEjercicios?.() ?? {};
-      temasDeEjercicios = new Map([...(todo.temas ?? []), ...(todo.bancoTareas ?? [])].flatMap((t) => t.ejercicios.map((e) => [e.id, t.tema])));
+  // El tema, la materia y el tipo (práctica o tarea) de cada ejercicio publicado, en todas las materias.
+  let infoEjercicios;
+  const infoEjercicio = (id) => {
+    if (!infoEjercicios) {
+      infoEjercicios = new Map();
+      for (const m of Object.keys(MATERIAS)) {
+        const todo = leerEjercicios?.(m) ?? {};
+        for (const t of todo.temas ?? []) for (const e of t.ejercicios) infoEjercicios.set(e.id, { tema: t.tema, materia: m, practica: true });
+        for (const t of todo.bancoTareas ?? []) for (const e of t.ejercicios) infoEjercicios.set(e.id, { tema: t.tema, materia: m, practica: false });
+      }
     }
-    return temasDeEjercicios.get(id) ?? 0;
+    return infoEjercicios.get(id);
   };
+  const temaDeEjercicio = (id) => infoEjercicio(id)?.tema ?? 0;
   const inicial = () => ({ cuentas: {}, sesiones: {}, datos: VACIO(), temporales: {}, fallos: {}, apuntes: {}, formularios: [], historial: {}, comentarios: [] });
   let estado = inicial();
   if (!almacen && !pruebas && existsSync(archivo)) estado = { ...inicial(), ...JSON.parse(readFileSync(archivo, "utf8")) };
@@ -322,16 +327,16 @@ export function crearApi({ archivo, llaveArchivo, llaveHex, cuentaInicial, prueb
     };
   }
 
-  /** Lo que una sesión puede ver del material: todo, nada o sus temas. */
-  function accesoMaterial(req) {
+  /** Lo que una sesión puede ver del material de una materia: todo, nada o sus temas. */
+  function accesoMaterial(req, materiaId = "fp") {
     const s = sesionDe(req, false);
     if (!s || s.cuenta.debeCambiar) return { temas: new Set(), bloqueadas: new Map() };
     if (s.cuenta.rol === "profesor") return { todo: true };
     const temas = new Set();
     const temasPdf = new Set();
     const bloqueadas = new Map();
-    const cursos = (estado.datos.paralelos ?? []).filter((p) => !p.archivado && p.estudiantes?.some((e) => e.correo === s.correo));
-    for (let u = 1; u <= 16; u++) {
+    const cursos = (estado.datos.paralelos ?? []).filter((p) => !p.archivado && materiaDe(p).id === materiaId && p.estudiantes?.some((e) => e.correo === s.correo));
+    for (let u = 1; u <= (MATERIAS[materiaId] ?? MATERIAS.fp).temas; u++) {
       for (const p of cursos) {
         const parcial = parcialDeTema(p, u);
         if (!parcialesDe(p, s.correo).has(parcial)) {
@@ -480,6 +485,29 @@ export function crearApi({ archivo, llaveArchivo, llaveHex, cuentaInicial, prueb
     if (url.protocol !== "https:") throw new ErrorApi(400, "Escribe un enlace completo que empiece con https://");
     return { url: url.href, horario: String(c.horario ?? "").trim().slice(0, 120) };
   }
+  /** Lecturas posibles de un número escrito por el estudiante: coma decimal, fracción (3/8) o porcentaje («12,5 %» vale 12,5 y 0,125). */
+  const leerNumeros = (t) => {
+    const x = String(t ?? "").trim().replace(/\s+/g, "").replace(",", ".");
+    const fraccion = /^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/.exec(x);
+    if (fraccion) return Number(fraccion[2]) === 0 ? [] : [Number(fraccion[1]) / Number(fraccion[2])];
+    if (/%$/.test(x)) {
+      const n = Number(x.slice(0, -1));
+      return x.length > 1 && Number.isFinite(n) ? [n, n / 100] : [];
+    }
+    return x === "" || !Number.isFinite(Number(x)) ? [] : [Number(x)];
+  };
+  /** Un caso numérico acepta el valor dentro de su tolerancia (absoluta); uno de opción, solo la opción correcta. */
+  const respuestaCorrecta = (tipo, caso, dada) => {
+    if (tipo === "opcion") return dada !== undefined && dada !== null && String(dada) === String(caso.correcta);
+    // Algunos casos admiten otro valor válido: por ejemplo, un cuartil calculado con otra regla de interpolación.
+    const validos = [caso.valor, ...(Array.isArray(caso.otros) ? caso.otros : [])].map(Number).filter(Number.isFinite);
+    if (!validos.length) return false;
+    const leidos = leerNumeros(dada);
+    return validos.some((v) => {
+      const tol = Number(caso.tolerancia ?? Math.max(Math.abs(v) * 0.005, 0.0005));
+      return leidos.some((n) => Math.abs(n - v) <= tol + 1e-12);
+    });
+  };
   const normalizarSalida = (t) => String(t ?? "").split("\n").map((l) => l.trimEnd()).join("\n").trimEnd();
   const soloParciales = (v) => (Array.isArray(v) ? v.filter((x) => x === "p1" || x === "p2") : []);
   function formularioAbierto(token) {
@@ -834,13 +862,20 @@ export function crearApi({ archivo, llaveArchivo, llaveHex, cuentaInicial, prueb
     // La salida esperada no viaja al navegador del estudiante: aquí solo se dice si coincide.
     "POST /comprobar": async (req, _res, b) => {
       exigir(req);
-      const acceso = accesoMaterial(req);
-      const todo = leerEjercicios();
+      const info = infoEjercicio(String(b.id ?? ""));
+      if (!info) throw new ErrorApi(404, "No encontrado.");
+      const acceso = accesoMaterial(req, info.materia);
+      const todo = leerEjercicios(info.materia);
       const tema = [...todo.temas, ...(todo.bancoTareas ?? [])].find((u) => u.ejercicios.some((e) => e.id === b.id));
       const ejercicio = tema?.ejercicios.find((e) => e.id === b.id);
       if (!ejercicio) throw new ErrorApi(404, "No encontrado.");
-      const permitido = acceso.todo || acceso.ejerciciosModulo?.has(b.id) || acceso.tareas?.has(b.id) || (b.id[0] === "u" && acceso.temas?.has(tema.tema));
+      const permitido = acceso.todo || acceso.ejerciciosModulo?.has(b.id) || acceso.tareas?.has(b.id) || (info.practica && acceso.temas?.has(tema.tema));
       if (!permitido) throw new ErrorApi(403, "Este ejercicio no está disponible para ti.");
+      // Respuesta numérica o de opción: la respuesta correcta nunca sale del servidor.
+      if (ejercicio.tipo === "numerica" || ejercicio.tipo === "opcion") {
+        const respuestas = Array.isArray(b.respuestas) ? b.respuestas : [];
+        return { casos: ejercicio.casos.map((c, i) => ({ bien: respuestaCorrecta(ejercicio.tipo, c, respuestas[i]) })) };
+      }
       const salidas = Array.isArray(b.salidas) ? b.salidas : [];
       return { casos: ejercicio.casos.map((c, i) => ({ bien: normalizarSalida(salidas[i]) === normalizarSalida(c.esperada) })) };
     },

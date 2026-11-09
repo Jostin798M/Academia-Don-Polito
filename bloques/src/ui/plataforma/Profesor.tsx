@@ -539,7 +539,7 @@ export function Revisar({ datos, materia, paralelo, tareaId, correo, cambiar, vo
   const estudiante = paralelo.estudiantes.find((e) => e.correo === correo);
   const [soluciones, setSoluciones] = useState<Record<string, Solucion>>({});
   useEffect(() => {
-    void fetch("/materia-profesor/soluciones.json")
+    void fetch(`/materia-profesor/soluciones.json${paralelo.materiaId && paralelo.materiaId !== "fp" ? `?m=${paralelo.materiaId}` : ""}`)
       .then((r) => (r.ok ? r.json() : {}))
       .then(setSoluciones)
       .catch(() => setSoluciones({}));

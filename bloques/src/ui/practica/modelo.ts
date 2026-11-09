@@ -4,10 +4,14 @@ import { comprobarSesion } from "../plataforma/cuentas";
 import { sesionAtom } from "../plataforma/almacen";
 import { createAtom, readPref, writePref } from "../state";
 
-export type TipoEjercicio = "codigo" | "traza" | "pregunta";
+export type TipoEjercicio = "codigo" | "traza" | "pregunta" | "numerica" | "opcion";
 
 export interface Caso {
   entradas: string[];
+  /** Ejercicio numérico o de opción: qué se pregunta en este caso («a) La media»). La respuesta solo la tiene el servidor. */
+  etiqueta?: string;
+  /** Unidad o formato esperado, como pista: «%», «dólares», «4 decimales». */
+  unidad?: string;
   esperada?: string;
 }
 
@@ -28,6 +32,12 @@ export interface Ejercicio {
   sinUsar?: string[];
   exige?: string[];
   casos: Caso[];
+  /** Ejercicio de opción: las opciones, en orden. Cada caso dice cuál es la correcta (solo en el servidor). */
+  opciones?: string[];
+  /** Datos del enunciado en forma de tabla: primera fila, encabezados. */
+  tabla?: string[][];
+  /** Ecuación o expresión que acompaña al enunciado, en TeX. */
+  formula?: string;
 }
 
 export interface Tema {
@@ -52,6 +62,8 @@ export interface ApartadoRuta {
 }
 
 export interface Materia {
+  /** De qué materia es este material: «fp» o «estadistica». */
+  materia?: string;
   temas: Tema[];
   pdfs: PdfPublicado[];
   /** Enunciados de tareas, distintos de la práctica. Un estudiante solo recibe los que tiene asignados. */
@@ -64,15 +76,35 @@ export interface Materia {
 }
 
 export const materiaAtom = createAtom<Materia | null>(null);
+/** La materia que se está mostrando: la del curso abierto. Cambiarla vuelve a pedir su material. */
+export const materiaIdAtom = createAtom<string>("fp");
+/** Las prácticas de Estadística empiezan por «es» y sus tareas por «et»; las de Fundamentos, por «u» y «t». */
+export const materiaDeEjercicio = (id: string) => (/^e[st]\d/.test(id) ? "estadistica" : "fp");
+const parametro = (id: string) => (id === "fp" ? "" : `?m=${encodeURIComponent(id)}`);
+/** Dirección de un PDF de la materia que se está mostrando. */
+export const urlPdf = (archivo: string, materia = materiaIdAtom.get()) => `/materia/pdfs/${encodeURIComponent(archivo)}${parametro(materia)}`;
 /** Hasta saber si este servidor es una plataforma, no se muestra nada: ni apuntes privados un instante. */
 export const plataformaListaAtom = createAtom<boolean>(false);
 
 /** Solo aparece la sección si este servidor publica ejercicios. */
 async function leerMateria() {
-  const r = await fetch("/materia/ejercicios.json");
+  const id = materiaIdAtom.get();
+  const r = await fetch(`/materia/ejercicios.json${parametro(id)}`);
   if (!r.ok || !r.headers.get("content-type")?.includes("json")) return;
-  materiaAtom.set((await r.json()) as Materia);
+  const m = (await r.json()) as Materia;
+  // Si mientras tanto se cambió de materia, esta respuesta ya no sirve.
+  if (materiaIdAtom.get() === id) materiaAtom.set({ ...m, materia: m.materia ?? id });
 }
+
+/** Muestra la materia de un curso: pide su material si no es la que ya está cargada. */
+export function usarMateria(id: string) {
+  if (materiaIdAtom.get() === id && (materiaAtom.get()?.materia ?? "fp") === id) return;
+  materiaIdAtom.set(id);
+  void leerMateria().catch(() => {});
+}
+
+/** El material cargado corresponde a esta materia (mientras llega la otra, se muestra un esqueleto). */
+export const materiaLista = (m: Materia | null, id: string): m is Materia => !!m && (m.materia ?? "fp") === id;
 
 export async function cargarMateria() {
   try {
@@ -166,7 +198,8 @@ export function pdfsPorTema(pdfs: PdfPublicado[]): { tema: number; titulo: strin
 
 // ---- Lo que el estudiante abrió y leyó, para completar la ruta ----
 
-export const claveApunte = (apartado: string) => `visto:apunte:${apartado}`;
+/** Las dos materias tienen un apartado «1.1»: el de Estadística lleva el nombre de su materia en la clave. */
+export const claveApunte = (apartado: string, materia = materiaIdAtom.get()) => (materia === "fp" ? `visto:apunte:${apartado}` : `visto:apunte:${materia}:${apartado}`);
 export const clavePdf = (archivo: string) => `visto:pdf:${archivo}`;
 export function marcarVisto(clave: string) {
   if (progresoAtom.get()[clave]?.estado !== "resuelto") actualizarProgreso(clave, { estado: "resuelto" });
@@ -179,7 +212,7 @@ if (typeof document !== "undefined") {
       tipo,
       (ev) => {
         const enlace = (ev.target as Element | null)?.closest?.('a[href^="/materia/pdfs/"]');
-        if (enlace) marcarVisto(clavePdf(decodeURIComponent(enlace.getAttribute("href")!.slice("/materia/pdfs/".length))));
+        if (enlace) marcarVisto(clavePdf(decodeURIComponent(enlace.getAttribute("href")!.split("?")[0].slice("/materia/pdfs/".length))));
       },
       true,
     );

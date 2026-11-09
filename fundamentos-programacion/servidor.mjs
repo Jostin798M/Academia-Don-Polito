@@ -7,6 +7,7 @@ import { createHash, pbkdf2Sync, randomBytes } from "node:crypto";
 import { crearApi } from "./plataforma/api.mjs";
 import { conMarca, materialDelProfesor, scriptsDeLaPagina } from "./plataforma/pagina.mjs";
 import { crearRutas, TIPOS } from "./plataforma/rutas.mjs";
+import { leerMateriaPublicada } from "./plataforma/materias.mjs";
 import { cabeceras, esWorkerPdf } from "./plataforma/seguridad.mjs";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { createServer as crearHttp } from "node:http";
@@ -31,7 +32,7 @@ function cuentaInicial() {
   const ruta = join(PRIVADO, "admin.json");
   return existsSync(ruta) ? JSON.parse(readFileSync(ruta, "utf8")) : null;
 }
-const API = crearApi({ archivo: join(PRIVADO, "servidor.json"), llaveArchivo: join(PRIVADO, "servidor.key"), cuentaInicial, pruebas: PRUEBAS, leerEjercicios: () => JSON.parse(readFileSync(join(AQUI, "plataforma", "publico", "ejercicios.json"), "utf8")), material: materialDelProfesor });
+const API = crearApi({ archivo: join(PRIVADO, "servidor.json"), llaveArchivo: join(PRIVADO, "servidor.key"), cuentaInicial, pruebas: PRUEBAS, leerEjercicios: (m = "fp") => leerMateriaPublicada(join(AQUI, "plataforma", "publico"), m), material: materialDelProfesor });
 const { createServer, build } = await import(pathToFileURL(join(BLOQUES, "node_modules/vite/dist/node/index.js")).href);
 
 

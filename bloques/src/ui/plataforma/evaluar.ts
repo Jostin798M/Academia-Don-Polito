@@ -25,6 +25,19 @@ async function comprobarEnServidor(id: string, salidas: string[]) {
 }
 
 export async function revisarEjercicio(e: Ejercicio, codigo: string, alCambiar?: EstadoCallback): Promise<Revision> {
+  // Numérica u opción: solo el servidor conoce la respuesta.
+  if (e.tipo === "numerica" || e.tipo === "opcion") {
+    let respuestas: string[] = [];
+    try {
+      const v = JSON.parse(codigo);
+      if (Array.isArray(v)) respuestas = v.map((x) => String(x ?? ""));
+    } catch {
+      respuestas = [];
+    }
+    const r = await api<{ casos: { bien: boolean }[] }>("/api/comprobar", { id: e.id, respuestas });
+    const casos = e.casos.map((c, i) => ({ entradas: [], esperada: "", obtenida: respuestas[i] ?? "", error: null, bien: !!r.casos[i]?.bien, etiqueta: c.etiqueta }));
+    return { aprobado: casos.length > 0 && casos.every((c) => c.bien), avisos: [], casos };
+  }
   if (e.tipo === "traza") {
     const esperada = e.casos[0].esperada;
     const bien = esperada === undefined ? (await comprobarEnServidor(e.id, [codigo]))[0] : normalizar(codigo) === normalizar(esperada);

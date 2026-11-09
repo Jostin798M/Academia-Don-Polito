@@ -9,6 +9,7 @@ import type { AnyRecord, Block, BlockType, ID } from "./types";
 import { computeSheet, usedArea, type SheetData } from "../sheet/engine";
 import { addr as sheetAddr, colName as sheetCol } from "../sheet/address";
 import { formatValue } from "../sheet/format";
+import { DEFAULT_STAT_OPTS, parsePasted, STAT_KINDS, type StatData, type StatKind } from "../stats/model";
 
 const titleOf = (id: ID) => pageTitle(getBlock(id)) || "Sin título";
 
@@ -256,6 +257,45 @@ interface Parsed {
   lang?: string;
   src?: string;
   indent: number;
+  /** Llamada y desplegable: los bloques de adentro. */
+  children?: Parsed[];
+  icon?: string;
+  open?: boolean;
+  sheet?: SheetData;
+  stat?: StatData;
+}
+
+/** Tabla con barras («| a | b |»): pasa a hoja de cálculo; la fila «|---|» separa el encabezado. Las celdas «=…» son fórmulas. */
+function tablaAHoja(lineas: string[]): SheetData {
+  const celdas = (l: string) => l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim().replace(/\\\|/g, "|"));
+  const filas = lineas.filter((l) => !/^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(l.trim())).map(celdas);
+  const encabezado = lineas.length > 1 && /^\|?\s*:?-{2,}/.test(lineas[1].trim());
+  const cols = Math.max(...filas.map((f) => f.length));
+  const cells: SheetData["cells"] = {};
+  filas.forEach((f, r) => f.forEach((v, c) => v && (cells[sheetAddr(r, c)] = { v })));
+  return { rows: Math.max(filas.length, 2), cols: Math.max(cols, 1), cells, headerRow: encabezado };
+}
+
+/** «```grafico histogram»: líneas «titulo: …» y «opciones: {json}» opcionales y después la tabla (separada por comas o tabuladores). */
+function textoAGrafico(tipo: string, lineas: string[]): StatData | null {
+  const kind = (STAT_KINDS.find((k) => k.kind === tipo || k.aliases.includes(tipo))?.kind ?? null) as StatKind | null;
+  if (!kind) return null;
+  let title: string | undefined;
+  let opts = { ...DEFAULT_STAT_OPTS[kind] };
+  const datos: string[] = [];
+  for (const l of lineas) {
+    const m = /^(titulo|opciones):\s*(.*)$/i.exec(l.trim());
+    if (m && m[1].toLowerCase() === "titulo") title = m[2];
+    else if (m) {
+      try {
+        opts = { ...opts, ...JSON.parse(m[2]) };
+      } catch {
+        // Opciones mal escritas: se usan las de siempre.
+      }
+    } else if (l.trim()) datos.push(l.replace(/,\s*/g, "\t"));
+  }
+  const table = parsePasted(datos.join("\n"), true);
+  return table ? { kind, title, table, opts } : null;
 }
 
 function parseLines(md: string): Parsed[] {
@@ -267,7 +307,33 @@ function parseLines(md: string): Parsed[] {
     const line = raw.trim();
     if (!line) continue;
     let m: RegExpExecArray | null;
-    if ((m = /^```\s*([\w+#-]*)/.exec(line))) {
+    if ((m = /^:::\s*(llamada|desplegable|desplegable-abierto)\b\s*(.*)$/.exec(line))) {
+      // Bloque contenedor hasta su «:::» (se pueden anidar).
+      const body: string[] = [];
+      let nivel = 1;
+      while (++i < lines.length) {
+        const t = lines[i].trim();
+        if (/^:::\s*\S/.test(t)) nivel++;
+        else if (t === ":::" && --nivel === 0) break;
+        body.push(lines[i]);
+      }
+      const hijos = parseLines(body.join("\n"));
+      if (m[1] === "llamada") {
+        const [icono, ...resto] = m[2].trim().split(/\s+/);
+        // El primer párrafo es el texto de la llamada; lo demás va adentro.
+        const primero = hijos[0]?.type === "text" ? hijos.shift()! : null;
+        out.push({ type: "callout", text: [resto.join(" "), primero?.text ?? ""].filter(Boolean).join(" "), icon: icono || "💡", children: hijos, indent: 0 });
+      } else out.push({ type: "toggle", text: m[2].trim(), open: m[1] === "desplegable-abierto", children: hijos, indent: 0 });
+    } else if ((m = /^```\s*grafico\s+(\w+)/.exec(line))) {
+      const body: string[] = [];
+      while (++i < lines.length && !lines[i].trim().startsWith("```")) body.push(lines[i]);
+      const stat = textoAGrafico(m[1], body);
+      if (stat) out.push({ type: "stat_chart", text: "", stat, indent: 0 });
+    } else if (/^\|.*\|$/.test(line)) {
+      const body = [line];
+      while (i + 1 < lines.length && /^\|.*\|$/.test(lines[i + 1].trim())) body.push(lines[++i].trim());
+      out.push({ type: "sheet", text: "", sheet: tablaAHoja(body), indent: 0 });
+    } else if ((m = /^```\s*([\w+#-]*)/.exec(line))) {
       const body: string[] = [];
       while (++i < lines.length && !lines[i].trim().startsWith("```")) body.push(lines[i]);
       out.push({ type: "code", text: body.join("\n"), lang: m[1] || "plain", indent: 0 });
@@ -301,10 +367,16 @@ function parseLines(md: string): Parsed[] {
 
 /** Crea los bloques de `md` dentro de `parentId`. Devuelve las operaciones (sin aplicar). */
 export function markdownToOps(md: string, parentId: ID): { ops: Operation[]; topIds: ID[] } {
-  const items = parseLines(md);
-  const ops: Operation[] = [];
-  const topIds: ID[] = [];
   const blocks = new Map<ID, Block>();
+  const topIds = construir(parseLines(md), parentId, blocks);
+  const ops: Operation[] = [];
+  for (const b of blocks.values()) ops.push(setOp("block", b.id, [], b));
+  return { ops, topIds };
+}
+
+/** Crea los bloques de `items` dentro de `parentId` (las llamadas y desplegables, con sus hijos). Devuelve los de primer nivel. */
+function construir(items: Parsed[], parentId: ID, blocks: Map<ID, Block>): ID[] {
+  const topIds: ID[] = [];
   // Pila de (indentación, bloque) para anidar listas.
   const stack: { indent: number; id: ID }[] = [];
   for (const it of items) {
@@ -314,19 +386,23 @@ export function markdownToOps(md: string, parentId: ID): { ops: Operation[]; top
       properties: {
         ...(it.type === "code" || it.type === "equation" ? { title: it.text ? [[it.text]] : [] } : it.text ? { title: fromMarkdown(it.text) } : {}),
         ...(it.type === "to_do" ? { checked: !!it.checked } : {}),
+        ...(it.sheet ? { sheet: it.sheet } : {}),
+        ...(it.stat ? { stat: it.stat } : {}),
       },
       format: {
         ...(it.lang ? { code_language: it.lang } : {}),
         ...(it.src ? { display_source: it.src } : {}),
+        ...(it.icon ? { callout_icon: it.icon } : {}),
+        ...(it.open ? { toggle_open: true } : {}),
       },
     });
     blocks.set(b.id, b);
     if (parent === parentId) topIds.push(b.id);
     else blocks.get(parent)!.content.push(b.id);
+    if (it.children?.length) b.content.push(...construir(it.children, b.id, blocks));
     if (["bulleted_list", "numbered_list", "to_do"].includes(it.type)) stack.push({ indent: it.indent, id: b.id });
   }
-  for (const b of blocks.values()) ops.push(setOp("block", b.id, [], b));
-  return { ops, topIds };
+  return topIds;
 }
 
 export function importMarkdownAsPage(md: string, fileName: string): Block {

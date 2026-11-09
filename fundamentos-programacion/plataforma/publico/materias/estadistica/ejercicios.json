@@ -1,0 +1,1158 @@
+{
+ "version": "242f7a0930a9",
+ "temas": [
+  {
+   "tema": 1,
+   "titulo": "Datos, variables y tabulación",
+   "indicacion": "Resuelve con lo visto hasta el Tema 1. Usa 4 decimales si no se indica otra cosa.",
+   "referencia": [
+    [
+     "Frecuencias",
+     [
+      "$h_i = f_i / n$",
+      "$F_i = F_{i-1} + f_i$",
+      "$H_i = F_i / n$"
+     ]
+    ],
+    [
+     "Agrupar",
+     [
+      "$k = 1 + 3.322\\log_{10} n$",
+      "$R = x_{(n)} - x_{(1)}$",
+      "$AC = R/k$",
+      "$m_i = (L_i + L_{i+1})/2$"
+     ]
+    ]
+   ],
+   "ejercicios": [
+    {
+     "id": "es1-01",
+     "nivel": "Fácil",
+     "tema": "1.1",
+     "titulo": "Población objetivo",
+     "enunciado": "Un municipio estudia el gasto mensual en transporte de los hogares de la parroquia Tarqui que tienen al menos un estudiante universitario. Encuesta a 200 de esos hogares. ¿Cuál es la población?",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "Todos los hogares de la parroquia Tarqui que tienen al menos un estudiante universitario",
+      "Los 200 hogares encuestados",
+      "Todos los hogares de Guayaquil",
+      "Cada estudiante universitario de Tarqui"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es1-02",
+     "nivel": "Fácil",
+     "tema": "1.1",
+     "titulo": "Unidad de investigación",
+     "enunciado": "En el mismo estudio del gasto en transporte de los hogares de Tarqui con al menos un universitario, ¿cuál es la unidad de investigación?",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "Cada hogar de Tarqui con al menos un estudiante universitario",
+      "La parroquia Tarqui",
+      "El gasto mensual en transporte",
+      "Los 200 hogares encuestados"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es1-03",
+     "nivel": "Fácil",
+     "tema": "1.1",
+     "titulo": "Parámetro o estimador",
+     "enunciado": "Una cadena de farmacias revisa 120 facturas elegidas al azar entre las 18 000 del mes y encuentra que el 7,5 % tiene algún error. El número 7,5 % es:",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "Un estimador, porque se calculó con la muestra de 120 facturas",
+      "Un parámetro, porque describe a todas las facturas del mes",
+      "Una variable cualitativa",
+      "Una cantidad determinística"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es1-04",
+     "nivel": "Intermedio",
+     "tema": "1.1",
+     "titulo": "Determinística o estocástica",
+     "enunciado": "¿Cuál de estas cantidades es estocástica?",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "El número de clientes que entrarán mañana a una agencia bancaria",
+      "El número de provincias del Ecuador",
+      "La cantidad de días de febrero de 2027",
+      "El número de lados de un hexágono"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es1-05",
+     "nivel": "Fácil",
+     "tema": "1.2",
+     "titulo": "Clasifica la variable",
+     "enunciado": "La variable «número de veces que un estudiante visitó la biblioteca este mes» es:",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "Cuantitativa discreta",
+      "Cuantitativa continua",
+      "Cualitativa ordinal",
+      "Cualitativa nominal"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es1-06",
+     "nivel": "Intermedio",
+     "tema": "1.2",
+     "titulo": "Escala de medición",
+     "enunciado": "La temperatura de un laboratorio, medida en grados Celsius, está en escala:",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "De intervalo",
+      "De razón",
+      "Ordinal",
+      "Nominal"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es1-07",
+     "nivel": "Intermedio",
+     "tema": "1.2",
+     "titulo": "Un número que no es cantidad",
+     "enunciado": "Una encuesta registra el nivel de satisfacción como 1 = insatisfecho, 2 = neutral y 3 = satisfecho. La variable es:",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "Cualitativa ordinal",
+      "Cuantitativa discreta",
+      "Cuantitativa continua",
+      "Cualitativa nominal"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es1-08",
+     "nivel": "Fácil",
+     "tema": "1.3",
+     "titulo": "Lee la tabla de visitas",
+     "enunciado": "La tabla muestra cuántas veces visitaron la biblioteca 50 estudiantes durante un mes.",
+     "prohibir": [],
+     "tabla": [
+      [
+       "Visitas al mes",
+       "Estudiantes"
+      ],
+      [
+       "0",
+       "7"
+      ],
+      [
+       "1",
+       "12"
+      ],
+      [
+       "2",
+       "15"
+      ],
+      [
+       "3",
+       "10"
+      ],
+      [
+       "4",
+       "6"
+      ]
+     ],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Frecuencia relativa de 2 visitas, $h_3$",
+       "valor": 0.3,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Frecuencia acumulada $F_3$ (hasta 2 visitas)",
+       "valor": 34.0,
+       "tolerancia": 0.0
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Proporción de estudiantes con al menos 3 visitas",
+       "valor": 0.32,
+       "tolerancia": 0.0006
+      }
+     ]
+    },
+    {
+     "id": "es1-09",
+     "nivel": "Intermedio",
+     "tema": "1.3",
+     "titulo": "Completa la tabla de películas",
+     "enunciado": "En una tabla de 155 películas agrupadas por su razón ganancia/costo (%), la clase $[40, 60)$ tiene $f = 18$ y la frecuencia acumulada de la clase anterior es $F = 129$. La clase $[60, 80)$ tiene $f = 7$.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $F$ de la clase $[40, 60)$",
+       "valor": 147.0,
+       "tolerancia": 0.0
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $H$ de la clase $[40, 60)$, en %",
+       "valor": 94.83870967741936,
+       "tolerancia": 0.06,
+       "unidad": "%"
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Porcentaje de películas con razón de 60 % o más",
+       "valor": 5.161290322580645,
+       "tolerancia": 0.06,
+       "unidad": "%"
+      }
+     ]
+    },
+    {
+     "id": "es1-10",
+     "nivel": "Fácil",
+     "tema": "1.3",
+     "titulo": "Acumular o no acumular",
+     "enunciado": "Con la tabla del medio de transporte de 40 estudiantes, ¿qué afirmación es correcta?",
+     "prohibir": [],
+     "tabla": [
+      [
+       "Transporte",
+       "fᵢ"
+      ],
+      [
+       "Bus",
+       "16"
+      ],
+      [
+       "Metrovía",
+       "9"
+      ],
+      [
+       "Auto",
+       "7"
+      ],
+      [
+       "Bicicleta o a pie",
+       "5"
+      ],
+      [
+       "Moto",
+       "3"
+      ]
+     ],
+     "tipo": "opcion",
+     "opciones": [
+      "No tiene sentido calcular $F_i$, porque la variable es nominal y sus categorías no tienen orden",
+      "$F_3 = 32$ significa que 32 estudiantes usan como máximo auto",
+      "La frecuencia relativa del bus es 16",
+      "Las $h_i$ suman 40"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es1-11",
+     "nivel": "Fácil",
+     "tema": "1.4",
+     "titulo": "Clases según Sturges",
+     "enunciado": "Se registró el peso (kg) de 60 mochilas. El dato menor es 2,1 kg y el mayor 9,8 kg.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $k$ según Sturges, sin redondear (2 decimales)",
+       "valor": 6.907018453774464,
+       "tolerancia": 0.01
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Número de clases (entero más cercano)",
+       "valor": 7.0,
+       "tolerancia": 0.0
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Ancho de clase sin redondear, con ese número de clases (3 decimales)",
+       "valor": 1.1,
+       "tolerancia": 0.002,
+       "unidad": "kg"
+      }
+     ]
+    },
+    {
+     "id": "es1-12",
+     "nivel": "Intermedio",
+     "tema": "1.4",
+     "titulo": "Agrupa los tiempos de espera",
+     "enunciado": "Tiempo de espera (en segundos) de 20 llamadas a un centro de atención:\n`31 45 38 52 47 29 41 36 58 44 49 33 40 55 46 39 42 50 35 48`\nAgrupa en las clases $[28, 34), [34, 40), [40, 46), [46, 52), [52, 58), [58, 64)$.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Frecuencia de la clase $[40, 46)$",
+       "valor": 5.0,
+       "tolerancia": 0.0
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Frecuencia de la clase $[46, 52)$",
+       "valor": 5.0,
+       "tolerancia": 0.0
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Proporción de llamadas que esperaron menos de 46 s",
+       "valor": 0.6,
+       "tolerancia": 0.0006
+      },
+      {
+       "entradas": [],
+       "etiqueta": "d) Marca de clase de $[52, 58)$",
+       "valor": 55.0,
+       "tolerancia": 0.0
+      }
+     ]
+    },
+    {
+     "id": "es1-13",
+     "nivel": "Intermedio",
+     "tema": "1.4",
+     "titulo": "Lee una tabla agrupada",
+     "enunciado": "Ingreso mensual de 100 trabajadores de una zona industrial:",
+     "prohibir": [],
+     "tabla": [
+      [
+       "Ingreso (USD)",
+       "fᵢ"
+      ],
+      [
+       "[400, 600)",
+       "14"
+      ],
+      [
+       "[600, 800)",
+       "26"
+      ],
+      [
+       "[800, 1000)",
+       "31"
+      ],
+      [
+       "[1000, 1200)",
+       "18"
+      ],
+      [
+       "[1200, 1400)",
+       "11"
+      ]
+     ],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Porcentaje que gana menos de 800 dólares",
+       "valor": 40.0,
+       "tolerancia": 0.05,
+       "unidad": "%"
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Porcentaje que gana 1000 dólares o más",
+       "valor": 28.999999999999996,
+       "tolerancia": 0.05,
+       "unidad": "%"
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Frecuencia relativa acumulada $H_3$",
+       "valor": 0.71,
+       "tolerancia": 0.0006
+      }
+     ]
+    },
+    {
+     "id": "es1-14",
+     "nivel": "Intermedio",
+     "tema": "1.4",
+     "titulo": "Describe la forma",
+     "enunciado": "Con la tabla de ingresos de los 100 trabajadores, describe en dos o tres oraciones dónde se concentran los ingresos y hacia qué lado es más larga la cola. Interprétalo en el contexto.",
+     "prohibir": [],
+     "tabla": [
+      [
+       "Ingreso (USD)",
+       "fᵢ"
+      ],
+      [
+       "[400, 600)",
+       "14"
+      ],
+      [
+       "[600, 800)",
+       "26"
+      ],
+      [
+       "[800, 1000)",
+       "31"
+      ],
+      [
+       "[1000, 1200)",
+       "18"
+      ],
+      [
+       "[1200, 1400)",
+       "11"
+      ]
+     ],
+     "tipo": "pregunta",
+     "casos": []
+    }
+   ]
+  },
+  {
+   "tema": 2,
+   "titulo": "Medidas descriptivas",
+   "indicacion": "Resuelve con lo visto hasta el Tema 2. Usa 4 decimales si no se indica otra cosa.",
+   "referencia": [
+    [
+     "Centro y dispersión",
+     [
+      "$\\bar{x} = \\frac{1}{n}\\sum x_i$",
+      "$s^2 = \\frac{1}{n-1}\\sum (x_i-\\bar{x})^2$",
+      "$CV = s/\\bar{x}$"
+     ]
+    ],
+    [
+     "Posición",
+     [
+      "$\\text{pos}(P_k) = k(n+1)/100$",
+      "$P_k = x_{(i)} + d(x_{(i+1)} - x_{(i)})$"
+     ]
+    ],
+    [
+     "Agrupados",
+     [
+      "$\\bar{x} = \\frac{1}{n}\\sum f_i m_i$",
+      "$Me = L_i + \\frac{n/2 - F_{i-1}}{f_i} a_i$",
+      "$Mo = L_i + \\frac{f_i - f_{i-1}}{(f_i-f_{i-1}) + (f_i-f_{i+1})} a_i$"
+     ]
+    ],
+    [
+     "Bivariadas",
+     [
+      "$S_{xy} = \\frac{1}{n-1}\\sum (x_i-\\bar{x})(y_i-\\bar{y})$",
+      "$r = S_{xy}/(S_x S_y)$"
+     ]
+    ]
+   ],
+   "ejercicios": [
+    {
+     "id": "es2-01",
+     "nivel": "Fácil",
+     "tema": "2.1",
+     "titulo": "Centro de los pedidos",
+     "enunciado": "Número de pedidos que recibió una pizzería en 11 noches: `12  15  11  18  15  22  14  15  19  13  16`",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Media",
+       "valor": 15.454545454545455,
+       "tolerancia": 0.01
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Mediana",
+       "valor": 15.0,
+       "tolerancia": 0.01
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Moda",
+       "valor": 15.0,
+       "tolerancia": 0.0
+      }
+     ]
+    },
+    {
+     "id": "es2-02",
+     "nivel": "Intermedio",
+     "tema": "2.1",
+     "titulo": "Arriendos con un valor extremo",
+     "enunciado": "Arriendo mensual (dólares) de 8 departamentos de una misma zona: `380  410  395  420  405  2950  400  415`",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Media",
+       "valor": 721.875,
+       "tolerancia": 0.01
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Mediana",
+       "valor": 407.5,
+       "tolerancia": 0.01
+      }
+     ]
+    },
+    {
+     "id": "es2-03",
+     "nivel": "Fácil",
+     "tema": "2.1",
+     "titulo": "Qué medida reportar",
+     "enunciado": "Para describir el arriendo típico de esos 8 departamentos (uno cuesta 2950 y el resto entre 380 y 420), conviene reportar:",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "La mediana, porque no se deja arrastrar por el valor extremo",
+      "La media, porque usa todos los datos",
+      "La moda, porque es la más fácil",
+      "El rango"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es2-04",
+     "nivel": "Fácil",
+     "tema": "2.2",
+     "titulo": "Dispersión del consumo",
+     "enunciado": "Consumo de agua (m³) de 7 departamentos en una semana: `4.2  5.1  3.8  6  4.9  5.5  4.4`",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Rango",
+       "valor": 2.2,
+       "tolerancia": 0.01
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Varianza muestral $s^2$",
+       "valor": 0.5895238095238095,
+       "tolerancia": 0.0005
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Desviación estándar $s$",
+       "valor": 0.767804538618918,
+       "tolerancia": 0.0005
+      },
+      {
+       "entradas": [],
+       "etiqueta": "d) Coeficiente de variación, en %",
+       "valor": 15.85437100393046,
+       "tolerancia": 0.05,
+       "unidad": "%"
+      }
+     ]
+    },
+    {
+     "id": "es2-05",
+     "nivel": "Intermedio",
+     "tema": "2.2",
+     "titulo": "Compara la variabilidad",
+     "enunciado": "La línea A llena botellas con media 500 ml y desviación 4 ml. La línea B llena galones con media 3785 ml y desviación 22 ml.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) CV de la línea A, en %",
+       "valor": 0.8,
+       "tolerancia": 0.01,
+       "unidad": "%"
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) CV de la línea B, en %",
+       "valor": 0.5812417437252312,
+       "tolerancia": 0.01,
+       "unidad": "%"
+      }
+     ]
+    },
+    {
+     "id": "es2-06",
+     "nivel": "Fácil",
+     "tema": "2.2",
+     "titulo": "Población o muestra",
+     "enunciado": "Una empresa tiene exactamente 12 vendedores y registra las ventas de los 12. Para la varianza de las ventas de **sus** vendedores se divide para:",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "$N = 12$, porque son todos los vendedores (población)",
+      "$n - 1 = 11$, siempre",
+      "$n + 1 = 13$",
+      "No importa: da lo mismo"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es2-07",
+     "nivel": "Intermedio",
+     "tema": "2.3",
+     "titulo": "Cuartiles de un examen",
+     "enunciado": "Puntajes de 12 estudiantes en un examen: `52  61  47  70  58  66  49  73  55  64  60  68`\nCalcula con la regla del curso, posición $k(n+1)/100$.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Posición de $Q_1$",
+       "valor": 3.25,
+       "tolerancia": 0.001
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $Q_1$",
+       "valor": 52.75,
+       "tolerancia": 0.01,
+       "otros": [
+        54.25
+       ]
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $Q_3$",
+       "valor": 67.5,
+       "tolerancia": 0.01,
+       "otros": [
+        66.5
+       ]
+      },
+      {
+       "entradas": [],
+       "etiqueta": "d) Rango intercuartílico",
+       "valor": 14.75,
+       "tolerancia": 0.01,
+       "otros": [
+        12.25
+       ]
+      }
+     ]
+    },
+    {
+     "id": "es2-08",
+     "nivel": "Intermedio",
+     "tema": "2.3",
+     "titulo": "Percentil 90 y decil 3",
+     "enunciado": "Tiempo (minutos) de 15 entregas a domicilio: `3.1  4.7  2.8  5.9  3.6  4.1  6.3  3.3  5.2  4.4  2.5  4.9  3.8  5.6  4`",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $P_{90}$",
+       "valor": 6.0600000000000005,
+       "tolerancia": 0.01,
+       "otros": [
+        5.78
+       ]
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) $D_3$",
+       "valor": 3.54,
+       "tolerancia": 0.01,
+       "otros": [
+        3.64
+       ]
+      }
+     ]
+    },
+    {
+     "id": "es2-09",
+     "nivel": "Intermedio",
+     "tema": "2.4",
+     "titulo": "Paquetes en una bodega",
+     "enunciado": "Peso de 60 paquetes recibidos en una bodega:",
+     "prohibir": [],
+     "tabla": [
+      [
+       "Peso (kg)",
+       "fᵢ"
+      ],
+      [
+       "[20, 30)",
+       "8"
+      ],
+      [
+       "[30, 40)",
+       "15"
+      ],
+      [
+       "[40, 50)",
+       "22"
+      ],
+      [
+       "[50, 60)",
+       "10"
+      ],
+      [
+       "[60, 70)",
+       "5"
+      ]
+     ],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Media",
+       "valor": 43.166666666666664,
+       "tolerancia": 0.01
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Mediana",
+       "valor": 43.18181818181818,
+       "tolerancia": 0.01
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Moda",
+       "valor": 43.68421052631579,
+       "tolerancia": 0.01
+      },
+      {
+       "entradas": [],
+       "etiqueta": "d) Desviación estándar",
+       "valor": 11.27343760705784,
+       "tolerancia": 0.01
+      }
+     ]
+    },
+    {
+     "id": "es2-10",
+     "nivel": "Avanzado",
+     "tema": "2.4",
+     "titulo": "Tercer cuartil agrupado",
+     "enunciado": "Con la misma tabla de los 60 paquetes, calcula $Q_3$ interpolando dentro de su clase.",
+     "prohibir": [],
+     "tabla": [
+      [
+       "Peso (kg)",
+       "fᵢ"
+      ],
+      [
+       "[20, 30)",
+       "8"
+      ],
+      [
+       "[30, 40)",
+       "15"
+      ],
+      [
+       "[40, 50)",
+       "22"
+      ],
+      [
+       "[50, 60)",
+       "10"
+      ],
+      [
+       "[60, 70)",
+       "5"
+      ]
+     ],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "$Q_3$",
+       "valor": 50.0,
+       "tolerancia": 0.01
+      }
+     ]
+    },
+    {
+     "id": "es2-11",
+     "nivel": "Fácil",
+     "tema": "2.5",
+     "titulo": "Lee la asimetría",
+     "enunciado": "En una distribución, la media es 54, la mediana 48 y la moda 45. La distribución es:",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "Asimétrica positiva (cola a la derecha)",
+      "Asimétrica negativa (cola a la izquierda)",
+      "Simétrica",
+      "Bimodal"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es2-12",
+     "nivel": "Fácil",
+     "tema": "2.5",
+     "titulo": "Coeficiente de Pearson",
+     "enunciado": "Un conjunto de datos tiene $\\bar{x} = 72$, $Me = 75$ y $s = 9$. Calcula el coeficiente de asimetría $A_s = 3(\\bar{x} - Me)/s$.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "$A_s$",
+       "valor": -1.0,
+       "tolerancia": 0.001
+      }
+     ]
+    },
+    {
+     "id": "es2-13",
+     "nivel": "Intermedio",
+     "tema": "2.6",
+     "titulo": "Precio y unidades vendidas",
+     "enunciado": "Precio (dólares) y unidades vendidas en 6 semanas:",
+     "prohibir": [],
+     "tabla": [
+      [
+       "Precio (x)",
+       "Unidades (y)"
+      ],
+      [
+       "10",
+       "42"
+      ],
+      [
+       "15",
+       "38"
+      ],
+      [
+       "20",
+       "35"
+      ],
+      [
+       "25",
+       "30"
+      ],
+      [
+       "30",
+       "28"
+      ],
+      [
+       "35",
+       "22"
+      ]
+     ],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Covarianza $S_{xy}$",
+       "valor": -67.5,
+       "tolerancia": 0.01
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Coeficiente de correlación $r$",
+       "valor": -0.9940184346450543,
+       "tolerancia": 0.0006
+      }
+     ]
+    },
+    {
+     "id": "es2-14",
+     "nivel": "Fácil",
+     "tema": "2.6",
+     "titulo": "Interpreta r",
+     "enunciado": "Entre la edad de un auto y su precio de reventa se obtuvo $r = -0{,}72$. Según la escala del curso:",
+     "prohibir": [],
+     "tipo": "opcion",
+     "opciones": [
+      "Relación lineal negativa fuerte",
+      "Relación lineal negativa muy fuerte",
+      "Relación débil",
+      "La edad causa la caída del precio, con certeza"
+     ],
+     "casos": [
+      {
+       "entradas": [],
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "es2-15",
+     "nivel": "Intermedio",
+     "tema": "2.6",
+     "titulo": "Correlación y causalidad",
+     "enunciado": "En varias ciudades, el número de heladerías y el número de ahogamientos tienen $r = 0{,}85$. Un periodista concluye que las heladerías provocan ahogamientos. Explica el error y propone una explicación.",
+     "prohibir": [],
+     "tipo": "pregunta",
+     "casos": []
+    }
+   ]
+  }
+ ],
+ "bancoTareas": [
+  {
+   "tema": 1,
+   "titulo": "Datos, variables y tabulación",
+   "indicacion": "Resuelve con lo visto hasta el Tema 1. Usa 4 decimales si no se indica otra cosa.",
+   "referencia": [
+    [
+     "Frecuencias",
+     [
+      "$h_i = f_i / n$",
+      "$F_i = F_{i-1} + f_i$",
+      "$H_i = F_i / n$"
+     ]
+    ],
+    [
+     "Agrupar",
+     [
+      "$k = 1 + 3.322\\log_{10} n$",
+      "$R = x_{(n)} - x_{(1)}$",
+      "$AC = R/k$",
+      "$m_i = (L_i + L_{i+1})/2$"
+     ]
+    ]
+   ],
+   "ejercicios": [
+    {
+     "id": "et1-01",
+     "nivel": "Intermedio",
+     "tema": "1.4",
+     "titulo": "Tarea: edades de usuarios de un gimnasio",
+     "enunciado": "Un gimnasio registra la edad de sus 44 usuarios nuevos del mes:",
+     "prohibir": [],
+     "tabla": [
+      [
+       "Edad",
+       "fᵢ"
+      ],
+      [
+       "[20, 25)",
+       "3"
+      ],
+      [
+       "[25, 30)",
+       "9"
+      ],
+      [
+       "[30, 35)",
+       "14"
+      ],
+      [
+       "[35, 40)",
+       "11"
+      ],
+      [
+       "[40, 45)",
+       "5"
+      ],
+      [
+       "[45, 50)",
+       "2"
+      ]
+     ],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) $F_4$",
+       "valor": 37.0,
+       "tolerancia": 0.0
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Porcentaje de usuarios menores de 35 años",
+       "valor": 59.09090909090909,
+       "tolerancia": 0.06,
+       "unidad": "%"
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) Porcentaje con 40 años o más",
+       "valor": 15.909090909090908,
+       "tolerancia": 0.06,
+       "unidad": "%"
+      }
+     ]
+    },
+    {
+     "id": "et1-02",
+     "nivel": "Intermedio",
+     "tema": "1.2",
+     "titulo": "Tarea: diseña tu estudio",
+     "enunciado": "Propón un estudio sencillo sobre tu carrera. Indica: población, muestra (cómo la elegirías), unidad de investigación, una variable cualitativa nominal, una ordinal, una cuantitativa discreta y una continua. Para cada variable, di qué gráfico usarías.",
+     "prohibir": [],
+     "tipo": "pregunta",
+     "casos": []
+    }
+   ]
+  },
+  {
+   "tema": 2,
+   "titulo": "Medidas descriptivas",
+   "indicacion": "Resuelve con lo visto hasta el Tema 2. Usa 4 decimales si no se indica otra cosa.",
+   "referencia": [
+    [
+     "Centro y dispersión",
+     [
+      "$\\bar{x} = \\frac{1}{n}\\sum x_i$",
+      "$s^2 = \\frac{1}{n-1}\\sum (x_i-\\bar{x})^2$",
+      "$CV = s/\\bar{x}$"
+     ]
+    ],
+    [
+     "Posición",
+     [
+      "$\\text{pos}(P_k) = k(n+1)/100$",
+      "$P_k = x_{(i)} + d(x_{(i+1)} - x_{(i)})$"
+     ]
+    ],
+    [
+     "Agrupados",
+     [
+      "$\\bar{x} = \\frac{1}{n}\\sum f_i m_i$",
+      "$Me = L_i + \\frac{n/2 - F_{i-1}}{f_i} a_i$",
+      "$Mo = L_i + \\frac{f_i - f_{i-1}}{(f_i-f_{i-1}) + (f_i-f_{i+1})} a_i$"
+     ]
+    ],
+    [
+     "Bivariadas",
+     [
+      "$S_{xy} = \\frac{1}{n-1}\\sum (x_i-\\bar{x})(y_i-\\bar{y})$",
+      "$r = S_{xy}/(S_x S_y)$"
+     ]
+    ]
+   ],
+   "ejercicios": [
+    {
+     "id": "et2-01",
+     "nivel": "Intermedio",
+     "tema": "2.3",
+     "titulo": "Tarea: resumen de cinco números",
+     "enunciado": "Temperatura máxima (°C) de 10 días: `18.5  22  19.5  25  21  30.5  20  23.5  19  24`\nUsa la regla del curso para los cuartiles.",
+     "prohibir": [],
+     "tipo": "numerica",
+     "casos": [
+      {
+       "entradas": [],
+       "etiqueta": "a) Media",
+       "valor": 22.3,
+       "tolerancia": 0.01
+      },
+      {
+       "entradas": [],
+       "etiqueta": "b) Desviación estándar",
+       "valor": 3.637764881535547,
+       "tolerancia": 0.001
+      },
+      {
+       "entradas": [],
+       "etiqueta": "c) $Q_1$",
+       "valor": 19.375,
+       "tolerancia": 0.01,
+       "otros": [
+        19.625
+       ]
+      },
+      {
+       "entradas": [],
+       "etiqueta": "d) Mediana",
+       "valor": 21.5,
+       "tolerancia": 0.01
+      },
+      {
+       "entradas": [],
+       "etiqueta": "e) $Q_3$",
+       "valor": 24.25,
+       "tolerancia": 0.01,
+       "otros": [
+        23.875
+       ]
+      }
+     ]
+    },
+    {
+     "id": "et2-02",
+     "nivel": "Intermedio",
+     "tema": "2.5",
+     "titulo": "Tarea: elige y justifica",
+     "enunciado": "Para los sueldos de una empresa, la media es 1450 dólares y la mediana 980. Escribe un párrafo para el sindicato que explique cuál de los dos valores representa mejor el sueldo de un trabajador típico y por qué, mencionando la forma de la distribución.",
+     "prohibir": [],
+     "tipo": "pregunta",
+     "casos": []
+    }
+   ]
+  }
+ ],
+ "pdfs": []
+}

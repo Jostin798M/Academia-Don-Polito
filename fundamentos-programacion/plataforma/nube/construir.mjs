@@ -1,12 +1,13 @@
 // Empaqueta la plataforma para Vercel en .vercel/output. Uso: node plataforma/nube/construir.mjs
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFileSync, cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { conMarca, materialDelProfesor, scriptsDeLaPagina } from "../pagina.mjs";
 import { cabeceras } from "../seguridad.mjs";
+import { MATERIAS } from "../materias.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const RAIZ = join(AQUI, "..", "..");
@@ -34,7 +35,7 @@ writeFileSync(join(FUNCION, "pagina.json"), JSON.stringify({ hashes }));
 writeFileSync(join(FUNCION, "material.json"), JSON.stringify(materialDelProfesor()));
 
 // El código y el material protegido viajan solo dentro de la función.
-for (const f of ["rutas.mjs", "seguridad.mjs"]) copyFileSync(join(RAIZ, "plataforma", f), join(FUNCION, f));
+for (const f of ["rutas.mjs", "seguridad.mjs", "materias.mjs"]) copyFileSync(join(RAIZ, "plataforma", f), join(FUNCION, f));
 // Las reglas de contraseña se comparten con la pantalla: aquí van sin tipos y junto a la API.
 const IMPORTE = "../../bloques/src/ui/plataforma/reglasClave.ts";
 const api = readFileSync(join(RAIZ, "plataforma", "api.mjs"), "utf8");
@@ -48,6 +49,11 @@ for (const f of ["almacen.mjs", "funcion.mjs"]) copyFileSync(join(AQUI, f), join
 copyFileSync(join(PRIVADO, "nube-ca.pem"), join(FUNCION, "ca.pem"));
 mkdirSync(join(FUNCION, "profesor"));
 for (const f of ["soluciones.json", "banco.json"]) copyFileSync(join(PRIVADO, f), join(FUNCION, "profesor", f));
+// El banco de preguntas de cada otra materia va en su carpeta.
+for (const m of Object.values(MATERIAS).filter((x) => x.privado)) {
+  mkdirSync(join(FUNCION, "profesor", m.privado), { recursive: true });
+  for (const f of ["soluciones.json", "banco.json"]) if (existsSync(join(PRIVADO, m.privado, f))) copyFileSync(join(PRIVADO, m.privado, f), join(FUNCION, "profesor", m.privado, f));
+}
 cpSync(PUBLICO, join(FUNCION, "publico"), { recursive: true, filter: (o) => !o.includes(`${join(PUBLICO, "marca")}`) });
 // Las imágenes de la marca son públicas y se sirven como archivos.
 mkdirSync(join(ESTATICO, "materia"), { recursive: true });

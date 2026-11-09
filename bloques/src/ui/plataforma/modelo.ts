@@ -7,6 +7,13 @@ export const PARCIALES: { id: IdParcial; nombre: string }[] = [
   { id: "p1", nombre: "Primer parcial" },
   { id: "p2", nombre: "Segundo parcial" },
 ];
+/** Materias de la plataforma (igual que plataforma/materias.mjs en el servidor). */
+export const MATERIAS: Record<string, { id: string; nombre: string; temas: number; corte: number; lenguaje: boolean }> = {
+  fp: { id: "fp", nombre: "Fundamentos de Programación", temas: 16, corte: 12, lenguaje: true },
+  estadistica: { id: "estadistica", nombre: "Estadística", temas: 12, corte: 8, lenguaje: false },
+};
+export const materiaDe = (p?: Pick<Paralelo, "materiaId"> | null) => MATERIAS[p?.materiaId ?? "fp"] ?? MATERIAS.fp;
+
 export const nombreParcial = (id?: string) => PARCIALES.find((p) => p.id === id)?.nombre ?? "Todo el curso";
 
 export interface Estudiante {
@@ -20,6 +27,8 @@ export interface Paralelo {
   id: string;
   /** Nombre del curso en la tarjeta; el paralelo y el periodo van debajo. */
   materia?: string;
+  /** De qué materia es el curso: su material, temas y parciales. Sin él, Fundamentos de Programación. */
+  materiaId?: string;
   color?: string;
   nombre: string;
   periodo: string;
@@ -29,7 +38,7 @@ export interface Paralelo {
   anuncios?: Anuncio[];
   clases?: ClaseVirtual[];
   recursos?: Recurso[];
-  /** A qué parcial pertenece cada tema. Los que falten: del 1 al 12, primero; el resto, segundo. */
+  /** A qué parcial pertenece cada tema. Los que falten: hasta el corte de su materia, primero; el resto, segundo. */
   parcialTemas?: Record<number, IdParcial>;
   /** Secciones que los estudiantes no ven. */
   seccionesOcultas?: string[];
@@ -91,7 +100,7 @@ export function nombreDesdeCorreo(correo: string): string {
 }
 
 /** Lee uno o varios correos: por líneas, separados por comas o espacios, o como «correo, nombre» y «Nombre <correo>». */
-export const parcialDeTema = (p: Pick<Paralelo, "parcialTemas">, tema: number): IdParcial => p.parcialTemas?.[tema] ?? (tema <= 12 ? "p1" : "p2");
+export const parcialDeTema = (p: Pick<Paralelo, "parcialTemas" | "materiaId">, tema: number): IdParcial => p.parcialTemas?.[tema] ?? (tema <= materiaDe(p).corte ? "p1" : "p2");
 
 export function leerListaBlanca(texto: string): { validos: Estudiante[]; invalidos: string[] } {
   const validos = new Map<string, Estudiante>();
@@ -140,7 +149,8 @@ export function temaVisible(p: Paralelo, tema: number, ahora = new Date()): bool
   return !!desde && new Date(desde) <= ahora;
 }
 
-export const paraleloDe = (d: Datos, correo: string) => d.paralelos.find((p) => !p.archivado && p.estudiantes.some((e) => e.correo === correo));
+/** El curso abierto de la persona; con materia, el de esa materia (puede estar en un curso de cada una). */
+export const paraleloDe = (d: Datos, correo: string, materiaId?: string) => d.paralelos.find((p) => !p.archivado && (!materiaId || materiaDe(p).id === materiaId) && p.estudiantes.some((e) => e.correo === correo));
 
 export const puntosPorEjercicio = (t: Tarea) => (t.ejercicios.length ? t.puntos / t.ejercicios.length : 0);
 

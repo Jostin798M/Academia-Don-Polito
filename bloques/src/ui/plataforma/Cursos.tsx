@@ -10,7 +10,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } 
 import { ListaTemas } from "../practica/Practica";
 import { RecursosPorTema } from "../practica/RecursosTema";
 import { claveApunte, marcarVisto, temaDeEjercicio } from "../practica/modelo";
-import { materiaAtom } from "../practica/modelo";
+import { materiaAtom, materiaLista, urlPdf, usarMateria } from "../practica/modelo";
 import { apartadoDestinoAtom, isNarrow, navegarBuzon, navegacionProtegida, navegarCurso, navegarExamen, navegarPractica, navegarUsuarios, routeAtom, soloLecturaAtom, toast, useAtom } from "../state";
 import { conDatos, datosAtom, nuevoId, recargarDatos, sesionAtom } from "./almacen";
 import { COLORES_CURSO, copiarCurso, esColorPropio, luminancia, moduloVisible, nombreCurso, proximasFechas, subtituloCurso, urlSegura, type Anuncio, type ClaseVirtual, type ItemModulo, type Modulo, type Recurso, type TipoItem } from "./cursos";
@@ -20,7 +20,7 @@ import { MisExamenes } from "./ExamenEstudiante";
 import { ExamenesProfesor } from "./ExamenesProfesor";
 import { notaExamen, puntosExamen } from "./examenes";
 import { MisTareas } from "./MisTareas";
-import { estadoTarea, nombreParcial, notaTarea, parcialDeTema, PARCIALES, temaVisible, type Datos, type IdParcial, type Paralelo } from "./modelo";
+import { estadoTarea, MATERIAS, materiaDe, nombreParcial, notaTarea, parcialDeTema, PARCIALES, temaVisible, type Datos, type IdParcial, type Paralelo } from "./modelo";
 import { abrirApunte, abrirPizarra, apunteLocalVigente, prepararApuntesDeCursos, traerPizarra } from "./material";
 import { ControlSeccion, SelectorParcial } from "./Parciales";
 import { Icon } from "../icons";
@@ -173,6 +173,7 @@ function Tarjeta({ curso: p, datos, profesor }: { curso: Paralelo; datos: Datos;
 }
 
 function NuevoCurso({ cursos, datos, cerrar }: { cursos: Paralelo[]; datos: Datos; cerrar: () => void }) {
+  const [materiaId, setMateriaId] = useState("fp");
   const [materia, setMateria] = useState("Fundamentos de Programación");
   const [nombre, setNombre] = useState("");
   const [periodo, setPeriodo] = useState("");
@@ -182,16 +183,17 @@ function NuevoCurso({ cursos, datos, cerrar }: { cursos: Paralelo[]; datos: Dato
   const crear = async () => {
     if (!completo) return;
     const id = nuevoId();
-    const base = cursos.find((c) => c.id === origen);
+    const base = cursos.find((c) => c.id === origen && materiaDe(c).id === materiaId);
     if (base) {
       const copia = copiarCurso(base, datos, { id, nombre: nombre.trim(), periodo: periodo.trim(), materia: materia.trim(), color }, nuevoId);
+      copia.curso.materiaId = materiaId === "fp" ? undefined : materiaId;
       await conDatos(async (b) => {
         await b.guardarParalelo(copia.curso);
         for (const t of copia.tareas) await b.guardarTarea(t);
         for (const x of copia.examenes) await b.guardarExamen(x);
       });
     } else {
-      await conDatos((b) => b.guardarParalelo({ id, materia: materia.trim(), nombre: nombre.trim(), periodo: periodo.trim(), color, estudiantes: [], temas: {} }));
+      await conDatos((b) => b.guardarParalelo({ id, materia: materia.trim(), ...(materiaId === "fp" ? {} : { materiaId }), nombre: nombre.trim(), periodo: periodo.trim(), color, estudiantes: [], temas: {} }));
     }
     cerrar();
     navegarCurso(id, "inicio");
@@ -226,7 +228,27 @@ function NuevoCurso({ cursos, datos, cerrar }: { cursos: Paralelo[]; datos: Dato
       </div>
       <label>
         Materia
-        <input value={materia} onChange={(e) => setMateria(e.target.value)} />
+        <Selector
+          aria-label="Materia del curso"
+          value={materiaId}
+          onChange={(e) => {
+            // El nombre sigue a la materia, salvo que ya se haya escrito otro.
+            if (Object.values(MATERIAS).some((m) => m.nombre === materia.trim()) || !materia.trim()) setMateria(MATERIAS[e.target.value].nombre);
+            setMateriaId(e.target.value);
+            setOrigen("");
+          }}
+        >
+          {Object.values(MATERIAS).map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.nombre}
+            </option>
+          ))}
+        </Selector>
+        <small className="hoja-ayuda">Define el material del curso: apuntes, ejercicios, ruta y recursos.</small>
+      </label>
+      <label>
+        Nombre en la tarjeta
+        <input aria-label="Nombre del curso" value={materia} onChange={(e) => setMateria(e.target.value)} />
       </label>
       <div className="hoja-fila">
         <label>
@@ -239,12 +261,12 @@ function NuevoCurso({ cursos, datos, cerrar }: { cursos: Paralelo[]; datos: Dato
         </label>
       </div>
       <SelectorColor color={color} cambiar={setColor} />
-      {cursos.length > 0 && (
+      {cursos.some((c) => materiaDe(c).id === materiaId) && (
         <label>
           Contenido inicial
           <Selector value={origen} onChange={(e) => setOrigen(e.target.value)}>
             <option value="">Empezar vacío</option>
-            {cursos.map((c) => (
+            {cursos.filter((c) => materiaDe(c).id === materiaId).map((c) => (
               <option key={c.id} value={c.id}>
                 Copiar de {nombreCurso(c)} · {subtituloCurso(c)}
               </option>
@@ -270,7 +292,13 @@ export function Curso() {
     void recargarDatos().then(() => setCargado(true));
   }, [route.curso, seccion]);
   const curso = cursosDe(datos, sesion).find((p) => p.id === route.curso);
-  if (!cargado) return <EsqueletoCurso seccion={seccion} />;
+  // Cada curso muestra el material de su materia: mientras llega, un esqueleto (nunca el de la otra materia).
+  const materiaId = curso ? materiaDe(curso).id : null;
+  const materia = useAtom(materiaAtom);
+  useEffect(() => {
+    if (materiaId) usarMateria(materiaId);
+  }, [materiaId]);
+  if (!cargado || (materiaId && !materiaLista(materia, materiaId))) return <EsqueletoCurso seccion={seccion} />;
   if (!curso) {
     return <NoEncontrada />;
   }
@@ -887,7 +915,7 @@ function ItemVista({ item: i, curso, profesor, quitar }: { item: ItemModulo; cur
   if (i.tipo === "texto") contenido = <p className="cu-texto">{i.texto}</p>;
   else if (i.tipo === "pdf") {
     contenido = (
-      <a href={`/materia/pdfs/${encodeURIComponent(i.archivo ?? "")}`} target="_blank" rel="noreferrer">
+      <a href={urlPdf(i.archivo ?? "")} target="_blank" rel="noreferrer">
         {i.titulo}
       </a>
     );

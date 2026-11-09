@@ -1,9 +1,10 @@
-# Solo se suben estos dos proyectos.
+# Solo se suben estos proyectos.
 /*
 !/.gitignore
 !/README.md
 !/bloques/
 !/fundamentos-programacion/
+!/estadistica/
 
 # Datos reales, llaves y soluciones generadas: nunca al repositorio.
 fundamentos-programacion/plataforma/profesor/
@@ -26,3 +27,6 @@ src-tauri/target/
 src-tauri/gen/
 __pycache__/
 fundamentos-programacion/*.zip
+
+# Entorno de Python de Estadística
+estadistica/.venv/

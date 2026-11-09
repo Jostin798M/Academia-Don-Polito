@@ -1,6 +1,6 @@
 // Lo que se añade a la página compilada y el material del profesor. Lo usan el servidor local y el empaquetado para Vercel.
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ESTILO } from "../estilo.mjs";
@@ -9,10 +9,27 @@ const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const maquetar = () => readFileSync(join(RAIZ, "maquetar.js"), "utf8");
 const paginas = () => readdirSync(join(RAIZ, "paginas")).filter((f) => f.endsWith(".md")).sort().map((f) => [f, readFileSync(join(RAIZ, "paginas", f), "utf8")]);
 
+// Los apuntes de las otras materias viven en su propio proyecto, junto a este: ../estadistica/paginas.
+const OTRAS = [{ materia: "estadistica", titulo: "Estadística · Espacio docente", carpeta: join(RAIZ, "..", "estadistica") }];
+
+function materialDe({ materia, titulo, carpeta }) {
+  const dir = join(carpeta, "paginas");
+  if (!existsSync(dir)) return null;
+  const lista = readdirSync(dir).filter((f) => f.endsWith(".md")).sort().map((f) => [f, readFileSync(join(dir, f), "utf8")]);
+  const archivoEstilo = join(carpeta, "estilo.json");
+  const estilo = existsSync(archivoEstilo) ? JSON.parse(readFileSync(archivoEstilo, "utf8")) : {};
+  return { materia, titulo, version: createHash("sha256").update(JSON.stringify([lista, estilo])).digest("hex").slice(0, 16), paginas: lista, estilo };
+}
+
 /** Lo entrega la API solo al profesor. Nada del material viaja dentro de la página. */
 export function materialDelProfesor() {
   const lista = paginas();
-  return { version: createHash("sha256").update(JSON.stringify([lista, ESTILO, maquetar()])).digest("hex").slice(0, 16), paginas: lista, estilo: ESTILO };
+  return {
+    version: createHash("sha256").update(JSON.stringify([lista, ESTILO, maquetar()])).digest("hex").slice(0, 16),
+    paginas: lista,
+    estilo: ESTILO,
+    otras: OTRAS.map(materialDe).filter(Boolean),
+  };
 }
 
 export function scriptsDeLaPagina() {
